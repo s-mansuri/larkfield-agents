@@ -1,0 +1,12 @@
+batch msgbatch_01HKxqbo6Yud3pqSVFjVtFua: MessageBatchRequestCounts(canceled=0, errored=0, expired=0, processing=0, succeeded=1)
+0 records, 1 failures: {'inv-051-statement': ('chunk', 'line items do not add up to the subtotal: the output was cut short')}
+resubmitted 7 requests (failures only) as batch msgbatch_01D7U4UMLiNdtLU5zYgMbJUi
+after resubmission: 0 records, 1 failures
+wrote extraction/out/statement-records.jsonl
+inv-051-statement__p05 tool_use out 370 lines 0 subtotal None
+inv-051-statement__p03 max_tokens out 8000 lines None subtotal None
+inv-051-statement__p01 tool_use out 368 lines 0 subtotal None
+inv-051-statement__p04 tool_use out 378 lines 0 subtotal None
+inv-051-statement__p06 tool_use out 368 lines 0 subtotal None
+inv-051-statement__p02 tool_use out 369 lines 0 subtotal None
+inv-051-statement__p07 tool_use out 5728 lines 120 subtotal 313427.5

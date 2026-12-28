@@ -1,0 +1,17 @@
+GULF LIGHTING TRADING LLC
+Warehouse 14, Al Quoz Industrial Area 3, Dubai, UAE   TRN 100234567800003
+
+TAX INVOICE
+Invoice No:  GLT-24811
+Invoice Date: 14 September 2026
+Customer:    Larkfield Home LLC, Dubai
+PO Ref:      LH-PO-55102
+Terms:       Net 30          Due: 14 October 2026
+
+#  Description                  Qty   Unit Price (AED)   Amount (AED)
+1  LED panel 60x60 cm, 40W       40          85.00          3,400.00
+2  Ceiling fan 52", white        25         240.00          6,000.00
+
+                                     Subtotal              9,400.00
+                                     VAT 5%                  470.00
+                                     TOTAL AED             9,870.00

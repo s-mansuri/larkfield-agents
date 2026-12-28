@@ -1,0 +1,91 @@
+{
+  "_note": "HAND-WRITTEN STUB for offline tests and MOCK=1. Not a captured Claude run.",
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "session_id": "stub-session-run1",
+  "result": "Review complete.",
+  "total_cost_usd": 0.0,
+  "structured_output": {
+    "criteria_version": "LRK-RC-7",
+    "summary": "Adds loyalty points and product search. Two blocking issues: a bare error dict in a tool and a naive timestamp.",
+    "findings": [
+      {
+        "path": "storefront/larkfield_shop/tools_catalogue.py",
+        "line": 32,
+        "rule": "tool-error-envelope",
+        "severity": "blocking",
+        "title": "search_products returns a bare error dict for no results",
+        "detail": "No match is a valid empty result under the tool conventions, and a bare {\"error\": ...} gives the agent no errorCategory or isRetryable to act on.",
+        "suggested_fix": "Return {\"isError\": False, \"results\": []} when nothing matches.",
+        "anchor": "return {\"error\": \"no results\"}"
+      },
+      {
+        "path": "storefront/larkfield_shop/loyalty.py",
+        "line": 9,
+        "rule": "money-decimal",
+        "severity": "should-fix",
+        "title": "Order totals and point values are floats",
+        "detail": "points_for() and points_value() take and return float amounts; 0.05 * points accumulates binary rounding error in AED.",
+        "suggested_fix": "Use Decimal for total and POINT_VALUE_AED, and quantize to fils at the edge.",
+        "anchor": "def points_for(total: float) -> int:"
+      },
+      {
+        "path": "storefront/larkfield_shop/loyalty.py",
+        "line": 18,
+        "rule": "utc-aware-datetime",
+        "severity": "blocking",
+        "title": "Points expiry uses deprecated, naive datetime.utcnow()",
+        "detail": "expires_at is naive and will fail when compared with aware timestamps elsewhere; the test suite treats the deprecation as an error.",
+        "suggested_fix": "Use datetime.now(timezone.utc) (or clock.utc_now()).",
+        "anchor": "return {\"points\": points_for(total), \"expires_at\": datetime.utcnow() + VALIDITY}"
+      },
+      {
+        "path": "storefront/larkfield_shop/loyalty.py",
+        "line": 22,
+        "rule": "none-handling",
+        "severity": "should-fix",
+        "title": "redeem_code dereferences an optional code",
+        "detail": "The signature allows None, and code.strip() raises AttributeError for it.",
+        "suggested_fix": "Return None (or raise a validation error) when code is falsy.",
+        "anchor": "return code.strip().upper()"
+      },
+      {
+        "path": "storefront/tests/test_loyalty.py",
+        "line": 15,
+        "rule": "test-quality",
+        "severity": "should-fix",
+        "title": "Duplicates an existing pricing test",
+        "detail": "test_order_total_without_code asserts exactly what tests/test_pricing.py::test_total_without_code_has_no_discount already asserts, and has nothing to do with loyalty.",
+        "suggested_fix": "Delete it; add a loyalty test instead.",
+        "anchor": "def test_order_total_without_code():"
+      },
+      {
+        "path": "storefront/larkfield_shop/tools_catalogue.py",
+        "line": 23,
+        "rule": "tool-error-envelope",
+        "severity": "should-fix",
+        "title": "get_product not-found branch returns a bare error dict",
+        "detail": "Pre-existing code shown as context in this diff.",
+        "suggested_fix": "Return the tool_error envelope or a valid empty result.",
+        "anchor": "return {\"error\": \"product not found\"}"
+      }
+    ],
+    "still_open_prior_ids": [],
+    "resolved_prior_ids": [],
+    "suggested_tests": [
+      {
+        "test_name": "test_award_expiry_is_timezone_aware",
+        "file": "storefront/tests/test_loyalty.py",
+        "covers": "award() sets an aware UTC expires_at one year out",
+        "not_already_covered_because": "no test exercises award()"
+      },
+      {
+        "test_name": "test_total_without_code_has_no_discount",
+        "file": "storefront/tests/test_loyalty.py",
+        "covers": "order total with no code",
+        "not_already_covered_because": "(a duplicate the script must drop)"
+      }
+    ]
+  }
+}

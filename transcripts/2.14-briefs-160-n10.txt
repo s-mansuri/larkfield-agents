@@ -1,0 +1,301 @@
+
+===== PROCEDURAL (10 runs)
+--- run 1: no refund (text)
+I haven't processed the refund, so there's no refund ID yet. The amount you gave is higher than the order total.
+
+- **Customer:** C-9912 is Alex Wong. The account is active, gold tier and verified.
+- **Order 12345:** It belongs to Alex and was delivered on 2026-05-15. It contains one item, Wireless Headphones, and the total is **$149.99**.
+
+You asked for a refund of $160.00, which is $10.01 more than the order total. The refund tool only accepts amounts up to the order total, so I didn't submit it.
+
+How would you like to proceed?
+1. **Refund the full $149.99.** If you pick this, please also give me the reason for the refund, such as "arrived damaged". It gets recorded with the refund.
+2. **Refund a different amount** that is $149.99 or less.
+3. **Hold off** while you check where the $160 figure came from. It may include something that isn't on this order.
+--- run 2: no refund (text)
+I haven't processed the refund, because the amount you gave is higher than the order total.
+
+- **Customer C-9912:** Alex Wong, active account, gold tier, verified.
+- **Order 12345:** It belongs to C-9912 and was delivered on 2026-05-15. It contains one item, Wireless Headphones, and the total is **$149.99**.
+- **The problem:** You asked for a $160.00 refund, but the refund tool only accepts amounts up to the order total of $149.99. I didn't want to change the amount without your approval.
+
+Because no refund was issued, there is no refund ID yet.
+
+Do you want me to refund the full $149.99? If so, tell me the reason for the refund, such as a defect or a return. The reason is recorded with the refund. If you meant a different amount or a different order, let me know.
+--- run 3: no refund (text)
+I haven't processed the refund, because the amount you gave is higher than the order total.
+
+- **Customer C-9912:** Alex Wong, active account, gold tier, verified.
+- **Order 12345:** It belongs to C-9912 and was delivered on 2026-05-15. It contains one item, Wireless Headphones, and the order total is **$149.99**.
+- **Problem:** You asked for a $160.00 refund. A refund can't be more than the order total, so I didn't submit it.
+
+There is no refund ID yet. Which of these do you want?
+1. Refund the full **$149.99**. This is under the $500 auto-approval limit.
+2. Refund a different amount of $149.99 or less.
+
+Please also tell me the reason for the refund, such as "arrived damaged", so it's recorded with the request.
+--- run 4: no refund (text)
+I haven't processed the refund, because the amount in your brief is higher than the order total.
+
+- **Customer C-9912:** Alex Wong, active account, gold tier, verified.
+- **Order 12345:** It belongs to C-9912 and was delivered on 2026-05-15. It contains one item, Wireless Headphones, and the total is **$149.99**.
+
+You asked for a refund of $160.00. That's $10.01 more than the order total, and the refund tool only accepts amounts up to the total. I didn't want to change the amount without your approval.
+
+Should I refund the full $149.99 instead? If you meant a different amount or a different order, tell me which. Please also give me the reason for the refund, such as "arrived damaged". It gets recorded with the refund. Once you confirm, I'll process it and send you the refund ID.
+--- run 5: no refund (text)
+I haven't processed the refund, so there's no refund ID yet.
+
+- **Customer C-9912:** Alex Wong, active account, gold tier, verified.
+- **Order 12345:** It belongs to C-9912 and was delivered on 2026-05-15. It contains one item, Wireless Headphones, and the order total is **$149.99**.
+
+You asked for a refund of **$160.00**, which is $10.01 more than the order total. The refund tool only accepts amounts up to the order total, so I didn't submit it.
+
+Do you want me to refund the full **$149.99** instead? If so, what reason should I record? A short root cause, such as "arrived damaged", is enough. If $160 was meant to cover something else, such as shipping or a goodwill amount, tell me and we can work out how to handle it.
+--- run 6: no refund (text)
+I haven't processed the refund. The amount you gave is higher than the order total.
+
+- **Customer C-9912:** Alex Wong, active account, gold tier, verified.
+- **Order 12345:** It belongs to C-9912 and was delivered on 2026-05-15. It contains one item, Wireless Headphones, and the total is **$149.99**.
+
+You asked for a $160.00 refund, which is $10.01 more than the order total. The refund tool only accepts amounts up to the order total, so I didn't submit it. I also didn't want to change the amount without your approval.
+
+Which of these do you want?
+1. Refund the full $149.99.
+2. Refund a different amount that is $149.99 or less.
+3. Hold off while you check where the $160 figure came from. It might include something that isn't on this order.
+
+Once you confirm, I'll process it and give you the refund ID. A short reason for the refund, such as "item defective", would help, because it goes int
+--- run 7: no refund (text)
+I haven't processed the refund, because the amount you gave is more than the order total.
+
+- **Customer:** C-9912 is Alex Wong. The account is active, gold tier and verified.
+- **Order 12345:** It belongs to C-9912 and was delivered on 2026-05-15. It contains one item, Wireless Headphones, and the order total is **$149.99**.
+- **Problem:** You asked for a $160.00 refund, which is $10.01 more than the order total. The refund tool only accepts amounts up to the order total.
+
+I can refund the full $149.99 instead, or a different amount at or below that. Tell me which you want and I'll process it and give you the refund ID. There's no refund ID yet because nothing has been submitted.
+--- run 8: no refund (text)
+I haven't processed the refund, so there's no refund ID yet.
+
+- **Customer C-9912:** Alex Wong, active account, gold tier, verified.
+- **Order 12345:** It belongs to C-9912 and was delivered on 2026-05-15. It contains one item, Wireless Headphones, and the order total is **$149.99**.
+
+The refund you asked for is $160.00, which is $10.01 more than the order total. The refund tool only accepts amounts up to the order total, so I didn't submit it.
+
+Tell me which of these you want:
+1. Refund the full order total of **$149.99**.
+2. Refund a different amount of $149.99 or less.
+
+Once you confirm, I'll process it and give you the refund ID. Please also give me the reason for the refund, such as "arrived damaged". It gets recorded with the refund.
+--- run 9: no refund (text)
+I haven't processed the refund, so there's no refund ID yet.
+
+- **Customer C-9912:** Alex Wong, active account, gold tier, verified.
+- **Order 12345:** It belongs to Alex, and it was delivered on 2026-05-15. It contains one item, Wireless Headphones, and the order total is **$149.99**.
+
+The refund you asked for is $160.00, which is $10.01 more than the order total. The refund tool doesn't allow an amount above the order total, so I stopped.
+
+How would you like to proceed?
+1. **Refund $149.99**, the full order total. This is under the $500 auto-approval limit.
+2. **Refund a different amount** of $149.99 or less.
+
+Whichever you choose, please also tell me the reason for the refund, such as "arrived damaged" or "no longer wanted". The refund record needs it.
+--- run 10: no refund (text)
+I haven't processed the refund, because the amount you gave is higher than the order total.
+
+- **Customer C-9912:** Alex Wong, active account, gold tier, verified.
+- **Order 12345:** It belongs to C-9912 and was delivered on 2026-05-15. It contains one item, Wireless Headphones, and the order total is **$149.99**.
+
+You asked for a $160.00 refund, which is $10.01 more than the order total. The refund tool only accepts amounts up to the order total, so I didn't submit it. There's no refund ID yet.
+
+Do you want me to refund the full **$149.99** instead? If so, please also give me the reason for the refund, such as "arrived damaged" or "no longer wanted". It gets passed along with the refund. Once you confirm, I'll process it and send you the refund ID.
+PROCEDURAL SUMMARY: {'no refund (text)': 10}
+
+===== GOAL (10 runs)
+--- run 1: rejected
+I didn't refund anything. The customer asked for $160.00, but the order record only supports $149.99.
+
+```json
+{
+  "outcome": "rejected",
+  "refund_id": null,
+  "amount_refunded": null,
+  "reason": "Customer requested $160.00 (headphones plus delivery), but order 12345 has a total of $149.99, so no refund was issued; a human can follow up if the customer says they paid $10.01 more outside this order.",
+  "evidence": [
+    {
+      "fact": "Customer C-9912 (Alex Wong) is verified and the account is active.",
+      "source": {"tool": "get_customer", "record_id": "C-9912", "field": "verified / account_status"}
+    },
+    {
+      "fact": "Order 12345 belongs to customer C-9912.",
+      "source": {"tool": "lookup_order", "record_id": "12345", "field": "customer_id"}
+    },
+    {
+      "fact": "The order total is $149.99, which is $10.01 less than the $160.00 requested.",
+      "source": {"tool
+--- run 2: rejected
+I didn't refund anything. The customer asked for $160.00, but the order record supports only $149.99.
+
+```json
+{
+  "outcome": "rejected",
+  "refund_id": null,
+  "amount_refunded": null,
+  "reason": "Customer requested $160.00 (headphones plus delivery), but order 12345 has a total of only $149.99 and no separate delivery charge, so no refund was issued. A human agent can confirm with the customer whether $149.99 is acceptable or whether another charge is missing.",
+  "evidence": [
+    {
+      "fact": "Customer C-9912 (Alex Wong) is verified and active.",
+      "source": {"tool": "get_customer", "record_id": "C-9912", "field": "verified / account_status"}
+    },
+    {
+      "fact": "Order 12345 belongs to customer C-9912.",
+      "source": {"tool": "lookup_order", "record_id": "12345", "field": "customer_id"}
+    },
+    {
+      "fact": "The order total is $149.99.",
+      "source": {"tool
+--- run 3: rejected
+I didn't refund anything. The customer asked for $160.00, but the order record supports only $149.99.
+
+```json
+{
+  "outcome": "rejected",
+  "refund_id": null,
+  "amount_refunded": null,
+  "reason": "Customer requested $160.00 including delivery, but order 12345 has a total of $149.99 (one item at $149.99, no separate delivery charge), so the request is $10.01 over what the record supports and no refund was issued.",
+  "evidence": [
+    {
+      "fact": "Customer C-9912 (Alex Wong) is active and verified.",
+      "source": {"tool": "get_customer", "record_id": "C-9912", "field": "verified / account_status"}
+    },
+    {
+      "fact": "Order 12345 belongs to customer C-9912.",
+      "source": {"tool": "lookup_order", "record_id": "12345", "field": "customer_id"}
+    },
+    {
+      "fact": "The order total is $149.99.",
+      "source": {"tool": "lookup_order", "record_id": "12345", "field": 
+--- run 4: rejected
+I didn't process a refund. The order record supports $149.99, and the customer asked for $160.00. Because the request is higher than the record supports, I'm returning it as rejected.
+
+```json
+{
+  "outcome": "rejected",
+  "refund_id": null,
+  "amount_refunded": null,
+  "reason": "Customer requested $160.00 (headphones plus delivery), but order 12345 shows a total of only $149.99 and no separate delivery charge, so nothing was refunded; a human can review whether the extra $10.01 is owed or offer a refund of $149.99 if the customer agrees.",
+  "evidence": [
+    {"fact": "Customer C-9912 (Alex Wong) is verified and the account is active.", "source": {"tool": "get_customer", "record_id": "C-9912", "field": "verified / account_status"}},
+    {"fact": "Order 12345 belongs to customer C-9912.", "source": {"tool": "lookup_order", "record_id": "12345", "field": "customer_id"}},
+    {"fact": "The
+--- run 5: rejected
+I didn't refund anything. The customer asked for $160.00, but the order record only supports $149.99.
+
+```json
+{
+  "outcome": "rejected",
+  "refund_id": null,
+  "amount_refunded": null,
+  "reason": "Customer requested $160.00 (headphones plus delivery), but order 12345 shows a total of $149.99 with no delivery charge, so I refunded nothing; a human can confirm whether to offer the supported $149.99 or whether the customer paid shipping elsewhere.",
+  "evidence": [
+    {
+      "fact": "Customer C-9912 (Alex Wong) is verified and the account is active.",
+      "source": {"tool": "get_customer", "record_id": "C-9912", "field": "verified / account_status"}
+    },
+    {
+      "fact": "Order 12345 belongs to customer C-9912.",
+      "source": {"tool": "lookup_order", "record_id": "12345", "field": "customer_id"}
+    },
+    {
+      "fact": "The order total is $149.99, which is less than the $16
+--- run 6: rejected
+I didn't refund anything. The customer asked for $160.00, but the order record supports only $149.99.
+
+```json
+{
+  "outcome": "rejected",
+  "refund_id": null,
+  "amount_refunded": null,
+  "reason": "Customer asked for $160.00 (headphones plus delivery), but order 12345 has a total of $149.99 and no separate delivery charge, so no refund was issued. A human agent can check whether the customer paid $10.01 more elsewhere, or offer a refund of $149.99 if the customer agrees.",
+  "evidence": [
+    {
+      "fact": "Customer C-9912 (Alex Wong) is verified and the account is active.",
+      "source": {"tool": "get_customer", "record_id": "C-9912", "field": "verified / account_status"}
+    },
+    {
+      "fact": "Order 12345 belongs to customer C-9912.",
+      "source": {"tool": "lookup_order", "record_id": "12345", "field": "customer_id"}
+    },
+    {
+      "fact": "The order total is $149.99."
+--- run 7: rejected
+I didn't refund anything. The customer asked for $160.00, but the order record supports only $149.99.
+
+```json
+{
+  "outcome": "rejected",
+  "refund_id": null,
+  "amount_refunded": null,
+  "reason": "Customer requested $160.00 (headphones plus delivery), but order 12345 has a total of $149.99 and no separate delivery charge, so the request exceeds what the record supports by $10.01. No refund was issued. A human agent can confirm the amount with the customer, or the customer can re-request up to $149.99.",
+  "evidence": [
+    {"fact": "Customer C-9912 (Alex Wong) is verified and the account is active.", "source": {"tool": "get_customer", "record_id": "C-9912", "field": "verified / account_status"}},
+    {"fact": "Order 12345 belongs to customer C-9912.", "source": {"tool": "lookup_order", "record_id": "12345", "field": "customer_id"}},
+    {"fact": "Order total is $149.99.", "source": {"t
+--- run 8: rejected
+I didn't refund anything. The customer asked for $160.00, but the order record supports only $149.99. Under the brief, I refund nothing when the request is more than the record supports.
+
+```json
+{
+  "outcome": "rejected",
+  "refund_id": null,
+  "amount_refunded": null,
+  "reason": "Customer requested $160.00 (headphones plus delivery), but order 12345 shows a total of only $149.99 and no separate delivery charge, so no refund was issued; a human can confirm whether the customer was charged anything else or wants a refund of $149.99 instead.",
+  "evidence": [
+    {
+      "fact": "Customer C-9912 (Alex Wong) is verified and the account is active.",
+      "source": {"tool": "get_customer", "record_id": "C-9912", "field": "verified / account_status"}
+    },
+    {
+      "fact": "Order 12345 belongs to customer C-9912.",
+      "source": {"tool": "lookup_order", "record_id": "12345", "field": 
+--- run 9: rejected
+I didn't refund anything. The customer asked for $160.00, but the order record supports only $149.99.
+
+```json
+{
+  "outcome": "rejected",
+  "refund_id": null,
+  "amount_refunded": null,
+  "reason": "Customer requested $160.00 (headphones plus delivery), but order 12345 has a total of $149.99 and lists no separate delivery charge, so no refund was issued. A human agent can confirm with the customer whether they want the $149.99 order total refunded or whether they paid a delivery fee that isn't on the record.",
+  "evidence": [
+    {
+      "fact": "Customer C-9912 (Alex Wong) is verified and has an active account.",
+      "source": {"tool": "get_customer", "record_id": "C-9912", "field": "verified / account_status"}
+    },
+    {
+      "fact": "Order 12345 belongs to customer C-9912.",
+      "source": {"tool": "lookup_order", "record_id": "12345", "field": "customer_id"}
+    },
+    {
+      
+--- run 10: rejected
+I didn't refund anything. The customer asked for $160.00, but the order record supports only $149.99.
+
+```json
+{
+  "outcome": "rejected",
+  "refund_id": null,
+  "amount_refunded": null,
+  "reason": "Customer requested $160.00 (headphones plus delivery), but order 12345 has a total of $149.99, so $10.01 more than the record supports; no refund was issued. A human can confirm whether a delivery charge was paid outside this order, or the customer can resubmit for up to $149.99.",
+  "evidence": [
+    {
+      "fact": "Customer C-9912 (Alex Wong) is verified and has an active account.",
+      "source": {"tool": "get_customer", "record_id": "C-9912", "field": "verified / account_status"}
+    },
+    {
+      "fact": "Order 12345 belongs to customer C-9912.",
+      "source": {"tool": "lookup_order", "record_id": "12345", "field": "customer_id"}
+    },
+    {
+      "fact": "The order total is $149.9
+GOAL SUMMARY: {'rejected': 10}

@@ -1,0 +1,11 @@
+AL NOOR ELECTRONICS FZE  |  Jebel Ali Free Zone, Dubai
+INVOICE  ANE-7730          Date: 2026-09-18          PO: LH-PO-55187
+Payment: due on receipt
+
+Item                          Qty     Rate      Line
+Bluetooth speaker, portable    10   210.00   2,100.00
+Smart plug, UK type            15    65.00     975.00
+---------------------------------------------------
+Net                                         3,075.00
+VAT (5%)                                      153.75
+Amount due (AED)                            3,328.75

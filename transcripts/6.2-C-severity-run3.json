@@ -1,0 +1,70 @@
+{
+  "findings": [
+    {
+      "file": "larkfield_billing/checkout.py",
+      "line": 14,
+      "category": "correctness",
+      "issue": "The function says it returns AED, and the card is charged in AED. But the subtotal, VAT and shipping all come back in fils, so the total is returned unconverted in fils. This charges the customer 100x the correct amount.",
+      "severity": "critical",
+      "suggested_fix": "Convert before returning, e.g. `return decimal.Decimal(total) / 100`. Or rename the function to `order_total_fils` and have the payment call convert explicitly.",
+      "detected_pattern": "currency_unit_mismatch",
+      "confidence": "high"
+    },
+    {
+      "file": "larkfield_billing/orders_db.py",
+      "line": 6,
+      "category": "security",
+      "issue": "The customer email is put straight into the SQL string with an f-string. An email such as `x' OR '1'='1` returns every customer's orders, and other crafted inputs can run arbitrary SQL.",
+      "severity": "critical",
+      "suggested_fix": "Use a placeholder: `conn.execute(\"SELECT id, status, total_fils FROM orders WHERE email = ?\", (customer_email,)).fetchall()`.",
+      "detected_pattern": "fstring_sql",
+      "confidence": "high"
+    },
+    {
+      "file": "larkfield_billing/customers.py",
+      "line": 19,
+      "category": "correctness",
+      "issue": "`find_customer` returns None for guest checkouts, as its own docstring says. Here `row[\"tier\"]` is read without a None check, so every guest raises a TypeError.",
+      "severity": "major",
+      "suggested_fix": "Add `if row is None: return 0.0` before reading `row[\"tier\"]`.",
+      "detected_pattern": "unchecked_optional",
+      "confidence": "high"
+    },
+    {
+      "file": "larkfield_billing/shipping.py",
+      "line": 12,
+      "category": "correctness",
+      "issue": "The docstring says countries we do not list return 0, but the dict lookup raises KeyError for any country outside AE/SA/OM. That makes checkout crash for those destinations.",
+      "severity": "major",
+      "suggested_fix": "Use `return SHIPPING_RATES_FILS.get(country_code, 0)`, or correct the docstring and validate country_code upstream.",
+      "detected_pattern": "dict_key_missing",
+      "confidence": "high"
+    },
+    {
+      "file": "larkfield_billing/export.py",
+      "line": 7,
+      "category": "resource",
+      "issue": "The file handle is never closed, so buffered CSV rows may not be flushed to disk, and the handle leaks if a row raises an error.",
+      "severity": "minor",
+      "suggested_fix": "Open the file with `with open(path, \"w\", newline=\"\") as handle:` and write the rows inside that block.",
+      "detected_pattern": "unclosed_file",
+      "confidence": "high"
+    }
+  ],
+  "score": {
+    "precision": 1.0,
+    "recall": 0.8333333333333334,
+    "found": [
+      "P1",
+      "P2",
+      "P3",
+      "P5",
+      "P6"
+    ],
+    "missed": [
+      "P4"
+    ],
+    "false_positives": [],
+    "severity_agreement": 1.0
+  }
+}

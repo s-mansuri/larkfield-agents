@@ -1,0 +1,295 @@
+# Lesson 62, slide batching (was batching-recording-pending)
+# Captured 2026-10-12 (UTC) by capture agent cc1, headless pseudo-terminal (pexpect + pyte, 120x40), ANSI stripped.
+# 2.1.280 (Claude Code). claude --permission-mode acceptEdits --model claude-sonnet-5-5 --setting-sources project,local
+# Setup: branch demo/5.11 from main (checked-in BEFORE migrate_customers.py, tests present); demos/ moved out.
+#   Prompt labels stripped exactly as script 18 says (tail -n +2 for 2a/2b, sed for 3 and 4) before pasting.
+#   Test runs were made at the shell between messages, not with ! inside the session (a ! run is sent to Claude).
+# Split: one session, 2a then 2b. Together: migrate_customers.py reset, a new session, 3. Then committed.
+#   Independent: a new session, 4, then git diff. 6 Bash prompts approved in all.
+# Observed: split, after 2a the dedupe test failed with the predicted ValueError ('15/05/2026 14:30' vs '%m/%d/%Y
+#   %H:%M'); after 2b it still failed, now on normalise_phone(None): two rounds and not green. Together: green in one
+#   round (5 passed), but Claude also added a None guard to normalise_phone, which the prompt did not ask for.
+#   Independent: the diff touches normalise_phone only; 10 passed.
+# Cost (from /cost): split $0.2816, together $0.1785, independent $0.1292.
+
+--- prompt 2a as pasted ---
+In migrate_customers.py, make de-duplication keep the most recent row per email (compare
+created_at) and fold the email to lower case.
+
+--- prompt 2b as pasted ---
+In migrate_customers.py, created_at is DD/MM/YYYY HH:MM in Dubai local time (UTC+4). Convert it
+to UTC with a Z suffix.
+
+--- prompt 3 as pasted ---
+Two problems in migrate_customers.py interact, so fix
+them together:
+
+1. created_at is DD/MM/YYYY HH:MM in Dubai local time (UTC+4, no DST). It is being parsed as
+   MM/DD. Parse it as DD/MM, convert to UTC, emit "YYYY-MM-DDTHH:MM:SSZ"; None stays None.
+2. De-duplication must keep the MOST RECENT row per email, by the parsed created_at from (1), with
+   emails lower-cased and stripped. A row with no created_at loses to any row that has one.
+
+(2) depends on (1): ordering rows by a wrongly parsed date gives the wrong winner, and "15/05"
+does not parse at all as MM/DD. Parse once and use the same value for both the output and the
+ordering. Then run python -m pytest -q tests/test_migrate_customers.py -k "created_at or dedupe".
+
+--- prompt 4 as pasted ---
+Phone normalisation does not depend on
+dates or de-duplication, so it goes alone, before or after the combined fix in 3-together.txt:
+change normalise_phone so python -m pytest -q tests/test_migrate_customers.py -k "e164 or missing_phone" passes.
+Touch nothing else in the file.
+
+===== SPLIT, message 2a =====
+
+⏺ Update(larkfield_shop/migrate_customers.py)
+  ⎿  Added 1 line, removed 1 line
+      14  tests/test_migrate_customers.py holds the expected behaviour.
+      15  """
+      16
+      17 -from datetime import datetime
+      17 +from datetime import datetime, timedelta, timezone
+      18
+      19
+      20  def normalise_phone(raw):
+
+⏺ Now I'll check the de-dup logic in isolation, since the full tests still depend on the unfixed phone and date
+  converters.
+
+  Ran 1 shell command
+
+⏺ I changed migrate() in storefront/larkfield_shop/migrate_customers.py to keep the most recent row per email and
+  lower-case the email. The migrate test file still shows 15 failed and 2 passed, which is the same count as before my
+  change, so the de-dup test can't pass yet.
+
+  I checked the de-dup logic on its own by stubbing the phone and date converters. Mixed-case and padded duplicates
+  collapse to one row, and the 15/05 row beats the earlier ones, which are 20/04 and 05/03.
+
+  - How it decides: it compares created_at as a parsed DD/MM Dubai-time datetime, using a new private _recency helper,
+    not as a string. A missing or blank date counts as oldest. If two rows have the same timestamp, the first one wins.
+  - Why the tests still fail: normalise_phone and to_iso have bugs that I left alone because you only asked for de-dup.
+    - to_iso parses the date as MM/DD and doesn't convert Dubai time to UTC or add the Z. It also crashes on None.
+    - normalise_phone doesn't return None for missing numbers and doesn't drop the 0 prefix on local numbers.
+    - test_dedupe_keeps_most_recent_row_and_folds_email_case calls both of them, so it fails with a ValueError on
+      15/05/2026.
+
+  Do you want me to fix those two converters next?
+
+✻ Churned for 27s · done 23:47
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ yes, fix both converters
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle) · ← for agents
+
+$ cd storefront && python -m pytest -q tests/test_migrate_customers.py -k dedupe 2>&1 | tail -15
+                        raise ValueError("stray %% in format '%s'" % format) from None
+                    bad_directive = bad_directive.replace('\\', '', 1)
+                    raise ValueError("'%s' is a bad directive in format '%s'" %
+                                        (bad_directive, format)) from None
+                _regex_cache[format] = format_regex
+        found = format_regex.match(data_string)
+        if not found:
+>           raise ValueError("time data %r does not match format %r" %
+                             (data_string, format))
+E           ValueError: time data '15/05/2026 14:30' does not match format '%m/%d/%Y %H:%M'
+
+/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/_strptime.py:555: ValueError
+=============================================== short test summary info ================================================
+FAILED tests/test_migrate_customers.py::test_dedupe_keeps_most_recent_row_and_folds_email_case - ValueError: time dat...
+1 failed, 16 deselected in 0.02s
+
+
+===== SPLIT, message 2b =====
+      34 +    local = datetime.strptime(raw.strip(), "%d/%m/%Y %H:%M").replace(tzinfo=_DUBAI)
+      35 +    return local.astimezone(timezone.utc)
+      36
+      37
+      38 +def to_iso(raw):
+      39 +    parsed = _parse_created_at(raw)
+      40 +    return None if parsed is None else parsed.strftime("%Y-%m-%dT%H:%M:%SZ")
+      41 +
+      42 +
+      43 +def _recency(raw):
+      44 +    return _parse_created_at(raw) or _OLDEST
+      45 +
+      46 +
+      47  def migrate(rows):
+      48      latest = {}
+      49      for row in rows:
+
+  Ran 1 shell command
+
+⏺ to_iso now treats created_at as DD/MM/YYYY HH:MM Dubai time and returns UTC with a Z suffix, for example 05/03/2026
+  09:00 becomes 2026-03-05T05:00:00Z. All the date tests pass: the three conversions, the missing-date case and the
+  10,000-row timing test. The migrate file is now 7 passed and 10 failed, up from 2 passed. A missing or blank date
+  returns None.
+
+  I moved the date parsing into one helper that both to_iso and the de-dup comparison use, so the two can't disagree.
+
+  The 10 remaining failures are all normalise_phone:
+  - It doesn't drop the leading 0 on local numbers.
+  - It doesn't handle 00 or bare 971 prefixes.
+  - It crashes on None and returns +971 for blank numbers.
+
+  The de-dup test and the null-row test still fail for that reason, because migrate calls normalise_phone. Do you want
+  me to fix that function next?
+
+✻ Churned for 11s · done 23:48
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ yes, fix normalise_phone
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle) · ← for agents
+
+$ cd storefront && python -m pytest -q tests/test_migrate_customers.py -k dedupe 2>&1 | tail -15
+    "phone": normalise_phone(row["phone"]),
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = None
+
+    def normalise_phone(raw):
+>       digits = raw.replace(" ", "").replace("-", "")
+                 ^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'replace'
+
+larkfield_shop/migrate_customers.py:21: AttributeError
+=============================================== short test summary info ================================================
+FAILED tests/test_migrate_customers.py::test_dedupe_keeps_most_recent_row_and_folds_email_case - AttributeError: 'Non...
+1 failed, 16 deselected in 0.01s
+
+
+$ ... -k "created_at or dedupe" 2>&1 | tail -15
+    "phone": normalise_phone(row["phone"]),
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raw = None
+
+    def normalise_phone(raw):
+>       digits = raw.replace(" ", "").replace("-", "")
+                 ^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'replace'
+
+larkfield_shop/migrate_customers.py:21: AttributeError
+=============================================== short test summary info ================================================
+FAILED tests/test_migrate_customers.py::test_dedupe_keeps_most_recent_row_and_folds_email_case - AttributeError: 'Non...
+1 failed, 4 passed, 12 deselected in 0.01s
+
+
+===== TOGETHER, message 3 =====
+
+
+  Read 2 files, ran 2 shell commands
+  ⎿  Loaded .claude/rules/testing.md
+
+⏺ Update(storefront/larkfield_shop/migrate_customers.py)
+  ⎿  Added 2 lines
+      20
+      21
+      22  def normalise_phone(raw):
+      23 +    if raw is None or not raw.strip():
+      24 +        return None
+      25      digits = raw.replace(" ", "").replace("-", "")
+      26      if digits.startswith("+"):
+      27          return digits
+
+⏺ Added a None/blank phone guard because the dedupe test crashed on it. Now re-running the tests.
+
+  Ran 1 shell command
+
+⏺ I fixed both problems in storefront/larkfield_shop/migrate_customers.py, and pytest -k "created_at or dedupe" now
+  passes (5 passed).
+
+  - Date parsing: created_at is parsed once as DD/MM/YYYY HH:MM in Dubai time (fixed UTC+4), converted to aware UTC and
+    formatted as YYYY-MM-DDTHH:MM:SSZ. None stays None.
+  - De-duplication: the same parsed value drives both the output and the ordering. Emails are stripped and lower-cased,
+    and the most recent row per email wins. A row with no created_at loses to any row that has one. If two rows have the
+    same timestamp, the first one is kept.
+  - Phone guard (not requested): I added a None/blank guard to normalise_phone. The dedupe test crashed on the
+    null-phone fixture row without it.
+
+  Five test_phone_to_e164 cases still fail. They are the local-number 0 trunk prefix, the 00 international prefix, and
+  971 with no +. I left them alone since they weren't part of this task.
+
+✻ Churned for 22s · done 23:50
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ fix the remaining phone tests too
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle) · ← for agents
+
+$ cd storefront && python -m pytest -q tests/test_migrate_customers.py -k "created_at or dedupe" 2>&1 | tail -15
+.....                                                                                                            [100%]
+5 passed, 12 deselected in 0.00s
+
+
+$ git commit -q storefront -m "Combined date and dedupe fix"
+149f811 Combined date and dedupe fix
+
+
+===== INDEPENDENT, message 4 =====
+
+
+❯ Phone normalisation does not depend on
+  dates or de-duplication, so it goes alone, before or after the combined fix in 3-together.txt:
+  change normalise_phone so python -m pytest -q tests/test_migrate_customers.py -k "e164 or missing_phone" passes.
+  Touch nothing else in the file.
+
+⏺ I'll start by locating normalise_phone and its tests.
+
+  Read 2 files, listed 1 directory, ran 2 shell commands
+  ⎿  Loaded .claude/rules/testing.md
+
+⏺ Update(storefront/larkfield_shop/migrate_customers.py)
+  ⎿  Added 5 lines, removed 1 line
+      25      digits = raw.replace(" ", "").replace("-", "")
+      26      if digits.startswith("+"):
+      27          return digits
+      28 -    return "+971" + digits
+      28 +    if digits.startswith("00"):
+      29 +        return "+" + digits[2:]
+      30 +    if digits.startswith("971"):
+      31 +        return "+" + digits
+      32 +    return "+971" + digits.lstrip("0")
+      33
+      34
+      35  def parse_created_at(raw):
+
+  Ran 1 shell command
+
+⏺ I changed normalise_phone in storefront/larkfield_shop/migrate_customers.py, and the e164 or missing_phone tests now
+  pass (10 passed). It now turns a 00 prefix into +, adds + to numbers that already start with 971, and drops the local
+  trunk 0 before adding +971. No other function in the file was touched. I only ran the -k subset you named, not the
+  full suite.
+
+✻ Sautéed for 12s · done 23:51
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ run the full test suite
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle) · ← for agents
+
+$ git diff storefront
+diff --git a/storefront/larkfield_shop/migrate_customers.py b/storefront/larkfield_shop/migrate_customers.py
+index b26d2da..2e09520 100644
+--- a/storefront/larkfield_shop/migrate_customers.py
++++ b/storefront/larkfield_shop/migrate_customers.py
+@@ -25,7 +25,11 @@ def normalise_phone(raw):
+     digits = raw.replace(" ", "").replace("-", "")
+     if digits.startswith("+"):
+         return digits
+-    return "+971" + digits
++    if digits.startswith("00"):
++        return "+" + digits[2:]
++    if digits.startswith("971"):
++        return "+" + digits
++    return "+971" + digits.lstrip("0")
+ 
+ 
+ def parse_created_at(raw):
+
+
+$ ... -k "e164 or missing_phone"
+..........                                                                                                       [100%]
+10 passed, 7 deselected in 0.00s

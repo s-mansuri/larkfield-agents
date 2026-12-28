@@ -1,0 +1,284 @@
+# Lesson 56, slide menu (re-capture on the current build; the 2.1.280 capture is kept beside this file as .v2.1.280)
+# Captured 2026-10-15 17:58-18:01 UTC (21:58-22:01 Dubai) by capture agent cc3, hidden pseudo-terminal (pty + pyte, 120x70), ANSI stripped.
+# Claude Code 2.1.300 (claude --version). Model: claude-sonnet-5-5. Teammate: fresh CLAUDE_CONFIG_DIR, --setting-sources project,local,
+#   2.1.300's default AUTO permission mode (no prompt appeared).
+# Setup: one local bare remote (~/remote.git) and two clones (~/tomas/..., ~/teammate/...); the team-review command removed
+#   from the shared history first and restored, uncommitted, in Tomás's clone only. After the pull the teammate applied
+#   ci/sample-pr/0001-Add-loyalty-points-and-product-search.patch without committing, so there are changes to review.
+# New on this build: the command reported its findings through a findings tool, shown as "Code review(medium · 8 findings)".
+# Cost (from /usage): $0.0721.
+
+===== SCREEN: Tomás: commit and push (17:59:04Z) =====
+larkfield-agents $ git add .claude/commands/team-review.md && git commit -m "Add the team review command" && git push
+[main 16a793e] Add the team review command
+ 1 file changed, 7 insertions(+)
+ create mode 100644 .claude/commands/team-review.md
+Enumerating objects: 7, done.
+Counting objects: 100% (7/7), done.
+Delta compression using up to 10 threads
+Compressing objects: 100% (4/4), done.
+Writing objects: 100% (5/5), 648 bytes | 648.00 KiB/s, done.
+Total 5 (delta 2), reused 0 (delta 0), pack-reused 0 (from 0)
+To /private/tmp/cc3/h-m5/remote.git
+   152a609..16a793e  main -> main
+larkfield-agents $
+
+===== SCREEN: Teammate: git pull (17:59:11Z) =====
+larkfield-agents $ git add .claude/commands/team-review.md && git commit -m "Add the team review command" && git push
+[main 16a793e] Add the team review command
+ 1 file changed, 7 insertions(+)
+ create mode 100644 .claude/commands/team-review.md
+Enumerating objects: 7, done.
+Counting objects: 100% (7/7), done.
+Delta compression using up to 10 threads
+Compressing objects: 100% (4/4), done.
+Writing objects: 100% (5/5), 648 bytes | 648.00 KiB/s, done.
+Total 5 (delta 2), reused 0 (delta 0), pack-reused 0 (from 0)
+To /private/tmp/cc3/h-m5/remote.git
+   152a609..16a793e  main -> main
+larkfield-agents $ cd ~/teammate/larkfield-agents && git pull
+remote: Enumerating objects: 7, done.
+remote: Counting objects: 100% (7/7), done.
+remote: Compressing objects: 100% (4/4), done.
+remote: Total 5 (delta 2), reused 0 (delta 0), pack-reused 0 (from 0)
+Unpacking objects: 100% (5/5), 628 bytes | 209.00 KiB/s, done.
+From /private/tmp/cc3/h-m5/remote
+   152a609..16a793e  main       -> origin/main
+Updating 152a609..16a793e
+Fast-forward
+ .claude/commands/team-review.md | 7 +++++++
+ 1 file changed, 7 insertions(+)
+ create mode 100644 .claude/commands/team-review.md
+larkfield-agents $
+
+===== SCREEN: typing /team (17:59:31Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/teammate/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ❯ /team-review                Review the current changes against this repository's review criteria (project)
+    /team-onboarding            Help teammates ramp on Claude Code with a guide from your usage
+    /terminal-setup             Install Shift+Enter key binding for newlines
+    /list-agents                List subagents, teammates, and other Claude sessions you can message
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ /team
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle)
+
+===== SCREEN: /team-review storefront: findings (18:00:05Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/teammate/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ /team-review storefront
+
+  Read 1 file, ran 2 shell commands
+
+⏺ Code review(medium · 8 findings)
+  ⎿  storefront/larkfield_shop/loyalty.py
+       ● 16 [utc-aware-datetime]  award() uses deprecated, naive datetime.utcnow().
+       ●  6 [money-decimal]       POINT_VALUE_AED is a float, and points_for/points_value/award take or return
+                                  float amounts.
+       ● 20 [none-handling]       redeem_code accepts str | None but dereferences code.strip() unguarded.
+     storefront/larkfield_shop/tools_catalogue.py
+       ● 23 [tool-error-envelope] get_product returns bare {"error": ...} for an unknown SKU (pre-existing line, in
+                                  a modified file).
+       ● 32 [tool-error-envelope] search_products returns bare {"error": "no results"}; no-match is also not an
+                                  error per tools.md.
+       ● 28 [none-handling]       search_products calls query.strip() with no guard, and a blank query matches
+                                  every product.
+     storefront/tests/test_loyalty.py
+       ● 15 [test-quality]        test_order_total_without_code duplicates test_total_without_code_has_no_discount
+                                  in test_pricing.py and isn't about loyalty.
+       ●  7 [test-quality]        Loyalty tests miss the named edge cases: None/blank redeem_code, exact boundary
+                                  (10.00, 0, 9.99), and award expiry being aware UTC; points_value test asserts a
+                                  float equality.
+
+⏺ I found 8 problems in the storefront changes and reported them through the findings tool. I did not run the tests or
+  change any code.
+
+  storefront/larkfield_shop/loyalty.py
+  - utc-aware-datetime, line 16: award() uses the deprecated, naive datetime.utcnow(). Use datetime.now(timezone.utc) +
+    VALIDITY and format outbound values with the Z suffix.
+  - money-decimal, line 6: POINT_VALUE_AED is a float, and points_for, points_value and award take or return float
+    amounts. Switch them to Decimal and round with ROUND_HALF_UP at the edge.
+  - none-handling, line 20: redeem_code is typed str | None but calls code.strip() without a guard. redeem_code(None)
+    raises AttributeError. Return early for None or blank input.
+
+  storefront/larkfield_shop/tools_catalogue.py
+  - tool-error-envelope, line 23: get_product returns a bare {"error": ...} for an unknown SKU. This line was already
+    there, but it is in a file you modified. Use tool_error("business", "product not found", retryable=False).
+  - tool-error-envelope, line 32: search_products returns a bare {"error": "no results"}. .claude/rules/tools.md says no
+    match is a valid empty result, so return {"isError": False, "results": []}.
+  - none-handling, line 28: search_products calls query.strip() without a guard. None raises AttributeError, and a blank
+    query returns the whole catalogue. Add a validation tool_error for blank input, as get_product does.
+
+  storefront/tests/test_loyalty.py
+  - test-quality, line 15: test_order_total_without_code repeats test_total_without_code_has_no_discount in
+    test_pricing.py. It also has nothing to do with loyalty. Delete it.
+  - test-quality, line 7: The loyalty tests skip the edge cases the code needs.
+    - Missing: a parametrised redeem_code test for None, '' and ' ab '; boundary tests for points_for at 0, 9.99 and
+      10.00 using Decimal inputs; and a check that award()["expires_at"] is timezone-aware.
+    - Why it matters: without these, the redeem_code(None) crash and the naive expiry time go undetected.
+
+✻ Crunched for 22s · done 22:00
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ fix these findings
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: /usage (18:00:17Z) =====
+
+✻ Crunched for 22s · done 22:00
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0721
+   Total duration (API):  22s
+   Total duration (wall): 54s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+      claude-sonnet-5-5:  514 input, 2.9k output, 111.2k cache read, 12.4k cache write ($0.0721)
+   Prompt cache (main):   4 requests · 88% of input tokens from cache · no misses · warm (5m TTL, last activity 15s
+   ago)
+
+   Esc to cancel
+
+===== SESSION LOG (tool calls and messages from Claude Code's own session JSONL; tool results trimmed) =====
+--- session log 6e5be18b-c936-4816-804a-9d8179e0b95a.jsonl
+USER <command-message>team-review</command-message>
+<command-name>/team-review</command-name>
+<command-args>storefront</command-args>
+USER Review the current changes against the "Review criteria" section of CLAUDE.md.
+Report only those five rules, grouped by file, each with the line and a concrete fix.
+If storefront names a file or folder, review only that.
+Do not comment on style, naming or anything a linter already enforces.
+
+TOOL_USE Bash {"command": "git diff HEAD -- storefront && cat storefront/larkfield_shop/loyalty.py && cat -n storefront/tests/test_loyalty.py && ls storefront/tests && cat storefront/tests/conftest.py"}
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m5/teammate/larkfield-agents/.claude/rules/tools.md"}
+TOOL_RESULT 1	---
+      2	paths:
+      3	  - "**/tools_*.py"
+      4	  - "**/mock_tools.py"
+      5	---
+      6	# Tool and error conventions (loads only when Claude reads, writes or edits a tool file)
+      7	
+      8	- Every tool returns a dict. Failures use the `tool_error(category, message, retryable)` envelope:
+      9	  `isError`, `errorCategory` (transient | validation | business | permission), `isRetryable`, `message`.
+      10	- Never return a bare `{"error": ...}` dict.
+      11	- "No match" is a v
+TOOL_RESULT diff --git a/storefront/larkfield_shop/tools_catalogue.py b/storefront/larkfield_shop/tools_catalogue.py
+      index 411b7c2..84d2cf7 100644
+      --- a/storefront/larkfield_shop/tools_catalogue.py
+      +++ b/storefront/larkfield_shop/tools_catalogue.py
+      @@ -22,3 +22,12 @@ def get_product(sku: str) -> dict:
+           if product is None:
+               return {"error": "product not found"}
+           return {"isError": False, **product}
+      +
+      +
+      +def search_products(query: str
+TOOL_USE Bash {"command": "cd /private/tmp/cc3/h-m5/teammate/larkfield-agents/storefront && cat -n tests/test_pricing.py | head -40; grep -rn \"def tool_error\" . ; cat -n larkfield_shop/tools_catalogue.py | head -25"}
+TOOL_RESULT      1	from decimal import Decimal
+           2	
+           3	from larkfield_shop.pricing import order_total
+           4	
+           5	
+           6	def test_total_without_code_has_no_discount(subtotal):
+           7	    assert order_total(subtotal) == Decimal("210.00")
+           8	
+           9	
+          10	def test_welcome10_takes_ten_percent_before_vat(subtotal):
+          11	    assert order_total(subtotal, "WELCOME10") == Decimal("189.00")
+          12	
+          13	
+          14	def tes
+TOOL_USE ReportFindings {"findings": [{"file": "storefront/larkfield_shop/loyalty.py", "line": 16, "category": "utc-aware-datetime", "summary": "award() uses deprecated, naive datetime.utcnow().", "failure_scenario": "expires_at is naive and raises a DeprecationWarning (an error in this test suite); consumers expecting a Z-suffixed aware time mis-parse it. Fix: datetime.now(timezone.utc) + VALIDITY, and emit .isoformat().replace('+00:00','Z') at the outbound edge.", "verdict": "CONFIRMED"}, {"file": "storefront/larkfield_shop/loyalty.py", "line": 6, "category": "money-decimal", "summary": "POINT_VALUE_AED is a float,
+TOOL_RESULT 8 findings reported.
+ASSISTANT I found 8 problems in the `storefront` changes and reported them through the findings tool. I did not run the tests or change any code.
+
+**`storefront/larkfield_shop/loyalty.py`**
+- **`utc-aware-datetime`, line 16:** `award()` uses the deprecated, naive `datetime.utcnow()`. Use `datetime.now(timezone.utc) + VALIDITY` and format outbound values with the `Z` suffix.
+- **`money-decimal`, line 6:** `POINT_VALUE_AED` is a float, and `points_for`, `points_value` and `award` take or return float amounts. Switch them to `Decimal` and round with `ROUND_HALF_UP` at the edge.
+- **`none-handling`, line 20:** `redeem_code` is typed `str | None` but calls `code.strip()` without a guard. `redeem_code(None)` raises `AttributeError`. Return early for `None` or blank input.
+
+**`storefront/larkfield_shop/tools_catalogue.py`**
+- **`tool-error-envelope`, line 23:** `get_product` returns a bare `{"error": ...}` for an unknown SKU. This line was already there, but it is in a file you modified. Use `tool_error("business", "product not found", retryable=False)`.
+- **`tool-error-envelope`, line 32:** `search_products` returns a bare `{"error": "no results"}`. `.claude/rules/tools.md` says no match is a valid empty result, so return `{"isError": False, "results": []}`.
+- **`none-handling`, line 28:** `search_products` calls `query.strip()` without a guard. `None` raises `AttributeError`, and a blank query returns the whole catalogue. Add a `validation` `tool_error` for blank input, as `get_product` does.
+
+**`storefront/tests/test_loyalty.py`**
+- **`test-quality`, line 15:** `test_order_total_without_code` repeats `test_total_without_code_has_no_discount` in `test_pricing.py`. It also has nothing to do with loyalty. Delete it.
+- **`test-quality`, line 7:** The loyalty tests skip the edge cases the code needs.
+  - **Missing:** a parametrised `redeem_code` test for `None`, `''` and `' ab '`; boundary tests for `points_for` at 0, 9.99 and 10.00 using `Decimal` inputs; and a check that `award()["expires_at"]` is timezone-aware.
+  - **Why it matters:** without these, the `redeem_code(None)` crash and the naive expiry time go undetected.

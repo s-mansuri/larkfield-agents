@@ -1,0 +1,3 @@
+submitted msgbatch_01Mb4DP3nDRb3m1UjWNdy2HV status in_progress (submit accepted: validation is asynchronous)
+ended; request_counts: {'canceled': 0, 'errored': 1, 'expired': 0, 'processing': 0, 'succeeded': 0}
+forced-sonnet-1 errored {"error": {"error": {"message": "tool_choice: type \"tool\" and \"any\" are not supported for this model.", "type": "invalid_request_error", "details": null}, "request_id": null, "type": "error"}, "type": "errored"}

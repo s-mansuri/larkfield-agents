@@ -1,0 +1,79 @@
+{
+  "findings": [
+    {
+      "file": "larkfield_billing/orders_db.py",
+      "line": 6,
+      "category": "security",
+      "issue": "Customer email is interpolated into the SQL string via f-string; an email like x' OR '1'='1 dumps or manipulates the orders table.",
+      "severity": "critical",
+      "suggested_fix": "conn.execute(\"SELECT id, status, total_fils FROM orders WHERE email = ?\", (customer_email,)).fetchall()",
+      "detected_pattern": "fstring_sql",
+      "confidence": "high"
+    },
+    {
+      "file": "larkfield_billing/checkout.py",
+      "line": 14,
+      "category": "correctness",
+      "issue": "Subtotal, VAT and shipping are all integer fils, but the function returns that sum as the AED charge amount, so the card is charged 100x the correct amount.",
+      "severity": "critical",
+      "suggested_fix": "Convert before returning: return Decimal(total) / 100 (or rename to order_total_fils and have callers convert).",
+      "detected_pattern": "currency_unit_mismatch",
+      "confidence": "high"
+    },
+    {
+      "file": "larkfield_billing/customers.py",
+      "line": 19,
+      "category": "correctness",
+      "issue": "find_customer returns None for guest checkouts, so row[\"tier\"] raises TypeError for every guest.",
+      "severity": "major",
+      "suggested_fix": "if row is None: return 0.0 before indexing; also use LOYALTY_DISCOUNT.get(row[\"tier\"], 0.0).",
+      "detected_pattern": "unchecked_optional",
+      "confidence": "high"
+    },
+    {
+      "file": "larkfield_billing/shipping.py",
+      "line": 12,
+      "category": "correctness",
+      "issue": "SHIPPING_RATES_FILS lists only AE, SA, OM; any other destination (e.g. KW, QA, BH) raises KeyError and breaks checkout.",
+      "severity": "major",
+      "suggested_fix": "return SHIPPING_RATES_FILS.get(country_code, 0) (or raise a clear unsupported-destination error handled by checkout).",
+      "detected_pattern": "dict_missing_key",
+      "confidence": "high"
+    },
+    {
+      "file": "larkfield_billing/shipping.py",
+      "line": 11,
+      "category": "documentation",
+      "issue": "Docstring claims unlisted countries return 0, but the code raises KeyError for them.",
+      "severity": "minor",
+      "suggested_fix": "Make the code match the docstring with SHIPPING_RATES_FILS.get(country_code, 0), or update the docstring to state KeyError is raised.",
+      "detected_pattern": "docstring_contradicts_code",
+      "confidence": "high"
+    },
+    {
+      "file": "larkfield_billing/export.py",
+      "line": 7,
+      "category": "resource",
+      "issue": "File is opened without a context manager and never closed; if a row lacks a key the handle leaks and buffered rows may not be flushed.",
+      "severity": "minor",
+      "suggested_fix": "with open(path, \"w\", newline=\"\") as handle: writer = csv.writer(handle); ...",
+      "detected_pattern": "unclosed_file",
+      "confidence": "high"
+    }
+  ],
+  "score": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "found": [
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6"
+    ],
+    "missed": [],
+    "false_positives": [],
+    "severity_agreement": 1.0
+  }
+}

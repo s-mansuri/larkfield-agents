@@ -1,0 +1,21 @@
+  [chain] classify -> done
+  [chain] plan -> done
+  [chain] draft -> done
+Subject: Your delayed order: I'm on it
+
+Hi [Customer Name],
+
+I'm so sorry about the delay with your order, and I'm even sorrier that your earlier messages went unanswered. That's not the experience we want you to have, and I understand how frustrating it is to be left waiting without answers.
+
+I'm [Your Name], and I'm personally taking ownership of your case from here. Right now I'm reviewing your order and tracking details and contacting the carrier to find out exactly where your package is and why it's late.
+
+By [time/date], I'll send you an update with what I've found, what happens next, and a specific delivery timeline. If the package turns out to be lost or stalled, you can choose between a replacement and a full refund. Either way, I'd also like to make up for the trouble with a [goodwill gesture, per policy].
+
+You don't need to do anything right now. If you'd like to reach me directly in the meantime, just reply to this email.
+
+Thank you for your patience, and again, I'm sorry we let you down.
+
+Warmly,
+[Your Name]
+[Title] | [Company]
+[Direct contact info]

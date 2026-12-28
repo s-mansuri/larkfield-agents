@@ -1,0 +1,40 @@
+--- single pass: 10 findings; per file: {'warranty/api.py': 3, 'warranty/audit.py': 1, 'warranty/eligibility.py': 2, 'warranty/refund_bridge.py': 2, 'warranty/report.py': 1, 'warranty/validation.py': 1}
+    warranty/api.py:16 [high] wrong-argument-order: is_within_warranty takes (category, purchase_date, claim_date) but is called with (category, today, purchase_d
+    warranty/api.py:21 [high] unit-mismatch: repair_quote returns AED as a float, but it is stored in Claim.amount_fils, which holds an int in fils. A 600 
+    warranty/api.py:27 [high] wrong-argument-order: store.get_claim takes (customer_id, claim_id) but is called with (claim_id, customer_id). The lookup never mat
+    warranty/audit.py:12 [high] pii-in-logs: The whole customer dict is written to the log. This exposes personal data such as name, email, phone and addre
+    warranty/eligibility.py:8 [medium] incorrect-date-math: months_between ignores the day of the month. A claim filed up to about 30 days after the warranty expires is s
+    warranty/eligibility.py:12 [high] wrong-lookup-key: WARRANTY_MONTHS[category + "s"] looks up keys such as "laptops", which do not exist in the config. Every call 
+    warranty/refund_bridge.py:10 [high] limit-not-enforced: REFUND_CEILING_AED is defined but never checked before process_refund is called, so refunds above 500 AED go t
+    warranty/refund_bridge.py:11 [medium] state-update-on-failure: The claim is marked 'refunded' without checking whether process_refund succeeded. A failed or error result sti
+    warranty/report.py:14 [medium] division-by-zero: total / len(claims) raises ZeroDivisionError when there are no claims in the month, so the report crashes for 
+    warranty/validation.py:13 [medium] incomplete-validation: SERIAL.match only anchors at the start of the string, so values like 'AB123456garbage' pass. Use fullmatch or 
+SINGLE PASS: {'caught': ['L1', 'L2', 'L3', 'L5', 'L6', 'X1', 'X2', 'X3', 'X4', 'X5'], 'recall': '10/12', 'consistency': {'P1': 'neither'}}
+--- per-file passes: 19 findings; per file: {'warranty/audit.py': 2, 'warranty/eligibility.py': 3, 'warranty/money.py': 2, 'warranty/notify.py': 1, 'warranty/pricing.py': 1, 'warranty/refund_bridge.py': 3, 'warranty/report.py': 1, 'warranty/store.py': 4, 'warranty/validation.py': 2}
+    warranty/audit.py:9 [medium] unsafe-serialization: `json.dumps` has no `default=` handler. If `customer` or `claim` fields contain non-JSON-serializable values (
+    warranty/audit.py:12 [high] privacy-pii-in-logs: The whole `customer` dict is serialized into the audit log. It likely holds PII such as name, email, phone and
+    warranty/eligibility.py:8 [high] policy-limit-not-enforced: months_between counts calendar-month boundaries and ignores the day of month. With a 12-month limit, a purchas
+    warranty/eligibility.py:12 [medium] fragile-key-lookup: The key is built as category + "s", which assumes every WARRANTY_MONTHS key is the plural of the category stri
+    warranty/eligibility.py:13 [low] missing-input-validation: There is no check that claim_date >= purchase_date. A claim dated before purchase gives a negative elapsed val
+    warranty/money.py:5 [low] money-float-precision: to_fils takes a float AED amount and multiplies by 100 before rounding. Binary float error can make a value la
+    warranty/money.py:9 [low] money-float-return: to_aed returns a float, so the exact integer fils value is converted back to binary floating point. Summing or
+    warranty/notify.py:10 [medium] swallowed-exception: The bare `except Exception: pass` hides every failure from `send`, including bad addresses, transport errors a
+    warranty/pricing.py:9 [medium] silent-default-underquote: An unrecognised or mistyped part (for example 'Screen', 'display' or 'motherboard') falls back to 0.0 AED via 
+    warranty/refund_bridge.py:10 [high] policy-limit-not-enforced: REFUND_CEILING_AED (500) is defined on line 4 but never checked. Any approved claim is refunded in full, even 
+    warranty/refund_bridge.py:10 [high] unit-mismatch: claim.amount_fils is in fils (1 AED = 100 fils) and is passed as `amount` to the refund tool with no conversio
+    warranty/refund_bridge.py:11 [high] unchecked-result: The claim is marked 'refunded' without checking whether process_refund succeeded. If the tool returns an error
+    warranty/report.py:14 [medium] division-by-zero: `total / len(claims)` raises ZeroDivisionError when there are no claims. A month with zero claims crashes the 
+    warranty/store.py:7 [medium] mutable-default-argument: `index={}` is a mutable default shared across all calls. It acts as hidden global state that nothing can read.
+    warranty/store.py:19 [medium] missing-authorization-check: delete_claim takes only claim_id and never checks the owning customer_id, unlike get_claim. Any caller who kno
+    warranty/store.py:21 [low] inconsistent-state: Deleting a claim removes it from _CLAIMS but not from the per-customer index populated in save_claim. The inde
+    warranty/store.py:22 [low] swallowed-exception: `except Exception: pass` hides every failure, including deleting a nonexistent claim, so callers cannot tell w
+    warranty/validation.py:13 [medium] incomplete-input-validation: SERIAL.match only anchors at the start of the string, so a serial with trailing characters such as 'AB1234567'
+    warranty/validation.py:13 [medium] unhandled-type-crash: If payload['serial'] is a non-string truthy value (for example the integer 123456 or a list), SERIAL.match rai
+--- integration pass: 5 findings; per file: {'warranty/api.py': 3, 'warranty/eligibility.py': 1, 'warranty/refund_bridge.py': 1}
+    warranty/api.py:16 [high] argument-order: is_within_warranty is defined as (category, purchase_date, claim_date), but api passes (category, today, purch
+    warranty/api.py:21 [high] unit-mismatch: pricing.repair_quote returns a float in AED, but api stores it in Claim.amount_fils, which expects integer fil
+    warranty/api.py:27 [high] argument-order: store.get_claim is defined as (customer_id, claim_id), but api calls it as get_claim(claim_id, customer_id). L
+    warranty/eligibility.py:12 [high] key-mismatch: eligibility looks up WARRANTY_MONTHS[category + 's'], but config keys are the singular lowercase names (laptop
+    warranty/refund_bridge.py:10 [high] unit-mismatch/policy-limit: claim.amount_fils is passed as `amount` to process_refund with no established unit (fils vs AED), so the refun
+PER-FILE ONLY: {'caught': ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'P1', 'X3', 'X4'], 'recall': '9/12', 'consistency': {'P1': 'both'}}
+CHAINED: {'caught': ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'P1', 'X1', 'X2', 'X3', 'X4', 'X5'], 'recall': '12/12', 'consistency': {'P1': 'both'}}

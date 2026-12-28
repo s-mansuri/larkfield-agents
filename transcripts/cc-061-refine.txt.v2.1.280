@@ -1,0 +1,238 @@
+# Lesson 61, slide refine (was refine-recording-pending)
+# Captured 2026-10-12 (UTC) by capture agent cc1, headless pseudo-terminal (pexpect + pyte, 120x40), ANSI stripped.
+# 2.1.280 (Claude Code). claude --permission-mode acceptEdits --model claude-sonnet-5-5 --setting-sources project,local
+# Setup: branch demo/5.10 from main; demos/ moved out; demos/5.10/stub_migrate_customers.py copied over
+#   storefront/larkfield_shop/migrate_customers.py; storefront/tests/test_migrate_customers.py moved OUT of the repo.
+# Session 1: 1-prose-only.txt pasted. Then the test file restored and run (-k "e164 or missing_phone", then all).
+# Session 2: 2-with-examples.txt pasted, then 3-share-failures.txt. 4 Bash prompts approved in all.
+# Observed: prose alone got the phone rules and DD/MM right, but took the timestamps as UTC (not Dubai, UTC+4)
+#   and kept the FIRST duplicate (4 of 17 failed). With the examples, Claude changed nothing: normalise_phone already
+#   passed. The share-failures loop reached a green suite on its second test run (17 passed); no test file was edited.
+# Cost (from /cost): session 1 $0.1883, session 2 $0.2147.
+
+===== SESSION 1: 1-prose-only.txt =====
+      54 +            continue
+      55 +        for field in ("phone", "created_at"):
+      56 +            if existing[field] is None:
+      57 +                existing[field] = record[field]
+      58 +    return list(customers.values())
+
+  Ran 1 shell command
+
+⏺ I implemented normalise_phone, to_iso and migrate in storefront/larkfield_shop/migrate_customers.py. I ran the three
+  legacy_rows fixture rows through migrate and the output was as expected.
+
+  - Phones: become E.164, e.g. 050 123 4567 → +971501234567 and +971 55 765 4321 → +971557654321. Numbers with a leading
+    0 get the 971 code, and 00… is treated as +. A blank or None phone becomes None. Anything that isn't digits raises
+    ValueError.
+  - Dates: created_at is parsed as DD/MM/YYYY HH:MM and returned as YYYY-MM-DDTHH:MM:SSZ. A blank or None date becomes
+    None.
+  - De-duplication: emails are trimmed and lowercased. The first row for an email wins, and a missing phone or date is
+    filled from a later duplicate. The fixture comes out as two customers, with Mariam's record keeping the earlier
+    2026-03-05T09:00:00Z date.
+
+  Assumptions to confirm:
+  - Local numbers are UAE (971), inferred from the fixture and the fils convention.
+  - Legacy timestamps are DD/MM and are taken as UTC, since the export has no timezone. If the CRM exported Gulf time,
+    to_iso needs a +4h shift.
+  - Keeping the first duplicate and filling gaps from later ones is my choice. Say if you'd rather keep the latest or
+    the earliest created_at.
+  - One unparseable phone or date aborts the whole migrate call instead of skipping the row.
+
+  Tests: I didn't add any, since test_migrate_customers.py is deleted in your working tree. I can write them against
+  legacy_rows if you want.
+
+  python -m pytest -q shows 7 failures, none in code I touched. Six come from datetime.utcnow() in returns.py,
+  invoices.py, inventory.py and orders.py. One comes from apply_discount in pricing.py calling .strip() on a None code.
+
+✻ Worked for 25s · done 23:43
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ write tests for migrate_customers using legacy_rows
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle) · ← for agents
+
+===== migrate_customers.py after session 1 =====
+"""Legacy CRM -> new customer store.
+
+One-off import of the legacy CRM customer export into the new customer store.
+Each legacy row: {"email": str, "phone": str | None, "created_at": str | None}, e.g. "05/03/2026 09:00".
+"""
+
+import re
+from datetime import datetime, timezone
+
+DEFAULT_COUNTRY_CODE = "971"
+LEGACY_DATE_FORMAT = "%d/%m/%Y %H:%M"
+
+
+def normalise_phone(raw):
+    """Return the phone in E.164 (+<country><number>), or None if blank."""
+    if raw is None or not raw.strip():
+        return None
+    digits = re.sub(r"[\s\-().]", "", raw)
+    if digits.startswith("+"):
+        digits = digits[1:]
+    elif digits.startswith("00"):
+        digits = digits[2:]
+    elif digits.startswith("0"):
+        digits = DEFAULT_COUNTRY_CODE + digits[1:]
+    if not digits.isdigit():
+        raise ValueError(f"unparseable phone number: {raw!r}")
+    return "+" + digits
+
+
+def to_iso(raw):
+    """Parse a legacy 'DD/MM/YYYY HH:MM' string (taken as UTC) to ISO 8601 with a Z suffix, or None if blank."""
+    if raw is None or not raw.strip():
+        return None
+    parsed = datetime.strptime(raw.strip(), LEGACY_DATE_FORMAT).replace(tzinfo=timezone.utc)
+    return parsed.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def migrate(rows):
+    """Normalise rows and de-duplicate by email (case/whitespace-insensitive).
+
+    The first row for an email wins; fields it lacks are filled from later duplicates.
+    """
+    customers = {}
+    for row in rows:
+        email = row["email"].strip().lower()
+        record = {
+            "email": email,
+            "phone": normalise_phone(row.get("phone")),
+            "created_at": to_iso(row.get("created_at")),
+        }
+        existing = customers.get(email)
+        if existing is None:
+            customers[email] = record
+            continue
+        for field in ("phone", "created_at"):
+            if existing[field] is None:
+                existing[field] = record[field]
+    return list(customers.values())
+
+
+$ cd storefront && python -m pytest -q tests/test_migrate_customers.py -k "e164 or missing_phone"
+..........                                                                                                       [100%]
+10 passed, 7 deselected in 0.01s
+
+
+$ cd storefront && python -m pytest -q tests/test_migrate_customers.py 2>&1 | tail -25
+E         ?    ^  - ^  ^
+E         + 2026-01-01T02:00:00Z
+E         ?    ^ +  ^  ^
+
+tests/test_migrate_customers.py:41: AssertionError
+________________________________ test_dedupe_keeps_most_recent_row_and_folds_email_case ________________________________
+
+legacy_rows = [{'email': 'Mariam.Haddad@example.com', 'phone': '050 123 4567', 'created_at': '05/03/2026 09:00'}, {'email': 'mariam.... 55 765 4321', 'created_at': '15/05/2026 14:30'}, {'email': 'd.okafor@example.com', 'phone': None, 'created_at': None}]
+
+    def test_dedupe_keeps_most_recent_row_and_folds_email_case(legacy_rows):
+        out = {c["email"]: c for c in migrate(legacy_rows)}
+        assert set(out) == {"mariam.haddad@example.com", "d.okafor@example.com"}
+>       assert out["mariam.haddad@example.com"]["phone"] == "+971557654321"
+E       AssertionError: assert '+971501234567' == '+971557654321'
+E         
+E         - +971557654321
+E         + +971501234567
+
+tests/test_migrate_customers.py:51: AssertionError
+=============================================== short test summary info ================================================
+FAILED tests/test_migrate_customers.py::test_created_at_to_utc_iso[05/03/2026 09:00-2026-03-05T05:00:00Z] - Assertion...
+FAILED tests/test_migrate_customers.py::test_created_at_to_utc_iso[15/05/2026 14:30-2026-05-15T10:30:00Z] - Assertion...
+FAILED tests/test_migrate_customers.py::test_created_at_to_utc_iso[01/01/2026 02:00-2025-12-31T22:00:00Z] - Assertion...
+FAILED tests/test_migrate_customers.py::test_dedupe_keeps_most_recent_row_and_folds_email_case - AssertionError: asse...
+4 failed, 13 passed in 0.06s
+
+
+===== SESSION 2: 2-with-examples.txt =====
+
+
+❯ The phone normalisation in storefront/larkfield_shop/migrate_customers.py is being read
+  differently from what we need. Here is the transformation as input -> output pairs:
+
+    "050 123 4567"   -> "+971501234567"   (UAE local mobile: drop the leading 0, add +971)
+    "00971501234567" -> "+971501234567"   (00 is the international prefix, not part of the number)
+    None or ""       -> None              (missing stays missing; never "+971" on its own)
+
+  Numbers that already start with + keep their own country code; only spaces and dashes go.
+  Change normalise_phone only, then run: python -m pytest -q tests/test_migrate_customers.py -k "e164 or missing_phone"
+
+  Read 1 file, ran 1 shell command
+
+⏺ The current code already looks like it handles all three pairs, so I'll run the tests to see what actually fails.
+
+  Ran 1 shell command
+
+⏺ I made no changes. normalise_phone in storefront/larkfield_shop/migrate_customers.py already does what your three
+  pairs describe, and the requested test run passes (10 passed, 7 deselected).
+
+  - "050 123 4567": gives "+971501234567". The leading 0 is dropped and 971 is added.
+  - "00971501234567": gives "+971501234567". The 00 prefix is removed.
+  - None, "" and whitespace-only: give None.
+  - Numbers starting with +: keep their own country code, for example +44 20 7946 0958 gives +442079460958.
+
+  The working tree has uncommitted changes to this file that go beyond normalise_phone. They also rewrite to_iso and
+  migrate, adding dedupe merging, a DD/MM date format and UTC Z output. I didn't touch any of it. If you were still
+  seeing the old behaviour ("+971" + digits, the bare +971 for blanks), you were probably running against the committed
+  version rather than this one.
+
+  normalise_phone also strips (, ) and . as well as spaces and dashes, and raises ValueError on anything non-numeric
+  after cleaning. You asked for only spaces and dashes to go, so I can narrow it if you want that.
+
+✻ Churned for 9s · done 23:44
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ run the full test suite
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle) · ← for agents
+
+===== SESSION 2: 3-share-failures.txt =====
+
+
+✻ Churned for 9s · done 23:44
+
+❯ tests/test_migrate_customers.py was written before this code and defines the behaviour. Do not
+  edit the tests. Run python -m pytest -q tests/test_migrate_customers.py, read every failure, and
+  fix migrate_customers.py until the suite passes, including the performance test. After each run,
+  tell me which failures remain and why.
+
+  Read 1 file, ran 1 shell command
+  ⎿  Loaded ../.claude/rules/testing.md
+
+⏺ First run shows 4 failures: to_iso needs to treat legacy timestamps as Dubai time (UTC+4) instead of UTC, and migrate
+  needs to keep the most recent row per email instead of the first. I'll check the fixture before fixing these.
+  · summarized
+
+  Searched for 1 pattern
+
+⏺ Fixture confirms it: the second Mariam row is newer, so its phone and date should win. I'll fix both.
+
+  Ran 1 shell command
+
+⏺ Run 2: 17 passed, 0 failed. That includes the 10,000-row performance test, which finishes well under a second.
+
+  I changed only storefront/larkfield_shop/migrate_customers.py, and no tests:
+
+  - Dates: to_iso now reads the legacy timestamp as Dubai local time (UTC+4) and converts it to UTC, so 05/03/2026 09:00
+    becomes 2026-03-05T05:00:00Z. Blanks still give None.
+  - Dedupe: migrate now keeps the row with the most recent created_at for each email. On a tie the first row wins, and a
+    row with no date counts as oldest. Any field the winner lacks is filled from the other row.
+
+  If an old, undated row and a newer row conflict, the newer row now wins even when the older row came first in the
+  export.
+
+✻ Cooked for 18s · done 23:45
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ run the full storefront test suite
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle) · ← for agents
+
+$ git diff --stat storefront/tests
+(empty)
+
+$ cd storefront && python -m pytest -q tests/test_migrate_customers.py
+.................                                                                                                [100%]
+17 passed in 0.07s

@@ -1,0 +1,5 @@
+batch msgbatch_01941oXu4m3Wuuyuv91XLqFv: MessageBatchRequestCounts(canceled=0, errored=0, expired=0, processing=0, succeeded=100)
+99 records, 1 failures: {'inv-051-statement': ('chunk', 'line items do not add up to the subtotal: the output was cut short')}
+resubmitted 7 requests (failures only) as batch msgbatch_01TvypvgJybGSYbcvLWa17ni
+after resubmission: 99 records, 1 failures
+wrote extraction/out/records.jsonl

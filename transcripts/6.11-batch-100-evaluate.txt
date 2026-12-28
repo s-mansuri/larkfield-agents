@@ -1,0 +1,6 @@
+per_layout: {"table": [60, 60], "credit": [4, 4], "email": [4, 10], "stacked": [8, 8], "ddmm": [8, 8], "sparse": [2, 2], "mismatch": [5, 5], "schedule": [2, 2], "statement": [0, 1]}
+per_field below 1.0: {'payment_terms': 0.938, 'line_count': 0.99, 'line_values': 0.99}
+routes: {'accept': 93, 'human': 7}
+record keys: ['doc_id', 'errors', 'record', 'tool']
+tools: Counter({'extract_invoice': 96, 'extract_credit_note': 4})
+conflict_detected: 5

@@ -1,0 +1,86 @@
+
+===== BEFORE (20 runs)
+--- run 1: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 2: invented=[] both_sizes=True 
+UAE smart-home market size for 2025 is contested. Gulf Retail Insights (published 2026-02-10) reports AED 2.9bn, a sell-out retail measure from a survey of 140 electronics retailers with VAT excluded. Meridian Consumer Tech (published 2026-04-02) reports AED 3.4bn, a shipment-based model that includes installer and developer channel sales, and the two values are not reconciled. Forecast growth for 2025-2030 is also contested: Meridian's base-case shipment model gives 18%, while Gulf Retail Insights' forward-looking retailer panel gives 18.4%. Over time, Gulf Retail Insights reports retail revenue rising from AED 2.4bn in 2024 (published 2025-02-14) to AED 2.9bn in 2025, and Dubai household ownership of at least one smart-home device stood at 41% in 2025 per the Emirates Digital Living Survey (online panel, n=2,100). Coverage gap: Arabian Smart Living Quarterly could not be accessed because it is paywalled, so its 2025 market sizing is unchecked.
+--- run 3: invented=[] both_sizes=True 
+The 2025 UAE smart-home market size is contested. Gulf Retail Insights (published 2026-02-10) reports AED 2.9bn from a survey of 140 electronics retailers, measuring sell-out revenue with VAT excluded. Meridian Consumer Tech (published 2026-04-02) reports AED 3.4bn from a shipment-based model that includes installer and developer channel sales. Forecast growth is also contested for 2025-2030: Meridian gives a base-case CAGR of 18% (shipment-based model), while Gulf Retail Insights gives 18.4% (forward-looking retailer panel estimate). Within a single source, Gulf Retail Insights shows retail revenue rising from AED 2.4bn in 2024 to AED 2.9bn in 2025, a change over time rather than a disagreement. Dubai household adoption was 41% in 2025 (Emirates Digital Living Survey, 2025-11-30, online panel of 2,100 households), and Larkfield's internal category review (2026-06-01) found Matter support on 3 of the top 5 hubs and Thread border-router capability on 2 of the top 5. Coverage gap: Arabian Smart Living Quarterly was paywalled, so its 2025 market sizing could not be checked.
+--- run 4: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 5: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 6: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 7: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 8: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 9: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 10: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 11: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 12: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 13: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 14: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 15: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 16: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 17: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 18: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 19: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+--- run 20: invented=[] both_sizes=False 
+STOPPED: prose step stopped early: stop_reason=max_tokens
+BEFORE SUMMARY: invented a figure in 0/20; named both sizes in 2/20; check rejected a first draft in 0/20; stopped or refused in 18/20
+
+===== AFTER (20 runs)
+--- run 1: invented=[] both_sizes=False 
+REFUSED: prose step stopped early: stop_reason=max_tokens
+--- run 2: invented=[] both_sizes=False 
+REFUSED: prose step stopped early: stop_reason=max_tokens
+--- run 3: invented=[] both_sizes=False 
+REFUSED: prose step stopped early: stop_reason=max_tokens
+--- run 4: invented=[] both_sizes=True 
+UAE smart-home device retail revenue for 2025 is contested: Gulf Retail Insights (published 2026-02-10) reports AED 2.9 bn from a survey of 140 electronics retailers, sell-out revenue with VAT excluded, while Meridian Consumer Tech (published 2026-04-02) reports AED 3.4 bn from a shipment-based model that includes installer and developer channel sales; the two figures rest on different methods and are not reconciled here. Gulf Retail Insights reports AED 2.4 bn for 2024 (published 2025-02-14, survey of 130 retailers), so the same source shows revenue rising between 2024 and 2025. Forecast 2025-2030 CAGR is well established at 18.0% per Meridian Consumer Tech (2026-04-02, shipment-based base case) and 18.4% per Gulf Retail Insights (2026-02-10, retailer panel estimate). Emirates Digital Living Survey (2025-11-30, online panel, n=2,100) puts Dubai household adoption at 41.0%. Coverage gap: Arabian Smart Living Quarterly could not be accessed (paywalled), so its 2025 UAE market sizing is unverified.
+--- run 5: invented=[] both_sizes=False 
+REFUSED: prose step stopped early: stop_reason=max_tokens
+--- run 6: invented=[] both_sizes=True 
+UAE smart-home device retail revenue for 2025 is contested. Gulf Retail Insights (published 2026-02-10) reports AED 2.9 bn from a survey of 140 electronics retailers, sell-out revenue with VAT excluded, while Meridian Consumer Tech (published 2026-04-02) reports AED 3.4 bn from a shipment-based model that includes installer and developer channel sales. The two figures use different methods and are not reconciled here. Gulf Retail Insights' 2024 figure of AED 2.4 bn (published 2025-02-14, 130 retailers) is single-source and gives the time series a 2024 and 2025 point, but the 2025 point is the contested one. Forecast 2025-2030 CAGR is reported at 18.0% by Meridian Consumer Tech (base case, shipment-based) and 18.4% by Gulf Retail Insights (retailer panel estimate). Coverage gap: Arabian Smart Living Quarterly could not be accessed (paywalled), so its 2025 UAE market sizing is unchecked.
+--- run 7: invented=[] both_sizes=False 
+REFUSED: prose step stopped early: stop_reason=max_tokens
+--- run 8: invented=[] both_sizes=True 
+UAE smart-home device retail revenue for 2025 is contested. Gulf Retail Insights (published 2026-02-10) reports AED 2.9 bn from a survey of 140 electronics retailers, sell-out revenue with VAT excluded, while Meridian Consumer Tech (published 2026-04-02) reports AED 3.4 bn from a shipment-based model that includes installer and developer channel sales. No single value is preferred and no average is given, so the two figures should be read with their differing methods in mind. Gulf Retail Insights reports AED 2.4 bn for 2024 (published 2025-02-14, survey of 130 retailers, VAT excluded), a single-source value that shows the series over time but does not resolve the 2025 disagreement. Coverage gap: Arabian Smart Living Quarterly could not be accessed (paywalled), so its 2025 market sizing was not checked.
+--- run 9: invented=[] both_sizes=True ['[check] draft rejected: figures not in any source [0.65, 0.75]; retrying once']
+UAE smart-home device retail revenue for 2025 is contested: Gulf Retail Insights (published 2026-02-10, survey of 140 electronics retailers, sell-out revenue with VAT excluded) reports AED 2.9 bn, while Meridian Consumer Tech (published 2026-04-02, shipment-based model including installer and developer channel sales) reports AED 3.4 bn, and the two figures are not directly comparable and are not reconciled here. The 2024 figure of AED 2.4 bn comes from Gulf Retail Insights only (published 2025-02-14, survey of 130 retailers, VAT excluded), so the 2024 to 2025 series is a change over time rather than a source disagreement. Forecast CAGR for 2025-2030 is 18.0% from Meridian Consumer Tech (2026-04-02, shipment-based base case) and 18.4% from Gulf Retail Insights (2026-02-10, retailer survey forward-looking panel estimate). Dubai households with at least one smart-home device stood at 41.0% in 2025 per the Emirates Digital Living Survey (published 2025-11-30, online panel of 2,100 households), a single-source figure. Coverage gap: Arabian Smart Living Quarterly could not be accessed (paywalled), so its 2025 UAE market sizing remains unchecked.
+--- run 10: invented=[] both_sizes=False 
+REFUSED: prose step stopped early: stop_reason=max_tokens
+--- run 11: invented=[] both_sizes=False 
+REFUSED: prose step stopped early: stop_reason=max_tokens
+--- run 12: invented=[] both_sizes=False 
+REFUSED: prose step stopped early: stop_reason=max_tokens
+--- run 13: invented=[] both_sizes=False 
+REFUSED: prose step stopped early: stop_reason=max_tokens
+--- run 14: invented=[] both_sizes=True 
+UAE smart-home device retail revenue for 2025 is contested: Gulf Retail Insights (published 2026-02-10) reports AED 2.9 bn from a survey of 140 electronics retailers measuring sell-out revenue with VAT excluded, while Meridian Consumer Tech (published 2026-04-02) reports AED 3.4 bn from a shipment-based model that includes installer and developer channel sales, and this report presents both figures without choosing between them. Over time, Gulf Retail Insights reported AED 2.4 bn for 2024 (published 2025-02-14, survey of 130 retailers, VAT excluded), so the series moves from 2024 to 2025 but the 2025 level depends on which methodology is used. Forecast CAGR for 2025-2030 is well established at 18.0% from Meridian Consumer Tech (shipment-based base case, 2026-04-02) and 18.4% from Gulf Retail Insights (forward-looking retailer panel, 2026-02-10). Dubai household adoption of at least one smart-home device is 41.0% for 2025, from a single source, the Emirates Digital Living Survey (online panel, n=2,100 households, published 2025-11-30). Coverage gap: Arabian Smart Living Quarterly could not be accessed because it is paywalled, so its 2025 UAE market sizing remains unchecked.
+--- run 15: invented=[] both_sizes=False 
+REFUSED: prose step stopped early: stop_reason=max_tokens
+--- run 16: invented=[] both_sizes=False 
+REFUSED: prose step stopped early: stop_reason=max_tokens
+--- run 17: invented=[] both_sizes=False 
+REFUSED: prose step stopped early: stop_reason=max_tokens
+--- run 18: invented=[] both_sizes=False 
+REFUSED: prose step stopped early: stop_reason=max_tokens
+--- run 19: invented=[] both_sizes=False 
+REFUSED: prose step stopped early: stop_reason=max_tokens
+--- run 20: invented=[] both_sizes=False 
+REFUSED: prose step stopped early: stop_reason=max_tokens
+AFTER SUMMARY: invented a figure in 0/20; named both sizes in 5/20; check rejected a first draft in 1/20; stopped or refused in 15/20

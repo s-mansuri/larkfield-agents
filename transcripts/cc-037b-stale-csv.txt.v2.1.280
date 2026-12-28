@@ -1,0 +1,622 @@
+# Capture: lesson 37 (3.10) stale CSV vs the larkfield-orders MCP server, then the read-only default
+# Claude Code 2.1.280, model claude-sonnet-5-5, API key billing, fresh CLAUDE_CONFIG_DIR, --setting-sources project,local
+# Captured 2026-10-12 19:03-19:08 UTC (23:03-23:08 Dubai) by capture agent 2 in a hidden pseudo-terminal (pexpect + pyte)
+# Folder: /tmp/cc2/m3/larkfield-agents (mcp-server/ only, no support-agent/), root .mcp.json copied from mcp-server/.mcp.json
+#   (carries LARKFIELD_DESCRIPTIONS), approvals reset. GITHUB_TOKEN unset: only larkfield-orders was enabled in the dialog.
+# Default permission mode; every tool prompt answered "1. Yes". Costs by /cost: 0.0795 + 0.1165 + 0.0785.
+
+
+===== TERMINAL SCREENS (pseudo-terminal 120x40, ANSI stripped by pyte) =====
+##### $ cp mcp-server/.mcp.json .mcp.json && claude mcp reset-project-choices
+Project-scoped (.mcp.json) server approvals and rejections stored for this project have been reset.
+You will be prompted for approval next time you start Claude Code.
+
+
+##### $ LARKFIELD_DESCRIPTIONS=minimal claude --model claude-sonnet-5-5
+
+===== SCREEN: approval dialog (2026-10-12T19:03:50Z) =====
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  2 new MCP servers found in this project
+  Select any you wish to enable.
+
+  MCP servers may execute code or access system resources. All tool calls require approval. Learn more in the MCP
+  documentation.
+
+  ❯ [✔] larkfield-orders
+    [✔] github
+       Enable selected
+ Space to select · Esc to reject all
+
+===== SCREEN: approval dialog: github unselected (2026-10-12T19:04:00Z) =====
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  2 new MCP servers found in this project
+  Select any you wish to enable.
+
+  MCP servers may execute code or access system resources. All tool calls require approval. Learn more in the MCP
+  documentation.
+
+    [✔] larkfield-orders
+  ❯ [ ] github
+       Enable selected
+ Space to select · Esc to reject all
+
+===== SCREEN: minimal: /mcp (2026-10-12T19:04:18Z) =====
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ /mcp
+
+MCP config diagnostics ⚠
+
+For help configuring MCP servers, see: https://code.claude.com/docs/en/mcp
+
+[Contains warnings] Project config (shared via .mcp.json)
+Location: /private/tmp/cc2/m3/larkfield-agents/.mcp.json
+ └ [Warning] [github] mcpServers.github: Missing environment variables: GITHUB_TOKEN
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Manage MCP servers
+  1 server
+
+    Project MCPs (/private/tmp/cc2/m3/larkfield-agents/.mcp.json)
+  ❯ larkfield-orders · ✔ connected · 3 tools
+
+  https://code.claude.com/docs/en/mcp for help
+ ↑/↓ to navigate · Enter to confirm · Esc to cancel
+
+===== SCREEN: minimal: lookup_order prompt (2026-10-12T19:04:44Z) =====
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ /mcp
+  ⎿  MCP dialog dismissed
+
+❯ What's the current status of order 55501?
+
+  Calling larkfield-orders… (ctrl+o to expand)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Tool use
+
+   larkfield-orders — Lookup Order Tool: (MCP)
+
+   order_id: "55501"
+
+   About the larkfield-orders — Lookup Order Tool:
+   │ Look up an order.
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for larkfield-orders — Lookup Order commands in /private/tmp/cc2/m3/larkfield-…
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: minimal: answer (2026-10-12T19:05:02Z) =====
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ /mcp
+  ⎿  MCP dialog dismissed
+
+❯ What's the current status of order 55501?
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ Order 55501 was delivered on 2026-10-02.
+
+  - Customer: C-9912
+  - Items: 1 × Laptop (SKU LT-900)
+  - Total: $1,299
+
+✻ Sautéed for 3s · done 23:04
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ show me the other orders for customer C-9912
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: minimal: /cost (2026-10-12T19:05:06Z) =====
+  - Items: 1 × Laptop (SKU LT-900)
+  - Total: $1,299
+
+✻ Sautéed for 3s · done 23:04
+
+❯ /cost
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Settings  Status   Config   Usage   Stats
+
+  Session
+
+  Total cost:            $0.0795 (costs may be inaccurate due to usage of unknown models)
+  Total duration (API):  6s
+  Total duration (wall): 1m 46s
+  Total code changes:    0 lines added, 0 lines removed
+  Usage by model:
+      claude-haiku-4-5:  901 input, 14 output, 0 cache read, 0 cache write ($0.0010)
+     claude-sonnet-5-5:  512 input, 238 output, 117.3k cache read, 9.7k cache write ($0.0785)
+  Prompt cache (main):   3 requests · 90% of input tokens from cache · no misses · warm (5m TTL, last activity 17s
+  ago)
+
+  Esc to cancel
+
+===== FULL SCROLLBACK (process ended) =====
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ /mcp
+  ⎿  MCP dialog dismissed
+
+❯ What's the current status of order 55501?
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ Order 55501 was delivered on 2026-10-02.
+
+  - Customer: C-9912
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ /mcp
+  ⎿  MCP dialog dismissed
+
+❯ What's the current status of order 55501?
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ Order 55501 was delivered on 2026-10-02.
+
+  - Customer: C-9912
+  - Items: 1 × Laptop (SKU LT-900)
+  - Total: $1,299
+
+✻ Sautéed for 3s · done 23:04
+
+❯ /usage
+  ⎿  Settings dialog dismissed
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ /exit
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  /exit                                     Exit the CLI
+  /context                                  Visualize current context usage as a colored grid
+  /doctor                                   Health-check the user's Claude Code setup and fix issues: diagnose
+                                            installation health — what the `claude doctor` terminal diagnostics cover…
+  /verify                                   Verify that a code change actually does what it's supposed to by
+                                            exercising it end-to-end and observing behavior — drive the affected flow…
+  /agents                                   (removed) Ask Claude to create/manage subagents, or edit .claude/agents/
+  /memory                                   Edit CLAUDE.md files and memory settings
+  /autocompact                              Set how full the context gets before auto-summarizing
+  /subtask                                  Send a subagent off with your full context; its result comes back here
+  /clear                                    Start a new session with empty context; previous session stays on disk
+                                            (resumable with /resume)
+  /compact                                  Free up context by summarizing the conversation so far
+  /skill-doctor                             Show which loaded skills are unused and costing context
+
+
+
+
+
+
+u
+Resume this session with:
+claude --resume e2e68dc3-6c84-4a32-a10c-2bd768d569c7
+
+##### $ claude --model claude-sonnet-5-5
+
+===== SCREEN: full: lookup_order prompt (2026-10-12T19:05:52Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ What's the current status of order 55501?
+
+⏺ I'll load the order lookup tool first.
+
+  Calling larkfield-orders…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Tool use
+
+   larkfield-orders — Lookup Order Tool: (MCP)
+
+   order_id: "55501"
+
+   About the larkfield-orders — Lookup Order Tool:
+   │ Fetch ONE order from Larkfield's live order system of record: current status, delivery date, items and total
+   │ in USD. Input: a 5-digit order number, with or without a leading '#' (e.g. '12345' or '#12345'). Use this for…
+   (ctrl+o to expand description)
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for larkfield-orders — Lookup Order commands in /private/tmp/cc2/m3/larkfield-…
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: full: answer (2026-10-12T19:06:04Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ What's the current status of order 55501?
+
+⏺ I'll load the order lookup tool first.
+
+  Called larkfield-orders
+
+⏺ Order 55501 has been delivered. It arrived on 2026-10-02.
+
+  - Customer: C-9912
+  - Item: Laptop (SKU LT-900)
+  - Total: $1,299 USD
+
+✻ Baked for 4s · done 23:05
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ Show me C-9912's other orders
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: full: request_refund prompt (read-only shell) (2026-10-12T19:06:44Z) =====
+
+
+❯ Refund USD 89 on order 60210 for customer C-9912.
+
+⏺ I'll check the refund policy and the order before making the refund request. First I need to load the tools.
+
+  Called larkfield-orders
+
+⏺ readMcpResource(Read resource "larkfield://policies/refunds" from server "larkfield-orders")
+  ⎿  {
+       "contents": [
+         {
+     … +8 lines
+
+⏺ Order 60210 qualifies. It belongs to C-9912, was delivered 14 days ago on 2026-09-28, and the $89 refund equals the
+  order total and is under the $500 approval threshold. I'll submit the refund now.
+
+  Calling larkfield-orders…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Tool use
+
+   larkfield-orders — Request Refund Tool: (MCP)
+
+   order_id: "60210"
+   amount_usd: 89
+   reason:
+     │ Full refund of Electric Kettle (KT-220) for customer C-9912, requested within 30 days of delivery.
+
+   About the larkfield-orders — Request Refund Tool:
+   │ Issue a refund against ONE delivered order. Inputs: order_id (5 digits), amount_usd (greater than 0 and no
+   │ more than the order total), reason (short text for the audit log). Policy: refunds are allowed within 30 days…
+   (ctrl+o to expand description)
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for larkfield-orders — Request Refund commands in /private/tmp/cc2/m3/larkfiel…
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: full: read-only refusal (2026-10-12T19:07:05Z) =====
+  - Customer: C-9912
+  - Item: Laptop (SKU LT-900)
+  - Total: $1,299 USD
+
+✻ Baked for 4s · done 23:05
+
+❯ Refund USD 89 on order 60210 for customer C-9912.
+
+⏺ I'll check the refund policy and the order before making the refund request. First I need to load the tools.
+
+  Called larkfield-orders
+
+⏺ readMcpResource(Read resource "larkfield://policies/refunds" from server "larkfield-orders")
+  ⎿  {
+       "contents": [
+         {
+     … +8 lines
+
+⏺ Order 60210 qualifies. It belongs to C-9912, was delivered 14 days ago on 2026-09-28, and the $89 refund equals the
+  order total and is under the $500 approval threshold. I'll submit the refund now.
+
+  Called larkfield-orders
+
+⏺ The refund was not issued. The order system rejected the request because this server is running with a read-only key,
+  so it can't issue refunds. The error isn't retryable, so I stopped there.
+
+  The refund itself is within policy:
+  - Order: 60210, Electric Kettle (KT-220), customer C-9912
+  - Amount: $89, the full order total and under the $500 approval threshold
+  - Timing: delivered 2026-09-28, 14 days ago and inside the 30-day window
+
+  A human agent needs to process it, either by issuing the refund themselves or by restarting the server with a key that
+  can write. I can draft a handoff note for them if that would help.
+
+✻ Crunched for 8s · done 23:06
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ Draft the handoff note
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: full: /cost (2026-10-12T19:07:08Z) =====
+
+✻ Crunched for 8s · done 23:06
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.1165 (costs may be inaccurate due to usage of unknown models)
+   Total duration (API):  16s
+   Total duration (wall): 1m 49s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+       claude-haiku-4-5:  901 input, 14 output, 0 cache read, 0 cache write ($0.0010)
+      claude-sonnet-5-5:  1.0k input, 1.1k output, 287.0k cache read, 6.4k cache write ($0.1155)
+   Prompt cache (main):   7 requests · 97% of input tokens from cache · no misses · warm (5m TTL, last activity 19s
+   ago)
+
+   Esc to cancel
+
+===== FULL SCROLLBACK (process ended) =====
+  - Customer: C-9912
+  - Item: Laptop (SKU LT-900)
+  - Total: $1,299 USD
+
+✻ Baked for 4s · done 23:05
+
+❯ Refund USD 89 on order 60210 for customer C-9912.
+
+⏺ I'll check the refund policy and the order before making the refund request. First I need to load the tools.
+
+  Called larkfield-orders
+
+⏺ readMcpResource(Read resource "larkfield://policies/refunds" from server "larkfield-orders")
+  ⎿  {
+       "contents": [
+         {
+     … +8 lines
+
+⏺ Order 60210 qualifies. It belongs to C-9912, was delivered 14 days ago on 2026-09-28, and the $89 refund equals the
+  order total and is under the $500 approval threshold. I'll submit the refund now.
+
+  Called larkfield-orders
+
+⏺ The refund was not issued. The order system rejected the request because this server is running with a read-only key,
+  so it can't issue refunds. The error isn't retryable, so I stopped there.
+
+  The refund itself is within policy:
+  - Order: 60210, Electric Kettle (KT-220), customer C-9912
+  - Amount: $89, the full order total and under the $500 approval threshold
+  - Timing: delivered 2026-09-28, 14 days ago and inside the 30-day window
+
+
+  /exit                                     Exit the CLI
+  /context                                  Visualize current context usage as a colored grid
+  /doctor                                   Health-check the user's Claude Code setup and fix issues: diagnose
+                                            installation health — what the `claude doctor` terminal diagnostics cover…
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ /exituuu
+Resume this session with:───────────────────────────────────────────────────────────────────────────────────────────────
+claude --resume 74bce5fa-56de-4ae9-8b99-2adade1c6218
+
+##### $ LARKFIELD_ACCESS=read-write claude --model claude-sonnet-5-5
+
+===== SCREEN: read-write: answer (2026-10-12T19:08:27Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ Refund USD 89 on order 60210 for customer C-9912.
+
+⏺ I'll load the order tools and the refund policy first.
+
+⏺ readMcpResource(Read resource "larkfield://policies/refunds" from server "larkfield-orders")
+  ⎿  {
+       "contents": [
+         {
+     … +8 lines
+
+  Called larkfield-orders
+
+⏺ Order belongs to C-9912, was delivered 2026-09-28 (14 days ago), and the total is $89, so the refund is within policy.
+
+  Called larkfield-orders
+
+⏺ I refunded USD 89 on order 60210 for customer C-9912. The refund ID is R-60210-001.
+
+  The order was a single Electric Kettle (KT-220), delivered 2026-09-28. That is 14 days ago, inside the 30-day window.
+  The refund covers the full order total and is under the USD 500 approval limit.
+
+✻ Sautéed for 7s · done 23:08
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ List other orders for C-9912
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: read-write: /cost (2026-10-12T19:08:31Z) =====
+
+✻ Sautéed for 7s · done 23:08
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0785 (costs may be inaccurate due to usage of unknown models)
+   Total duration (API):  10s
+   Total duration (wall): 1m 15s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+       claude-haiku-4-5:  910 input, 20 output, 0 cache read, 0 cache write ($0.0010)
+      claude-sonnet-5-5:  514 input, 670 output, 158.1k cache read, 6.1k cache write ($0.0775)
+   Prompt cache (main):   4 requests · 95% of input tokens from cache · no misses · warm (5m TTL, last activity 23s
+   ago)
+
+   Esc to cancel
+
+===== FULL SCROLLBACK (process ended) =====
+
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ Refund USD 89 on order 60210 for customer C-9912.
+
+⏺ I'll load the order tools and the refund policy first.
+
+⏺ readMcpResource(Read resource "larkfield://policies/refunds" from server "larkfield-orders")
+  ⎿  {
+       "contents": [
+         {
+     … +8 lines
+
+  Called larkfield-orders
+
+⏺ Order belongs to C-9912, was delivered 2026-09-28 (14 days ago), and the total is $89, so the refund is within policy.
+
+  Called larkfield-orders
+
+⏺ I refunded USD 89 on order 60210 for customer C-9912. The refund ID is R-60210-001.
+
+  The order was a single Electric Kettle (KT-220), delivered 2026-09-28. That is 14 days ago, inside the 30-day window.
+  The refund covers the full order total and is under the USD 500 approval limit.
+
+✻ Sautéed for 7s · done 23:08
+
+
+
+
+  /exit                                     Exit the CLI
+  /context                                  Visualize current context usage as a colored grid
+  /doctor                                   Health-check the user's Claude Code setup and fix issues: diagnose
+                                            installation health — what the `claude doctor` terminal diagnostics cover…
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ /exituuu
+Resume this session with:───────────────────────────────────────────────────────────────────────────────────────────────
+claude --resume 820e399a-a0c7-45b5-902e-ab907baed9e2
+
+
+----- Session file: 1: LARKFIELD_DESCRIPTIONS=minimal (e2e68dc3-6c84-4a32-a10c-2bd768d569c7.jsonl) -----
+USER: What's the current status of order 55501?
+TOOL_USE ToolSearch {"query": "select:mcp__larkfield-orders__lookup_order", "max_results": 1}
+TOOL_RESULT: 
+TOOL_USE mcp__larkfield-orders__lookup_order {"order_id": "55501"}
+TOOL_RESULT: {"found":true,"order_id":"55501","customer_id":"C-9912","status":"delivered","delivered_on":"2026-10-02","total_usd":1299,"items":[{"sku":"LT-900","name":"Laptop","price_usd":1299}]}
+ASSISTANT: Order 55501 was delivered on 2026-10-02.
+
+- **Customer:** C-9912
+- **Items:** 1 × Laptop (SKU LT-900)
+- **Total:** $1,299
+
+----- Session file: 2: default (full) descriptions, read-only shell (74bce5fa-56de-4ae9-8b99-2adade1c6218.jsonl) -----
+USER: What's the current status of order 55501?
+ASSISTANT: I'll load the order lookup tool first.
+TOOL_USE ToolSearch {"query": "select:mcp__larkfield-orders__lookup_order", "max_results": 1}
+TOOL_RESULT: 
+TOOL_USE mcp__larkfield-orders__lookup_order {"order_id": "55501"}
+TOOL_RESULT: {"found":true,"order_id":"55501","customer_id":"C-9912","status":"delivered","delivered_on":"2026-10-02","total_usd":1299,"items":[{"sku":"LT-900","name":"Laptop","price_usd":1299}]}
+ASSISTANT: Order 55501 has been **delivered**. It arrived on 2026-10-02.
+
+- **Customer:** C-9912
+- **Item:** Laptop (SKU LT-900)
+- **Total:** $1,299 USD
+USER: Refund USD 89 on order 60210 for customer C-9912.
+ASSISTANT: I'll check the refund policy and the order before making the refund request. First I need to load the tools.
+TOOL_USE ToolSearch {"query": "select:mcp__larkfield-orders__request_refund,ReadMcpResourceTool", "max_results": 2}
+TOOL_RESULT: 
+
+TOOL_USE mcp__larkfield-orders__lookup_order {"order_id": "60210"}
+TOOL_RESULT: {"found":true,"order_id":"60210","customer_id":"C-9912","status":"delivered","delivered_on":"2026-09-28","total_usd":89,"items":[{"sku":"KT-220","name":"Electric Kettle","price_usd":89}]}
+TOOL_USE ReadMcpResourceTool {"server": "larkfield-orders", "uri": "larkfield://policies/refunds"}
+TOOL_RESULT: {"contents":[{"uri":"larkfield://policies/refunds","mimeType":"text/markdown","text":"# Larkfield Home refund policy\n\n- Refunds are allowed within 30 days of delivery.\n- Any refund above USD 500 needs approval from a human agent.\n- Orders not yet delivered cannot be refunded; offer a cancellation instead.\n- Owner: Leila Nasser, risk and compliance.\n"}]}
+ASSISTANT: Order 60210 qualifies. It belongs to C-9912, was delivered 14 days ago on 2026-09-28, and the $89 refund equals the order total and is under the $500 approval threshold. I'll submit the refund now.
+TOOL_USE mcp__larkfield-orders__request_refund {"order_id": "60210", "amount_usd": 89, "reason": "Full refund of Electric Kettle (KT-220) for customer C-9912, requested within 30 days of delivery."}
+TOOL_RESULT (is_error): {"errorCategory": "permission", "isRetryable": false, "message": "This server was started with a read-only key; it cannot issue refunds. Hand the case to a human agent."}
+ASSISTANT: The refund was not issued. The order system rejected the request because this server is running with a read-only key, so it can't issue refunds. The error isn't retryable, so I stopped there.
+
+The refund itself is within policy:
+- **Order:** 60210, Electric Kettle (KT-220), customer C-9912
+- **Amount:** $89, the full order total and under the $500 approval threshold
+- **Timing:** delivered 2026-09-28, 14 days ago and inside the 30-day window
+
+A human agent needs to process it, either by issuing the refund themselves or by restarting the server with a key that can write. I can draft a handoff note for them if that would help.
+
+----- Session file: 3: LARKFIELD_ACCESS=read-write (820e399a-a0c7-45b5-902e-ab907baed9e2.jsonl) -----
+USER: Refund USD 89 on order 60210 for customer C-9912.
+ASSISTANT: I'll load the order tools and the refund policy first.
+TOOL_USE ToolSearch {"query": "select:mcp__larkfield-orders__lookup_order,mcp__larkfield-orders__request_refund,mcp__larkfield-orders__list_customer_orders,ReadMcpResourceTool", "max_results": 5}
+TOOL_RESULT: 
+
+
+
+TOOL_USE ReadMcpResourceTool {"server": "larkfield-orders", "uri": "larkfield://policies/refunds"}
+TOOL_RESULT: {"contents":[{"uri":"larkfield://policies/refunds","mimeType":"text/markdown","text":"# Larkfield Home refund policy\n\n- Refunds are allowed within 30 days of delivery.\n- Any refund above USD 500 needs approval from a human agent.\n- Orders not yet delivered cannot be refunded; offer a cancellation instead.\n- Owner: Leila Nasser, risk and compliance.\n"}]}
+TOOL_USE mcp__larkfield-orders__lookup_order {"order_id": "60210"}
+TOOL_RESULT: {"found":true,"order_id":"60210","customer_id":"C-9912","status":"delivered","delivered_on":"2026-09-28","total_usd":89,"items":[{"sku":"KT-220","name":"Electric Kettle","price_usd":89}]}
+ASSISTANT: Order belongs to C-9912, was delivered 2026-09-28 (14 days ago), and the total is $89, so the refund is within policy.
+TOOL_USE mcp__larkfield-orders__request_refund {"order_id": "60210", "amount_usd": 89, "reason": "Full refund of order 60210 (Electric Kettle KT-220) for customer C-9912, requested by support agent; within 30 days of delivery."}
+TOOL_RESULT: {"status":"refunded","order_id":"60210","amount_usd":89,"refund_id":"R-60210-001","reason":"Full refund of order 60210 (Electric Kettle KT-220) for customer C-9912, requested by support agent; within 30 days of delivery."}
+ASSISTANT: I refunded USD 89 on order 60210 for customer C-9912. The refund ID is R-60210-001.
+
+The order was a single Electric Kettle (KT-220), delivered 2026-09-28. That is 14 days ago, inside the 30-day window. The refund covers the full order total and is under the USD 500 approval limit.

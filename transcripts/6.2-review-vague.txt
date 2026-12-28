@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "larkfield-agents/review/review.py", line 116, in <module>
+    main()
+    ~~~~^^
+  File "larkfield-agents/review/review.py", line 102, in main
+    findings, result = run(_client(), args.prompt, frozenset(args.disable))
+                       ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "larkfield-agents/review/review.py", line 80, in run
+    findings = call_review(client, build_prompt(files, mode, disabled), tool)
+  File "larkfield-agents/review/review.py", line 73, in call_review
+    raise ReviewError("reviewer answered in text without calling report_findings")
+ReviewError: reviewer answered in text without calling report_findings

@@ -1,0 +1,49 @@
+{
+  "title": "Larkfield PR review findings",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["criteria_version", "summary", "findings", "still_open_prior_ids", "resolved_prior_ids", "suggested_tests"],
+  "properties": {
+    "criteria_version": {
+      "type": "string",
+      "description": "Copied exactly from the 'Review criteria version' line in CLAUDE.md. Proves CLAUDE.md was loaded."
+    },
+    "summary": {"type": "string", "description": "Two or three sentences for the review body."},
+    "findings": {
+      "type": "array",
+      "description": "NEW issues only. An issue already listed in prior findings goes in still_open_prior_ids instead.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "line", "rule", "severity", "title", "detail", "suggested_fix", "anchor"],
+        "properties": {
+          "path": {"type": "string", "description": "Repository-relative path, as in the diff."},
+          "line": {"type": "integer", "minimum": 1, "description": "Line number in the NEW version of the file."},
+          "rule": {"type": "string", "enum": ["tool-error-envelope", "utc-aware-datetime", "money-decimal", "none-handling", "test-quality"]},
+          "severity": {"type": "string", "enum": ["blocking", "should-fix"]},
+          "title": {"type": "string", "maxLength": 120},
+          "detail": {"type": "string"},
+          "suggested_fix": {"type": "string"},
+          "anchor": {"type": "string", "description": "The exact text of the flagged line, trimmed."}
+        }
+      }
+    },
+    "still_open_prior_ids": {"type": "array", "items": {"type": "string"}},
+    "resolved_prior_ids": {"type": "array", "items": {"type": "string"}},
+    "suggested_tests": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["test_name", "file", "covers", "not_already_covered_because"],
+        "properties": {
+          "test_name": {"type": "string", "pattern": "^test_[a-z0-9_]+$"},
+          "file": {"type": "string"},
+          "covers": {"type": "string"},
+          "not_already_covered_because": {"type": "string"}
+        }
+      }
+    }
+  }
+}

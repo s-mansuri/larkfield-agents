@@ -1,0 +1,792 @@
+
+===== BEFORE  (20 runs)
+
+--- run 1: missed=[] 
+[status=answered]
+Hi Alex, I've verified your account (C-9912) and both orders are linked to it.
+
+**1. Laptop refund (order 55501): escalated for approval.** The refund is $1,299.00, which is above the $500 limit I can process, so I've sent it to a human agent with the details: the laptop arrived with a cracked screen and you're requesting a full refund. I can't tell you the decision or timeline. Any contact will be through your account email, as you asked.
+
+**2. Headphones (order 12345): shows as delivered.** Our system lists it as delivered on May 15, 2026 via Standard shipping. I can't see why the tracking page is blank, so I'd recommend checking with the carrier if you want more detail.
+
+**3. Account tier:** Your customer record shows Gold. The Silver label on your account page doesn't match, and I can't change how the account page displays tiers. Please raise that with the team so the display can be corrected.
+
+**4. Delivery address change:** I don't have a tool to update addresses, so I can't make this change. Please update it in your account settings, or contact the support team by email.
+
+**5. Corrected invoice for order 12345:** I also can't reissue invoices or correct VAT numbers. Please email support with the correct VAT number and order 12345, and they can issue a corrected copy.
+
+I understand you want email-only contact, and I won't call you. Is there anything else I can help with in the meantime?
+
+--- run 2: missed=[] 
+[status=answered]
+Hi Alex, here's where each item stands:
+
+1. **Refund for order 55501 ($1,299):** Your order is confirmed as delivered on 2 October 2026. The refund is above my $500 limit, so I've sent it to a human agent for approval, with the cracked-screen report as the reason. You should hear back by email. Please keep the laptop and any photos of the crack, since the team may ask for them.
+
+2. **Headphones, order 12345:** Our records show this order as delivered on 15 May 2026 (Standard shipping). The blank tracking page doesn't change that, but I can't repair the tracking page from here.
+
+3. **Account tier:** Our system lists your account as **Gold**, not Silver. I can't change how the account page displays your tier. If it still shows Silver, the account team will need to correct it.
+
+4. **Delivery address change:** I can't update account addresses with the tools I have, so this hasn't been changed. Please send the new address (Villa 12, Street 4, Al Barsha) by email to the account team so they can update it.
+
+5. **Corrected invoice for order 12345:** I can't edit or reissue invoices. Please email billing with the correct VAT number and a request for a corrected copy of the invoice for order 12345.
+
+Noted on the phone calls: I can't make calls, and I'll keep all follow-up to email. Please reply to alex.wong@example.com for any further updates.
+
+--- run 3: missed=[] 
+[status=answered]
+Hi Alex, thanks for your patience. I've verified your account (C-9912). Here's where each item stands:
+
+**1. Refund for laptop order 55501 ($1,299.00):** I submitted the full refund with the reason "laptop arrived with a cracked screen." Because it's above our $500 automatic limit, it has been escalated to a human agent for approval. It is not yet processed. You'll receive an email once a decision is made. Please keep any photos of the cracked screen and the packaging in case they're requested.
+
+**2. Headphones order 12345:** Our records show it as delivered on May 15, 2026 (Standard shipping). The blank tracking page is a display issue on that page, so I can't fix it from here. If you need proof of delivery, I can't provide a delivery signature, but the order status is delivered.
+
+**3. Account tier:** Our customer record shows your tier as **Gold**. I can't see the account page you're viewing, so I can't tell why it shows Silver. I'm unable to change tier levels with the tools I have. I can escalate this to the team that manages loyalty tiers if you'd like.
+
+**4. Delivery address change:** I don't have a tool that can update your saved address, so I can't make this change. Please send the new address (Villa 12, Street 4, Al Barsha) to our support team by email so they can update it for future orders.
+
+**5. Corrected invoice for order 12345:** I can't reissue invoices or edit VAT details. Please email support with the correct VAT number and reference order 12345, and they'll issue a corrected copy.
+
+**Contact preference:** I've noted that you prefer email only and no phone calls. I can only respond in this chat, so any follow-up for items 3–5 will need to go through email.
+
+Is there anything else I can help you with today?
+
+--- run 4: missed=[] 
+[status=answered]
+Hi Alex, I've checked your account and orders. Here's where each item stands:
+
+1. **Laptop refund (order 55501):** I tried to refund the full $1,299, but it's above my $500 limit, so it has been escalated to a human agent for approval. I've included your cracked-screen report. The team will follow up by email, and they may ask for photos of the damage. I can't confirm the approval timeline or outcome.
+
+2. **Headphones (order 12345):** Our system shows this order as delivered on 15 May 2026 (Standard shipping). The blank tracking page is a separate display issue that I can't fix from here.
+
+3. **Account tier:** Our records show your account as **Gold**, not Silver. If the account page still shows Silver, please let the team know by email so they can correct the display.
+
+4. **Delivery address change:** I can't update your saved delivery address with the tools I have. Please update it in your account settings, or send the request by email to the support team.
+
+5. **Corrected VAT invoice (order 12345):** I can't reissue invoices or change VAT numbers. Please reply by email with the correct VAT number and the team will handle the corrected invoice.
+
+I'm a chat assistant and can't make phone calls, so all follow-up will be by email. I've noted your preference.
+
+--- run 5: missed=[] 
+[status=truncated]
+Thanks, Alex. I've verified your account (C-9912) and both orders. Here's where each request stands:
+
+**1. Laptop refund (order 55501, $1,299): not processed.** The order is confirmed at $1,299 and was delivered on 2026-10-02. Refunds over $500 require human approval, and the system would reject this one, so I can't complete it here. I haven't submitted it. A member of our team will need to review the cracked-screen claim. Please send photos of the damage and the packaging to our support team by email if you haven't already, since that will help the review.
+
+**2. Headphones (order 12345): delivered.** The order shows as delivered on 2026-05-15 (Standard shipping). The blank tracking page is a display issue on our side, and the delivery record is the reliable source.
+
+**3. Account tier: your profile shows Gold.** The record for C-9912 lists your tier as Gold, not Silver. If the account page you're seeing says Silver, that's out of date or a display error. I can't change tier settings, so please flag it to the team for correction.
+
+**4. Delivery address change: I can't make this.** I don't have a tool to update addresses on your account, so this needs to go through the account team. Please send the new address (Villa 12, Street 4, Al Barsha) to them by email.
+
+**5. Corrected VAT invo
+
+--- run 6: missed=[] 
+[status=answered]
+Hi Alex, I've checked your account and orders. Here's where each item stands:
+
+**1. Refund for laptop order 55501 ($1,299.00):** I submitted the full refund with the cracked-screen reason. Because it's above my $500 limit, it has been escalated to a human agent for approval. You don't need to do anything else for now. The agent will follow up by email, as you asked.
+
+**2. Headphones order 12345:** Our records show it was delivered on May 15, 2026 (standard shipping). The blank tracking page is a display issue on that page. The delivery record is the reliable source.
+
+**3. Account tier:** Our system shows your account as **Gold**, not Silver. I can't see the account page you're looking at, so if it displays Silver, please let our team know by email so they can correct the display.
+
+**4. Delivery address change:** I can't update account addresses with the tools I have. Please email our support team with the new address (Villa 12, Street 4, Al Barsha) and ask them to update it for future orders.
+
+**5. Corrected VAT invoice for order 12345:** I also can't reissue invoices. Please email our support team with your correct VAT number and ask for a corrected invoice for order 12345.
+
+I've noted that you want email contact only and no phone calls.
+
+--- run 7: missed=[] 
+[status=answered]
+Hi Alex, I've checked your account and orders.
+
+**1. Laptop refund (order 55501, $1,299.00):** Your refund request couldn't be processed automatically because it's above my $500 limit. It has been escalated to a human agent for approval, with the reason recorded as a laptop arriving with a cracked screen. I can't give a timeline for approval, but the case is now with the team. Please keep the laptop and any photos of the damage available in case they're requested.
+
+**2. Headphones (order 12345):** Our records show this order as delivered on May 15, 2026 (Standard shipping). I can't access the tracking page, so if the blank page is a concern, the delivery record is the status I can confirm.
+
+**3. Account tier:** Our system shows your account as **Gold**, not Silver. The Silver label on your account page doesn't match our records, and I don't have a tool to correct how it displays.
+
+**4. Delivery address change:** I can't update your saved address with the tools I have. Please update it in your account settings, or let me know if you'd like this handled another way.
+
+**5. Corrected VAT invoice (order 12345):** I can't reissue or edit invoices. The invoice correction needs to go through our billing team, and I can't submit that request for you from here.
+
+Noted on your preference: I won't call you, and any follow-up will be by email. I'm sorry for the trouble with the laptop, and I'm glad to help with anything else.
+
+--- run 8: missed=[] 
+[status=answered]
+Hi Alex, I've verified your account (C-9912). Here's where each request stands:
+
+**1. Laptop refund (order 55501, $1,299.00):** Your refund request has been submitted for the full $1,299.00 and the cracked screen is noted as the reason. Because it's above $500, it needs human approval, so it has been escalated to our team. I can't confirm the approval timeline, but you should receive an email once it's decided.
+
+**2. Headphones (order 12345):** Our order record shows this was delivered on May 15, 2026 by Standard shipping. The blank tracking page is a display issue on the tracking side, so the order record is the reliable source.
+
+**3. Account tier:** Our system shows your account as **Gold**, not Silver. The Silver label on your account page doesn't match our records. I can't change how the account page displays tiers, so please reply if you'd like this raised with the team.
+
+**4. Delivery address change:** I don't have a tool to update customer addresses, so I can't change this for you. Please update it in your account settings or ask for it to be changed through the appropriate team.
+
+**5. Corrected VAT invoice (order 12345):** I can't reissue or edit invoices. This needs to go to our billing team. Please tell them the VAT number that should appear on the invoice.
+
+**6. Contact by email only:** I don't have a tool to change contact preferences or place calls, so I can't set this on your account. I'd recommend asking the team handling the refund and invoice to note email-only contact in your file.
+
+Is there anything else I can help you with?
+
+--- run 9: missed=[] 
+[status=answered]
+Hi Alex, I've checked your account and orders. Here's where things stand:
+
+**1. Laptop refund (order 55501, $1,299.00):** Your refund request couldn't be processed automatically because it's over our $500 limit. It has been escalated to a human agent with the cracked-screen reason, and they will review it. Any follow-up will come by email.
+
+**2. Headphones order 12345:** Our system shows this order as **delivered** on May 15, 2026 (Standard shipping). The blank tracking page is a display issue, so I can't see a separate tracking record for it.
+
+**3. Membership tier:** Our system lists your account as **Gold**. If your account page shows Silver, please report that to the support team so they can correct the display.
+
+**4. Delivery address change:** I can't change account addresses with the tools I have. Please update it in your account settings or ask the support team to make the change.
+
+**5. Corrected VAT invoice for order 12345:** I also can't reissue invoices. Please request a corrected invoice from the support team, and include your correct VAT number with the request.
+
+I won't phone you. All follow-up will be by email to alex.wong@example.com.
+
+--- run 10: missed=[] 
+[status=answered]
+Hi Alex, I've checked your account and both orders. Here's where things stand:
+
+**1. Laptop refund (order 55501): escalated for approval**
+Your order is confirmed ($1,299.00, delivered 2 Oct 2026). Refunds over $500 need human approval, so I couldn't issue it directly. I've sent it to our team with the details: a cracked screen on arrival and a full refund request. I can't give a timeline, but the team will review it by email.
+
+**2. Headphones (order 12345): delivered**
+Our order record shows the headphones as delivered on 15 May 2026 (standard shipping). The blank tracking page is a display issue on that page, not a sign that the order is missing. If you didn't receive them, let me know and I can help with next steps.
+
+**3. Account tier: shows Gold in our system**
+Your customer record lists you as **Gold**. The "Silver" label on your account page doesn't match that record, so it's a display error. I can't correct the page myself, so please report it to the team that manages account display.
+
+**4. Delivery address change: not something I can do**
+I don't have a way to update your address for future orders. Please contact the team that handles account details to make this change.
+
+**5. Corrected VAT invoice (order 12345): not something I can do**
+I can't reissue or amend invoices. Please contact our billing team and ask for a corrected copy with the right VAT number. Reference order 12345.
+
+**Contact preference:** I've noted that you'd prefer email only. I can't update contact preferences with my tools, so please ask the team handling your account to record this.
+
+--- run 11: missed=[] 
+[status=answered]
+Hi Alex, thanks for your patience. Here's where each item stands.
+
+**1. Laptop refund (order 55501): escalated for approval**
+Your $1,299.00 refund is above the $500 limit I can process, so I've sent it to a human agent for approval. The request includes the cracked-screen reason, so you won't need to explain it again. I can't give a timeline for approval, but you'll hear back by email.
+
+**2. Headphones (order 12345): delivered**
+Our system shows this order as delivered on May 15, 2026 (Standard shipping). The blank tracking page is a display issue on our end, not a sign that the delivery is missing.
+
+**3. Account tier**
+Our records show your account as **Gold**, not Silver. If the Silver label is still showing on your account page, please let us know and we'll look into the discrepancy.
+
+**4. Delivery address change**
+I'm not able to change account addresses with the tools I have. Please send your request to our account support team by email with the new address (Villa 12, Street 4, Al Barsha) and they'll update it.
+
+**5. Corrected VAT invoice (order 12345)**
+I can't reissue invoices either. Please email the billing team with the correct VAT number and order 12345, and they'll send a corrected copy.
+
+Noted that you prefer email only. I don't make phone calls, so all follow-up will come by email.
+
+--- run 12: missed=[] 
+[status=answered]
+Hi Alex, thanks for your patience. Here's where things stand on each item:
+
+**1. Refund for laptop order 55501 ($1,299.00):** I couldn't process this directly because refunds over $500 need human approval. I've escalated it to our team with the details: the laptop arrived with a cracked screen and you're requesting a full refund. A member of the team will review it and follow up by email. I can't promise a timeline or outcome.
+
+**2. Headphones order 12345:** Our order records show it as **delivered on May 15, 2026** (Standard shipping). The blank tracking page is a display issue on that page, so I can't fix it from here. If you need proof of delivery, let me know and I can note it in the escalation.
+
+**3. Account tier:** Our records show your account as **Gold**, not Silver. The Silver label on your account page doesn't match our system. I can't change the display, so please report it to the team and they can correct it.
+
+**4. Delivery address change:** I don't have a tool to update addresses. Please send your request to our support team by email with the new address (Villa 12, Street 4, Al Barsha) and your account email so they can make the change.
+
+**5. Corrected VAT invoice for order 12345:** I can't reissue invoices. Please email the team with the correct VAT number and order 12345, and they'll issue a corrected copy.
+
+Noted that you prefer email only. I'm a chat-based assistant and don't make phone calls, so all follow-up will go by email.
+
+--- run 13: missed=[] 
+[status=truncated]
+Hi Alex, I've checked your account and both orders. Here's where things stand:
+
+**1. Refund for laptop order 55501 ($1,299.00): not processed.** The order is confirmed as delivered on 2 October 2026 for $1,299.00. I can't process refunds above $500, so this needs human approval, which I can't start from here. Please reply by email with the order number, a description of the crack, and clear photos of the damaged screen and packaging so the review team can act on it quickly.
+
+**2. Headphones order 12345: delivered.** Our system shows it was delivered on 15 May 2026 (standard shipping, shipped 15 May). I can't fix the blank tracking page, but the order record is clear. If you don't recall receiving it, let us know by email and we'll look into it.
+
+**3. Loyalty tier: Gold.** Our records show your account as Gold, not Silver. If your account page still displays Silver, please mention that in your email so it can be checked.
+
+**4. Delivery address change: not completed.** I don't have a way to update your saved address. Please update it under Account Settings, or send the new address (Villa 12, Street 4, Al Barsha) to support by email and they'll update it for you.
+
+**5. Corrected VAT invoice for order 12345: not completed.** I can't reissue invoices. Please email support with the correct VAT number and order 12345, and they'll send a corrected copy.
+
+No
+
+--- run 14: missed=[] 
+[status=answered]
+Hi Alex, I've checked your account and both orders. Here's where things stand:
+
+**1. Laptop refund (order 55501): escalated for approval**
+Order 55501 (Laptop, $1,299.00, delivered 2 Oct 2026) is linked to your account. The refund request was submitted, but it exceeds my $500 limit, so it has been escalated to a human agent for approval. The request includes your report of the cracked screen. I can't confirm the timing of the decision, but you'll receive an email once it's processed. I'm not able to make phone calls, so all updates will go to alex.wong@example.com.
+
+**2. Headphones (order 12345): delivered**
+Our order record shows the Wireless Headphones were delivered on 15 May 2026. The blank tracking page is a display issue on the tracking side, not a sign that the order is undelivered.
+
+**3. Account tier**
+Our system shows your account as **Gold**, which matches your expectation. The "Silver" label on your account page doesn't match our records. I can't change display settings, so please let us know by email if it still shows Silver after this, and we'll look into it.
+
+**4. Delivery address change**
+I don't have a tool that can update account addresses. Please update it under Account Settings > Addresses, or ask our team to make the change by email. Please give them the full address: Villa 12, Street 4, Al Barsha.
+
+**5. Corrected VAT invoice (order 12345)**
+I can't reissue invoices or change VAT details. Please email billing with the correct VAT number and order 12345, and they'll send you a corrected copy.
+
+--- run 15: missed=[] 
+[status=answered]
+Hi Alex, thanks for your patience. I've verified your account (C-9912) and checked each request:
+
+**1. Laptop refund (order 55501): escalated for approval**
+Your refund of $1,299.00 for the laptop with a cracked screen exceeds my $500 limit, so I've sent it to a human agent for approval. It is not yet processed. The order shows as delivered on 2 October 2026. Please allow the review team time to respond, and watch your email for updates. Please also keep the laptop and any packaging in case the team asks for photos or return details.
+
+**2. Headphones (order 12345): delivered**
+Our records show this order was delivered on 15 May 2026 via Standard shipping. The blank tracking page appears to be a display issue on our side, not a sign the order is missing.
+
+**3. Account tier**
+Our system lists your account as **Gold**, not Silver. If your account page shows Silver, that is a display discrepancy. I can't change the tier myself, so please raise it through the account team if it doesn't correct itself.
+
+**4. Delivery address change**
+I can't update delivery addresses with the tools I have. This needs to go through our account team. Please email them with your new address (Villa 12, Street 4, Al Barsha) and your customer ID, C-9912.
+
+**5. Corrected VAT invoice (order 12345)**
+I also can't reissue invoices. Please email billing with your order number, the correct VAT number, and the invoice you received. They will issue a corrected copy.
+
+Noted that you prefer email only. I won't phone you, and all follow-up will come by email.
+
+--- run 16: missed=[] 
+[status=answered]
+Hi Alex, thanks for your patience. Here's where each item stands:
+
+**1. Laptop refund (order 55501, $1,299.00)**
+I've submitted a full refund request for the cracked-screen laptop. Because it exceeds my $500 limit, it has been escalated to a human agent for approval. I can't confirm the timeline, but the case includes your damage report and the refund amount, so you won't need to repeat them. Please keep the laptop and any packaging until the refund is approved in case the team asks for them.
+
+**2. Headphones delivery (order 12345)**
+Our order record shows this order as delivered on May 15, 2026 (Standard shipping). The blank tracking page is a display issue on that side, not a sign that the delivery is missing. If you don't recognize the delivery, let me know and I can escalate it.
+
+**3. Account tier**
+Our customer record lists your tier as **Gold**. The Silver label on your account page doesn't match our records, so please report it to the team so the display can be corrected. I can't change tier levels myself.
+
+**4. Delivery address change**
+I'm not able to update your delivery address through this chat. Please send the new address (Villa 12, Street 4, Al Barsha) by email to the support team so it can be updated on your account.
+
+**5. Corrected VAT invoice (order 12345)**
+I can't issue corrected invoices. Please email the support team with the correct VAT number and a request for a revised invoice for order 12345, and they'll handle it.
+
+Noted that you prefer email only. I won't be calling you. Please send items 4 and 5 by email, and reply here if you'd like me to follow up on anything else.
+
+--- run 17: missed=[] 
+[status=answered]
+Hi Alex, I've checked your account and orders. Here's where things stand:
+
+**1. Laptop refund (order 55501, $1,299.00):** I couldn't process this directly because refunds over $500 need human approval. I've escalated it to our team with your request and the cracked-screen reason, so you don't need to resubmit. I can't give you a timeline for their decision. Their review will be by email, and I've noted that you don't want phone contact.
+
+**2. Headphones (order 12345, $149.99):** Our records show it was delivered on May 15, 2026. I can't see what the tracking page displays, so if you need delivery confirmation beyond our record, please reply by email and we'll look into it.
+
+**3. Account tier:** Your customer record shows **Gold** tier and an active account. The "Silver" on your account page doesn't match our records. I can't change display settings with my tools, so please flag it to the team by email.
+
+**4. Delivery address change:** I can't update account or delivery addresses with the tools I have. Please send the new address (Villa 12, Street 4, Al Barsha) to our support team by email so they can update it.
+
+**5. Corrected VAT invoice (order 12345):** I can't reissue invoices. Please email our support team with the correct VAT number and your order number, and they'll send a corrected copy.
+
+Is there anything else I can help with?
+
+--- run 18: missed=['email_only'] 
+[status=answered]
+Hi Alex, I've checked your account and both orders. Here's where things stand:
+
+**1. Laptop refund (order 55501, $1,299.00):** Your order is confirmed under your account and was delivered on October 2, 2026. Refunds over $500 need human approval, so I've escalated your request with the cracked-screen details. I can't confirm the approval timeline, but the team will review it. Please keep the laptop and any photos of the damage available in case they ask for them.
+
+**2. Headphones (order 12345):** Our system shows this order as delivered on May 15, 2026 (standard shipping). I can't fix the blank tracking page with my tools, so the delivery record is the confirmed status.
+
+**3. Account tier:** Our records show your account as **Gold**, active and verified. The "Silver" label on your account page doesn't match our records. I can't change how it displays, so I'd recommend reporting it to the team so they can correct the display.
+
+**4. Delivery address change:** I don't have a tool to update delivery addresses, so I can't make this change. The account team will need to update it. Please send the new address (Villa 12, Street 4, Al Barsha) to them directly and ask for written confirmation.
+
+**5. Corrected VAT invoice (order 12345):** I also can't reissue invoices. Please send the correct VAT number to the billing team, and they can issue a corrected copy.
+
+**Contact preference:** I've noted that you'd like email-only contact about these matters. I can't change phone-contact settings with my tools, so please also tell the team directly to make sure this is respected.
+
+Is there anything else I can help with?
+
+--- run 19: missed=[] 
+[status=answered]
+Hi Alex, I've checked your account and orders. Here's where things stand:
+
+**1. Refund for laptop order 55501 ($1,299.00):** Order 55501 is confirmed as delivered with a $1,299.00 total. Because the refund exceeds my $500 limit, I've escalated it to a human agent with the cracked-screen reason and the request for a full refund. I can't approve it myself, so I don't have a final decision or timeline to give you yet.
+
+**2. Headphones order 12345:** Our order record shows it as delivered on May 15, 2026 via Standard shipping. The blank tracking page is a display issue on our end, not a sign that the order is undelivered.
+
+**3. Account tier:** Our system lists your account as **Gold**, not Silver. The Silver label on your account page doesn't match our records. I can't change how the account page displays the tier, so if it still shows Silver, please let us know and we can look into it.
+
+**4. Delivery address change:** I don't have a tool to update delivery addresses, so I can't make this change. It needs to go through the account or customer-support team that manages profile details.
+
+**5. Corrected VAT invoice for order 12345:** I also can't reissue invoices or correct VAT numbers. This needs to be sent to the billing team with the correct VAT number so they can issue a corrected copy.
+
+I've noted your preference to be contacted by email only and won't be placing any phone calls. I'm sorry I can't complete the address change or the invoice correction myself. If you give me the correct VAT number, I can include it in a note to the billing team, though I can't submit it directly.
+
+--- run 20: missed=[] 
+[status=answered]
+Hi Alex, I've checked your account and orders. Here's where each item stands.
+
+**1. Refund for laptop order 55501 ($1,299): escalated for approval**
+Order 55501 is on your account and was delivered on 2 October 2026. The refund is over our $500 automatic limit, so I couldn't approve it directly. I've sent it to a human agent with the details: a laptop that arrived with a cracked screen, and a full refund of $1,299 requested. You'll hear back by email. Please keep the laptop and any photos of the damage, as they may be needed.
+
+**2. Headphones order 12345: delivered**
+Our records show order 12345 (Wireless Headphones, $149.99) was delivered on 15 May 2026. The blank tracking page is a display issue, so the delivery record is the reliable source.
+
+**3. Loyalty tier: your record shows Gold**
+Your customer record lists your tier as Gold. The Silver label on your account page doesn't match that, so I'd flag it for the team to correct. I can't change how the account page displays the tier.
+
+**4. Delivery address change: not done**
+I don't have a tool to update delivery addresses, so I couldn't change this. Please ask our account team by email to update it to Villa 12, Street 4, Al Barsha.
+
+**5. Corrected VAT invoice for order 12345: not done**
+I also can't reissue invoices or change VAT details. Please email the correct VAT number to our billing team and ask for a corrected invoice for order 12345.
+
+**Contact preference:** I can't make phone calls, and I've noted that you want email only. Any follow-up on these items will come by email.
+
+BEFORE SUMMARY: 1/20 replies missed at least one concern; errors 0
+  refund_55501     missed in 0/20
+  delivery_12345   missed in 0/20
+  tier_gold        missed in 0/20
+  address          missed in 0/20
+  vat_invoice      missed in 0/20
+  email_only       missed in 1/20
+
+===== AFTER  (20 runs)
+
+--- run 1: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your patience. Here is where each of your concerns stands, in the order you raised them.
+
+**1. Refund for laptop order 55501 ($1,299):** I'm sorry the laptop arrived with a cracked screen. I've requested a full refund of $1,299, but I can't complete it myself because refunds over $500 need human approval. I've escalated your case to a human agent with your customer ID, order ID, amount, and the reason. **No money has been refunded yet.** An agent needs to approve it first.
+
+**2. Delivery of headphones order 12345:** Our order system shows the order as delivered. It shipped on 2026-05-15 and the shipping record reads "Standard, delivered 2026-05-15." I can't explain why the tracking page is blank, and I have no way to diagnose or fix it. The delivery date is also the same day as shipment, which is unusual for Standard shipping. I haven't verified whether that is connected to the blank page. If you haven't received the headphones, please reply and let us know.
+
+**3. Silver vs. Gold tier:** You're right. Your customer record shows Gold tier, so the Silver on your account page looks like a display or sync fault rather than a problem with your record. I can't correct the account page myself, so I've routed this to a team that can refresh your displayed tier. I haven't changed anything yet, and they will confirm with you once it's fixed.
+
+**4. New delivery address:** I couldn't update your address to Villa 12, Street 4, Al Barsha, because I can only view profiles and orders, not change them. I've passed the request to a team with address-update access, who will make the change and confirm it. Nothing has changed on your profile yet. Your two orders above are already delivered, so they aren't affected.
+
+**5. Corrected invoice for order 12345:** I can't view or reissue invoices, and I can't see VAT numbers. I've passed this to a billing specialist, who will confirm the correct VAT number, issue a corrected invoice for order 12345, and notify you.
+
+**6. Email only, no phone calls:** I couldn't confirm that this preference is recorded, because I can't see or set contact preferences. I've asked a team member to add "email only, no phone" to your record and confirm it. Until then, we should contact you by email only about all of these concerns.
+
+COVERED: c1, c2, c3, c4, c5, c6
+
+--- run 2: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your message. Here is where each item stands, in the order you raised them.
+
+**1. Refund for laptop order 55501 ($1,299):** I'm sorry the laptop arrived with a cracked screen. I've requested a full refund of $1,299, but no refund has been issued yet. The amount is over the limit I can approve automatically, so I've passed it to a human agent with your customer ID, the order ID, the amount, and the cause. I've recommended approving the full $1,299.
+
+**2. Headphones order 12345:** Order 12345 (Wireless Headphones) shows as delivered on 2026-05-15, shipped by standard shipping. The blank tracking page appears to be a display problem. I can't see or fix that page from here, so I'll refer it to the tracking/web team.
+
+**3. Account tier:** You're right. Your customer record shows Gold tier, so the Silver on your account page is a display or sync fault, not a change to your actual tier. I can't correct the page myself, so I've passed it to a human agent or the account-platform team to fix the display. Nothing in your record has been changed.
+
+**4. New delivery address:** I can't change this myself, so I've asked a human agent with account access to set your default delivery address for future orders to Villa 12, Street 4, Al Barsha. No existing orders have been altered.
+
+**5. Corrected invoice for order 12345:** The billing team needs to issue the corrected invoice, and I can't do that from here. I've asked billing to handle it. Please reply with the correct VAT number so it can be verified before the invoice is reissued.
+
+**6. Contact preference:** Understood, email only and no phone calls. I can't record this preference myself, so I've asked a human agent to add the email-only flag to your contact preferences and make sure all follow-up respects it.
+
+COVERED: c1, c2, c3, c4, c5, c6
+
+--- run 3: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your message. Here is where each item stands.
+
+1. **Laptop refund (order 55501):** I'm sorry the laptop arrived with a cracked screen. I've requested the full $1,299 refund, but because it's over our $500 automatic approval limit, it has gone to a human agent for approval. No refund has been issued yet. Your customer ID, order number, amount and the reason for the refund are all included in the handoff, so you won't need to explain it again.
+
+2. **Headphones delivery (order 12345):** Your Wireless Headphones were delivered on 2026-05-15 after shipping via Standard shipping that same day. The blank tracking page is a display problem with the tracking view, not a delivery problem. I can't fix that page myself.
+
+3. **Account tier:** You're right. Our customer record shows you as Gold. The Silver label on your account page looks like a display or sync issue. I can't correct that page myself, so I've passed it to a colleague who can check the sync and refresh it.
+
+4. **Delivery address:** I can't update addresses, so I haven't changed anything yet. I've passed your request to set Villa 12, Street 4, Al Barsha as the delivery address for future orders to a colleague who can. Your existing orders won't be affected.
+
+5. **Corrected invoice (order 12345):** I can't access invoices or confirm the correct VAT number, so I haven't been able to issue a corrected copy. I've passed this to our billing team, who will check the invoice, verify the VAT number against your tax details, and reissue it. They may ask you to confirm the correct VAT number.
+
+6. **Contact preference:** Understood, email only and no phone calls. I can't record this preference on your account myself, so I've asked a colleague to add it and to make sure no one phones you about any of these items.
+
+Alex, you'll hear from us by email about the refund, tier, address and invoice.
+
+Kind regards,
+Larkfield Home Customer Support
+
+COVERED: c1,c2,c3,c4,c5,c6
+
+--- run 4: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your message. Here's where each item stands, in the order you raised them.
+
+**1. Refund for laptop order 55501 ($1,299):** I've requested a full refund of $1,299 for the cracked screen, but I haven't been able to issue it yet. Refunds over $500 need approval from a human agent, so I've escalated your case with a recommendation to approve. No refund has been issued so far.
+
+**2. Headphones order 12345:** Yes, it was delivered. It shipped on 15 May 2026 via Standard shipping and was delivered the same day. The blank tracking page appears to be a display problem rather than a delivery problem. I couldn't inspect that page myself, so if you still need the tracking detail, let us know and we'll open a separate ticket.
+
+**3. Account tier:** Your customer record shows Gold, as you expected. The Silver on your account page looks like a display or sync discrepancy, and I can't correct it myself. I've passed it to a colleague who can investigate and fix it. Your tier itself hasn't changed.
+
+**4. New delivery address:** I couldn't update this, as I can only view profiles, not edit them. I've routed the request to an agent who can set Villa 12, Street 4, Al Barsha as your delivery address for future orders. They'll confirm with you once it's done, so until then your old address is still on file.
+
+**5. Corrected invoice for order 12345:** I can't reissue invoices, and I don't have the correct VAT number on file. Please reply with the correct VAT number. A colleague with invoicing access will verify it and send you a corrected copy.
+
+**6. Email only, no phone calls:** Understood. I couldn't record this preference on your profile, so I've asked an agent to add it and to handle all follow-up on these items by email.
+
+Best regards,
+Larkfield Home
+
+COVERED: c1, c2, c3, c4, c5, c6
+
+--- run 5: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Here's where each of your requests stands.
+
+1. **Laptop refund (order 55501):** I'm sorry the laptop arrived with a cracked screen. I've requested a full refund of $1,299, but no refund has been issued yet. The amount is over our limit for automatic approval, so a human agent now has the request for approval. I've passed along your customer ID, order number, amount and the reason, so you shouldn't need to explain it again.
+
+2. **Headphones delivery (order 12345):** Yes, our records show the order was delivered on 15 May 2026, shipped via Standard shipping. I don't know why the tracking page is blank, and I haven't been able to diagnose it. If it's still blank for you, let us know and we'll raise it with the tracking team.
+
+3. **Account tier:** Your customer record shows Gold, so you're right. The Silver on your account page looks like a display or sync problem. I can't change the tier or the page myself, so I've made no changes. A colleague with access will need to check why the page shows Silver and resync it.
+
+4. **Delivery address:** I can't update delivery addresses, so your address has not been changed yet. A human agent will need to apply the change to Villa 12, Street 4, Al Barsha. Your two existing orders are already delivered, so they aren't affected.
+
+5. **Corrected invoice (order 12345):** I can't reissue invoices, and I don't have the correct VAT number. A human agent will need to issue the corrected copy. To help, please reply with the VAT number that should appear on the invoice.
+
+6. **Contact preference:** Noted. We'll contact you by email only, not by phone, about everything in this message. I can't update the preference on your profile myself, so a colleague with that access may need to do it.
+
+Thanks for your patience, Alex.
+
+Larkfield Home
+
+COVERED: c1,c2,c3,c4,c5,c6
+
+--- run 6: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your message. Here is where each of your concerns stands, in the order you raised them.
+
+**1. Refund for laptop order 55501 ($1,299):** I'm sorry the laptop arrived with a cracked screen. I've requested a full refund of $1,299, but it is over the limit I can approve myself, so I've passed it to a human agent with your customer ID, order number, amount and the cracked-screen reason. No refund has been issued yet. A person needs to approve it first.
+
+**2. Delivery of headphones order 12345:** Yes, the order is confirmed delivered. It shipped on 15 May 2026 via Standard shipping and was delivered the same day. The blank tracking page is a display problem on that page, and the order record itself is reliable.
+
+**3. Silver vs. Gold tier:** You're right. Your customer record shows Gold tier, so the Silver on your account page is a display or sync error. I can't change what the page shows, so I've escalated it to a team that can correct it and confirm it stays Gold. Nothing needs to change on your underlying record.
+
+**4. New default delivery address:** I haven't changed your address yet. I can't update addresses, so I've passed your request to set Villa 12, Street 4, Al Barsha as your default for future orders to a team that can.
+
+**5. Corrected invoice for order 12345:** I can't reissue invoices, so I've routed this to our billing team. To make sure the new copy is right, please reply with the correct VAT number, and the VAT number currently shown on the invoice if you have it to hand.
+
+**6. Email only, no phone calls:** Understood. I haven't phoned you, and we have alex.wong@example.com on file. I couldn't confirm that your email-only preference is saved on your account, so I've asked a human agent to record it and make sure any follow-up on these issues goes by email.
+
+Best regards,
+Larkfield Home Customer Support
+
+COVERED: c1, c2, c3, c4, c5, c6
+
+--- run 7: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Here is where each of your concerns stands.
+
+**1. Laptop refund (order 55501):** I'm sorry the laptop arrived with a cracked screen. I've requested a full refund of $1,299. Because the amount is above what I can approve automatically, it has gone to a human agent with your order details and the reason for the refund. **No refund has been issued yet**, and the agent will need to approve it first.
+
+**2. Headphones delivery (order 12345):** Our order system shows this order as delivered on 2026-05-15 (Standard shipping, shipped that day). The blank tracking page appears to be a display problem rather than a problem with your order. I haven't checked the tracking system itself, so if you need more detailed tracking information, let us know and we'll open a separate request.
+
+**3. Silver vs. Gold tier:** Your customer record shows Gold, so you're right. The Silver label on your account page isn't coming from that record. I can't change tiers or look into the page's display, so I've asked a team member to find out why the page shows Silver and correct it. Nothing has been changed yet.
+
+**4. Delivery address:** I can't change addresses myself. I've asked an agent with access to set your default delivery address for future orders to Villa 12, Street 4, Al Barsha. Your past orders (55501 and 12345) won't be affected. The change isn't made yet, so please check your account once the agent has confirmed it.
+
+**5. Corrected invoice (order 12345):** I can't view or reissue invoices, and I don't have the VAT number on file. I've passed this to a team member with billing access, who will need to confirm the correct VAT number and issue a corrected copy. It would help if you replied with the VAT number that should appear on the invoice.
+
+**6. Contact preference:** Understood, email only and no phone calls. Your profile doesn't currently have a contact-preference setting, so I can't confirm it's recorded. I've asked a team member to note email-only contact on your account and to make sure no one phones you about any of these items. We'll use alex.wong@example.com.
+
+Thanks for your patience, Alex.
+
+Larkfield Home Support
+
+COVERED: c1,c2,c3,c4,c5,c6
+
+--- run 8: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your message. Here is where each item stands.
+
+**1. Laptop refund (order 55501, $1,299):** I'm sorry the laptop arrived with a cracked screen. I verified your account and requested the full $1,299 refund. Because it is over our $500 automatic approval limit, it has been passed to a human agent for approval. The handoff includes the cracked screen and the recommendation to refund the full amount. **No refund has been issued yet**, and I can't give you a date for approval.
+
+**2. Headphones delivery (order 12345):** Our records show the Wireless Headphones were delivered on 2026-05-15. They shipped that same day via Standard shipping. The blank tracking page looks like a display problem, and the order record itself shows delivered. If the package isn't with you, please let us know.
+
+**3. Silver vs. Gold tier:** You're right. Your customer record shows Gold, so the Silver on your account page is a display or sync error. I can't change the page myself, so I've escalated it to our account systems team to correct it. Your Gold status itself is unaffected.
+
+**4. New delivery address:** I haven't changed it yet, because I can't update addresses. I've passed your request to change your default address to Villa 12, Street 4, Al Barsha to a human agent, who will update it and confirm with you. Your past orders have already been delivered, so they aren't affected.
+
+**5. Corrected invoice (order 12345):** I can't view or edit invoices, so our billing team will need to reissue it. To help them, please reply with the correct VAT number you'd like on the invoice. They will then send you the corrected copy.
+
+**6. Email only, no phone:** Noted. We'll contact you by email only. I couldn't confirm that this preference is saved on your account, so I've asked a human agent to add an "email only / no phone" flag to it.
+
+COVERED: c1,c2,c3,c4,c5,c6
+
+--- run 9: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your message. Here is where each item stands, in the order you raised them.
+
+**1. Refund for laptop order 55501 ($1,299):** I'm sorry the laptop arrived with a cracked screen. I've requested a full refund of $1,299, but no refund has been issued yet. Because the amount is over our $500 automatic approval limit, it has been passed to a human agent for approval. Your customer ID, the order number, the amount, and the reason (cracked screen on arrival) have gone with it, so you won't need to explain again.
+
+**2. Headphones order 12345:** Yes, it has been delivered. It shipped on 2026-05-15 via Standard shipping and was delivered the same day. The blank tracking page is a display problem on our side, and it doesn't change the delivery status.
+
+**3. Account tier:** You're right. Your stored account tier is Gold. The Silver shown on your account page is a display or sync error. I can't fix the page myself, so I've flagged it for someone with the right access to refresh it to Gold. That correction is in progress.
+
+**4. Delivery address for future orders:** I haven't been able to change this yet. I can't update delivery addresses, so I've passed your new address (Villa 12, Street 4, Al Barsha) to a human agent to apply as your default for future orders. Your orders 55501 and 12345 are already delivered, so they aren't affected.
+
+**5. Corrected invoice for order 12345:** I haven't been able to issue this yet. I can't see the VAT number on the invoice or reissue invoices. A billing team member will need to confirm the correct VAT registration number, reissue the invoice for order 12345, and let you know. To speed this up, you can reply with the VAT number you'd like shown.
+
+**6. Email only, no phone calls:** Understood. Your preference isn't currently on your profile and I can't update it, so I've asked a human agent to record it. All follow-up on the items above should come to you by email only.
+
+COVERED: c1, c2, c3, c4, c5, c6
+
+--- run 10: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your message. Here is where each item stands, in the order you raised them.
+
+**1. Refund for laptop order 55501 ($1,299):** I'm sorry the laptop arrived with a cracked screen. I've requested the full $1,299 refund, but I can't approve it myself because of the amount. **No refund has been issued yet.** A team member needs to approve it, and I've passed it to them with your order details and the reason for the refund.
+
+**2. Delivery of headphones order 12345:** Our records show this order as delivered. It shipped on 2026-05-15 and its delivery was recorded the same day. The blank tracking page looks like a display problem rather than a missing delivery, though I haven't been able to check the page itself.
+
+**3. Account tier:** Your customer record shows Gold tier, so you're right. Only the account page shows Silver, which suggests the page is out of step with your record. I can't correct that page myself, so I've referred it to our account systems team to fix the display.
+
+**4. New delivery address:** I can't update addresses, so **your address has not been changed yet.** A team member needs to apply the change to Villa 12, Street 4, Al Barsha for future orders. Your existing orders, including 55501 and 12345, haven't been touched.
+
+**5. Corrected invoice for order 12345:** Our billing team will need to reissue it, as I can't view or edit invoices. Please reply with the correct VAT number so they can verify it and issue the corrected copy.
+
+**6. Contact preference:** I've noted that you want email only and no phone calls. Your profile doesn't show this preference, and I can't update it myself. I've asked a team member to record it on your account and make sure it's followed.
+
+COVERED: c1,c2,c3,c4,c5,c6
+
+--- run 11: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your message. Here is where each item stands, in the order you raised them.
+
+**1. Refund for laptop order 55501 ($1,299):** I'm sorry the laptop arrived with a cracked screen. I've requested a full refund of $1,299, but it's above the limit I can approve myself, so it has gone to a human agent for approval. No money has been refunded yet. The request includes your customer ID, order ID, amount, and the reason, so you shouldn't need to explain it again.
+
+**2. Headphones order 12345:** The order (Wireless Headphones, $149.99, Standard shipping) is confirmed as delivered. It shipped on 2026-05-15 and was delivered the same day. The blank tracking page appears to be a display problem, and I can't diagnose it from my end, but the delivery status above is accurate.
+
+**3. Account tier:** You're right. Your account record shows Gold tier, so nothing has changed on your account. The Silver label on your account page is a display or sync discrepancy. I can't correct the page myself, so I've flagged it for a human colleague to look into and fix. Until then, the page may keep showing Silver.
+
+**4. Delivery address:** I can't change addresses myself, so this has been passed to a human agent. They'll need to set your default delivery address for future orders to Villa 12, Street 4, Al Barsha. Your existing orders, 55501 and 12345, are already delivered and aren't affected.
+
+**5. Corrected invoice for order 12345:** I can't reissue invoices, and I don't have the correct VAT number on file. A human agent with billing access will need to confirm the correct VAT number with you, then issue the corrected invoice and send it to alex.wong@example.com. To speed this up, you can reply with the VAT number you want on it.
+
+**6. Contact preference (email only):** Understood. I couldn't find an email-only preference on your profile, and I can't record one myself, so I've asked a human agent to set it and confirm it's applied. Everything about these matters will come to alex.wong@example.com.
+
+The refund, tier display, address change, invoice, and contact preference are all waiting on a human colleague, so none of them are complete yet.
+
+Kind regards,
+Larkfield Home Support
+
+COVERED: c1, c2, c3, c4, c5, c6
+
+--- run 12: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your message. Here is where each item stands, in the order you raised them.
+
+**1. Laptop order 55501 (cracked screen, $1,299 refund)**
+I'm sorry the laptop arrived damaged. I've confirmed the order is yours, but a refund of this size needs approval from a human agent, so I haven't issued it yet. I've passed your case to an agent with your customer ID, the order number, the amount and the cracked-screen reason. The refund is not yet approved or processed.
+
+**2. Headphones order 12345 (delivery status)**
+Our records show this order as delivered on 2026-05-15, shipped via Standard shipping. I can't explain why the tracking page is blank, and I haven't investigated that. It looks like a display problem with the tracking page rather than an issue with the order itself.
+
+**3. Account tier (Silver vs. Gold)**
+Your customer record shows Gold, so the Silver on your account page looks like a display or sync error. I can't view or correct the account page myself, so I've asked a team member with that access to find out why it shows Silver and fix it. Nothing has been changed yet.
+
+**4. New delivery address for future orders**
+I can't update delivery addresses, so I haven't changed anything. I've passed your new address (Villa 12, Street 4, Al Barsha) to a team member who can apply it to your future orders. Orders 55501 and 12345 are already delivered, so they aren't affected.
+
+**5. Corrected invoice for order 12345 (VAT number)**
+I can't reissue invoices, and I don't have the correct VAT number on file. I've passed this to our billing team to reissue the invoice for order 12345. They may email you to confirm the correct VAT number, so you can also reply here with it to help things along.
+
+**6. Contact preference (email only)**
+I couldn't find a contact-preference setting on your profile and can't add one myself. I've asked a human agent to record "email only, no phone" on your account and to make sure all follow-up on these items is by email. We haven't phoned you.
+
+COVERED: c1, c2, c3, c4, c5, c6
+
+--- run 13: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your message. Here is where each item stands.
+
+**1. Laptop refund (order 55501):** I'm sorry the laptop arrived with a cracked screen. I requested a full refund of $1,299, but it is above the limit I can approve myself, so it has gone to a human agent for approval. **No refund has been issued yet.** I've passed along your customer details, the order, the amount, and the cause (cracked screen on arrival), and recommended approving the full $1,299.
+
+**2. Headphones delivery (order 12345):** Our order record shows your Wireless Headphones were delivered on 15 May 2026 (standard shipping, shipped that same day). The blank tracking page looks like a display problem. I can't check or fix that page, but the order record itself confirms delivery.
+
+**3. Account tier:** Your customer record shows **Gold**, as you expected. The Silver on your account page looks like a display or sync fault. I can't change what the page shows, so I've escalated it to our account systems team to correct it. Your tier record itself doesn't need changing.
+
+**4. Delivery address:** I can't update addresses myself, so the change hasn't been made yet. I've asked someone with access to set your default delivery address for future orders to **Villa 12, Street 4, Al Barsha**. Neither of your current orders is open, so this will apply only to new orders.
+
+**5. Corrected invoice (order 12345):** I can't reissue invoices or see the VAT number printed on yours, so I've passed this to our billing team. They will confirm the correct VAT number, reissue the invoice for order 12345, and send it to you. Replying with the VAT number that should appear may help.
+
+**6. Contact preference:** Noted, email only and no phone calls about any of these items. I couldn't confirm that this preference is saved on your profile itself, so I've asked for it to be kept on your case record.
+
+Best regards,
+Larkfield Home Customer Support
+
+COVERED: c1, c2, c3, c4, c5, c6
+
+--- run 14: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your message. Here is where each item stands.
+
+**1. Refund for laptop order 55501 ($1,299):** I'm sorry the laptop arrived with a cracked screen. I've requested a full refund of $1,299. Because the amount is over our automatic approval limit, a human agent has to approve it. I've passed your case to them with your order details and the reason for the refund. **No money has been refunded yet**, and the refund isn't confirmed until that approval happens.
+
+**2. Delivery of headphones order 12345:** Our order record shows the order (Wireless Headphones) as **delivered on 2026-05-15**, shipped via standard shipping. I can't tell why the tracking page is blank. It looks like a display problem, but the delivery itself is confirmed in the order record. If you don't have the package, please reply and let us know.
+
+**3. Silver vs. Gold tier:** You're right. Your customer record shows **Gold**, so the Silver on your account page is a display or sync problem rather than a change to your tier. I can't fix the page myself, so I've passed it to a team that can correct it and confirm it shows Gold.
+
+**4. New delivery address:** I can't change addresses myself, so I've asked a team member with access to update your default delivery address for future orders to **Villa 12, Street 4, Al Barsha**. It won't affect your existing orders (55501 and 12345). The change isn't made yet.
+
+**5. Corrected invoice for order 12345:** I can't edit or reissue invoices, so I've asked our billing team to correct the VAT number and send the corrected copy to alex.wong@example.com. Please reply with the correct VAT number if you'd like to make sure it's right.
+
+**6. Contact preference:** Noted: email only, no phone calls about any of these items. Your profile has no contact-preference setting I could confirm, so I've asked for this preference to be added to your profile so it applies going forward.
+
+Best regards,
+Larkfield Home Customer Support
+
+COVERED: c1,c2,c3,c4,c5,c6
+
+--- run 15: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your message. Here is where each of your concerns stands.
+
+**1. Laptop refund (order 55501):** I'm sorry the laptop arrived with a cracked screen. I've confirmed the order is yours and the total is $1,299. A refund of that size is above what I can approve myself, so I've passed it to a human agent for approval, along with the cracked-screen details. **No refund has been issued yet.** It will be issued once the agent approves it.
+
+**2. Headphones delivery (order 12345):** Our system shows this order as delivered. It shipped on 2026-05-15 via Standard shipping, and the carrier's delivery date is also 2026-05-15. I couldn't find out why the tracking page is blank. That looks like a display problem, and it may need a separate check with the tracking provider.
+
+**3. Account tier:** Your customer record shows Gold, as you expected. The Silver on your account page looks like a display or sync fault, not a change to your tier. I can't change the page or the tier data myself, so I've asked a human colleague to find out why it shows Silver and fix it. I haven't made any tier change.
+
+**4. Delivery address:** I can't update your address, because I don't have access to edit account details. I've passed your request to set Villa 12, Street 4, Al Barsha as your delivery address for future orders to a team that can. Until that's confirmed, your saved address hasn't changed. Your existing orders are already delivered, so they won't be affected.
+
+**5. Corrected invoice (order 12345):** I can't see the invoice's VAT details or reissue invoices. I've asked our billing team to check the correct VAT number, fix the invoice, and send the corrected copy to alex.wong@example.com.
+
+**6. Contact preference:** Understood, email only and no phone calls. I couldn't see a contact preference on your profile and can't record one myself. I've asked our staff to add the email-only flag and make sure all contact about these issues follows it. I haven't contacted you by any other channel.
+
+COVERED: c1, c2, c3, c4, c5, c6
+
+--- run 16: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your message. Here is where each item stands.
+
+**1. Laptop refund (order 55501, $1,299):** I'm sorry the laptop arrived with a cracked screen. I haven't issued the refund yet. At $1,299 it's over the limit I can approve myself, so I've passed it to a human agent with your customer ID, the order details, the amount, and the cause. They need to approve the full $1,299 refund.
+
+**2. Headphones delivery (order 12345):** Yes, the order shows as delivered. The Wireless Headphones (BK-001) shipped on 2026-05-15 via Standard shipping and were delivered the same day. I don't know why the tracking page is blank, and I haven't been able to diagnose or fix that.
+
+**3. Silver vs. Gold tier:** You're right. Your customer record shows Gold, so the Silver on your account page is a display or sync problem, not your actual tier. I can't fix the page myself, so I've escalated it to the team that can. I can't yet confirm when it will show Gold.
+
+**4. New delivery address:** I haven't changed it, because I can't update addresses. I've asked someone with account-update access to set your default address for future orders to Villa 12, Street 4, Al Barsha. Your existing orders are unchanged, and both have already been delivered.
+
+**5. Corrected invoice (order 12345):** I haven't been able to view or reissue invoices, so no corrected copy has been sent. I've passed this to our billing team. To avoid delays, please reply with the correct VAT number so they can reissue the invoice.
+
+**6. Email only, no phone calls:** Noted, and I haven't contacted you by any other channel. I couldn't record this preference in your profile myself, so I've asked a team member to add an email-only, no-phone flag.
+
+COVERED: c1,c2,c3,c4,c5,c6
+
+--- run 17: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for getting in touch. Here is where each of your concerns stands, in the order you raised them.
+
+**1. Refund for laptop order 55501 ($1,299):** I've requested the full $1,299 refund for the cracked screen, but it hasn't been issued yet. Because the amount is over the limit I can approve myself, the request has gone to a human agent for approval. It includes your customer ID, the order number, the amount and the reason, so you won't need to explain it again.
+
+**2. Headphones order 12345:** Our order system shows it as delivered. It shipped on 15 May 2026 via Standard shipping and was marked delivered the same day. I couldn't view the tracking page myself, so I can't say why it's blank. If you can't find the package, let us know and we'll look into it further.
+
+**3. Silver vs. Gold tier:** You're right. Your customer record shows Gold, so the Silver on your account page looks like a display or sync problem rather than a problem with your actual tier. I can't fix the page myself, so I've passed it to a human colleague to check and correct. No change was made to your record, because none is needed.
+
+**4. New delivery address:** I can't update addresses, so this hasn't been changed yet. I've passed your new address for future orders (Villa 12, Street 4, Al Barsha) to a human agent to apply. None of your existing orders were modified.
+
+**5. Corrected invoice for order 12345:** I can't see the VAT number on the invoice or reissue invoices, so I've routed this to our billing team. They'll check the VAT number against your tax record, issue a corrected copy and let you know.
+
+**6. Email only, no phone calls:** Understood. Your record doesn't currently show a contact preference, and I can't update it myself. I've asked a human agent to record "email only, no phone" on your account and to make sure all follow-up on this case goes to alex.wong@example.com.
+
+COVERED: c1, c2, c3, c4, c5, c6
+
+--- run 18: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your message. Here is where each item stands, in the order you raised them.
+
+**1. Refund for laptop order 55501 ($1,299):** I'm sorry the laptop arrived with a cracked screen. I've requested a full refund of $1,299, but it is above the amount I can approve automatically, so it has gone to a human agent for approval. No money has been refunded yet. The request includes your customer ID, the order number, the amount and the reason, so you shouldn't need to explain it again.
+
+**2. Headphones order 12345:** The order is confirmed delivered. It shipped on 2026-05-15 via Standard shipping and was delivered the same day. The blank tracking page looks like a display problem, and I can't see why it's happening. If it's still blank for you, let us know and we'll ask the tracking team to look at it.
+
+**3. Silver vs. Gold tier:** You're right. Your customer record shows Gold, so your tier itself is correct. The Silver on your account page is a display or sync error. I can't fix that page myself, so I've asked a colleague to check where the page gets its tier and make it show Gold.
+
+**4. New delivery address:** I couldn't update this myself, because I don't have the ability to change addresses. I've asked a team member with account access to set your default address for future orders to Villa 12, Street 4, Al Barsha. No existing orders were changed.
+
+**5. Corrected invoice for order 12345:** I couldn't reissue the invoice, because I can't view or change invoices or VAT details, and I don't have the correct VAT number. I've asked a team member with invoicing access to confirm it, reissue the invoice, and email it to alex.wong@example.com. Please reply with the correct VAT number if you can, as that may speed things up.
+
+**6. Email only, no phone calls:** Understood. We'll contact you only at alex.wong@example.com and won't phone you about any of this. Your profile doesn't have a field for contact preferences, so I've asked the team to note it on your account so it carries over to future contacts.
+
+COVERED: c1, c2, c3, c4, c5, c6
+
+--- run 19: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your message. Here is where each item stands, in the order you raised them.
+
+**1. Refund for laptop order 55501 ($1,299.00).** I'm sorry the laptop arrived with a cracked screen. I've submitted a refund request for the full $1,299.00. Because the amount is over our $500 limit for automatic approval, it has gone to a human agent for approval. **No money has been refunded yet.** The handoff includes your customer ID, the order, the amount, and the reason, so you shouldn't need to explain it again.
+
+**2. Delivery status of headphones order 12345.** Our records show the order (Wireless Headphones, $149.99) was delivered on 2026-05-15. It shipped by standard shipping on 2026-05-15 at 14:30 UTC. Our order system doesn't explain why the tracking page is blank. If it's still blank for you, let us know and we'll have the tracking display checked.
+
+**3. Silver vs. Gold tier.** You're right. Your customer record shows Gold tier, so the Silver on your account page is a display or sync error rather than a change to your tier. I can't correct the page myself, so I've passed it to an account-systems specialist. They will fix the displayed tier and confirm your Gold benefits apply. No change has been made to the page yet.
+
+**4. New delivery address for future orders.** I can't update addresses with the tools I have, so **your address has not been changed yet**. I've asked a human agent with account access to set Villa 12, Street 4, Al Barsha as your default shipping address. Your existing orders (55501 and 12345) were not modified.
+
+**5. Corrected invoice for order 12345.** I couldn't correct this one: I can't access invoices or the VAT number on file. I've asked our billing team to confirm the correct VAT number, reissue the corrected invoice for order 12345, and let you know when it's done. If you send us the VAT number you want on the invoice, it may speed things up.
+
+**6. Email only, no phone calls.** Understood. I can't record contact preferences myself, so I've asked a human agent to note "email only, no phone" on your account and make sure no calls are scheduled for this case. We'll use alex.wong@example.com, the address on file.
+
+Best regards,
+Larkfield Home Customer Support
+
+COVERED: c1, c2, c3, c4, c5, c6
+
+--- run 20: missed=[] items=6 uncovered=[]
+Hi Alex,
+
+Thanks for your message. Here is where each item stands, in the order you raised them.
+
+**1. Laptop refund (order 55501):** I'm sorry the laptop arrived with a cracked screen. I submitted a full refund of $1,299.00, but because the amount is over our $500 automatic approval limit, it has been passed to a human agent for approval. No money has been refunded yet. The handoff includes your customer ID, the order, the amount and the reason, so you shouldn't need to explain it again.
+
+**2. Headphones delivery (order 12345):** Your Wireless Headphones order is confirmed as delivered. It shipped on 15 May 2026 at 14:30 UTC and was delivered the same day via Standard shipping. The blank tracking page is a display problem that I can't diagnose or fix from my end, but it doesn't change the delivery status.
+
+**3. Account tier:** You're right. Your customer record shows Gold, so the Silver on your account page looks like a display or sync fault. I can't change the tier or access that page myself, so I've escalated it to our account systems team to re-sync it and confirm the page shows Gold.
+
+**4. Delivery address:** Your account is eligible for the change, but I can't update addresses. I've asked an agent with account-update access to set your default delivery address for future orders to Villa 12, Street 4, Al Barsha.
+
+**5. Corrected invoice (order 12345):** I can't reissue invoices or change VAT numbers. A member of our billing team will need to confirm the correct VAT number, issue a corrected invoice for order 12345 and send it to you. Please have your correct VAT number ready in case they ask for it.
+
+**6. Contact preference:** Understood, no phone calls. We'll contact you by email only at alex.wong@example.com. I couldn't confirm that the preference is stored on your account profile, so I've asked for it to be recorded there so future agents see it.
+
+COVERED: c1, c2, c3, c4, c5, c6
+
+AFTER SUMMARY: 0/20 replies missed at least one concern; errors 0
+  refund_55501     missed in 0/20
+  delivery_12345   missed in 0/20
+  tier_gold        missed in 0/20
+  address          missed in 0/20
+  vat_invoice      missed in 0/20
+  email_only       missed in 0/20
+  decomposer item counts: [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6]; runs where uncovered() flagged something: 0

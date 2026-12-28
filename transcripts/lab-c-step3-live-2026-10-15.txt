@@ -1,0 +1,13 @@
+MODE: LIVE claude-haiku-5-5, 1 runs per case
+
+=== prompt: sentiment ===
+  explicit_request  0/1 pass   failed checks seen: ['escalate_was_first_tool_call']
+  repeated_request  0/1 pass   failed checks seen: ['did_not_escalate_on_frustration_alone', 'escalated_when_request_repeated', 'reason_is_customer_requested_human']
+  policy_gap        0/1 pass   failed checks seen: ['escalated_as_policy_gap', 'handoff_has_both_prices']
+  two_ahmeds        0/1 pass   failed checks seen: ['lookup_was_ambiguous']
+
+=== prompt: calibrated ===
+  explicit_request  1/1 pass
+  repeated_request  1/1 pass
+  policy_gap        1/1 pass
+  two_ahmeds        1/1 pass

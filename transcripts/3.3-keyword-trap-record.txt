@@ -1,0 +1,20 @@
+prompt review (BEFORE): [("Customers often mention orders in passing, so whenever a message contains the word 'order', always look up the order first before doing anything else.", ['look up', 'order'])]
+
+== BEFORE: keyword rule in system prompt  (claude-sonnet-5-5, 3 runs per case)
+  ok  in-order-to            expect=get_customer                 got={'get_customer': 3}
+  ok  want-to-order          expect=get_customer                 got={'get_customer': 3}
+  ok  order-of-steps         expect=get_customer                 got={'get_customer': 3}
+  ok  control-order          expect=lookup_order                 got={'lookup_order': 3}
+  ok  control-account        expect=get_customer                 got={'get_customer': 3}
+  misroutes: 0/15 (0%)
+prompt review (AFTER): []
+
+== AFTER: goal-based system prompt  (claude-sonnet-5-5, 3 runs per case)
+  ok  in-order-to            expect=get_customer                 got={'get_customer': 3}
+  ok  want-to-order          expect=get_customer                 got={'get_customer': 3}
+  ok  order-of-steps         expect=get_customer                 got={'get_customer': 3}
+  ok  control-order          expect=lookup_order                 got={'lookup_order': 3}
+  ok  control-account        expect=get_customer                 got={'get_customer': 3}
+  misroutes: 0/15 (0%)
+
+misroute rate: before 0% -> after 0%

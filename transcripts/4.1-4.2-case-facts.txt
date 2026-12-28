@@ -1,0 +1,35 @@
+
+USER: I want a refund of $50 on order 12345.
+Iter 1: lookup_order({"identifier": "12345"}) -> {"order_id": "12345", "customer_id": "C-9912", "status": "delivered", "total": 149.99, "order_date": "2026-05-12T09:15:00Z"}
+Iter 2: process_refund({"order_id": "12345", "amount": 50, "reason": "Customer requested a $50 partial refund on a delivered order; no root cause given."}) -> [PRE-HOOK BLOCKED] {'status': 'blocked', 'reason': 'Customer identity not verified. Call get_customer first.'}
+Iter 3: end_turn -> I'm sorry, but the $50 refund on order 12345 was blocked. The system didn't give a reason. The order is valid and delivered, and $50 is well under the order total of $149.99, so this isn't a limit I can fix from my side.
+
+I can't make further progress on this, so I'm handing it to a human agent. I'm passing along the details: order 12345, a $50 partial refund request, and the blocked attempt. They'll follow up with you on the refund.
+CASE FACTS at the end: {"order_id": "12345", "order_total": 149.99, "order_status": "delivered"}
+
+USER: I want to speak to a human agent.
+Iter 1: end_turn -> Of course. I'll connect you with a human agent right away. Thank you for your patience.
+CASE FACTS at the end: {}
+
+USER: This is unacceptable, my order is late.
+Iter 1: end_turn -> I'm sorry your order is late. I'll check on it right away. What's the order number?
+CASE FACTS at the end: {}
+
+USER: Please look up my account. My name is Alex.
+Iter 1: get_customer({"identifier": "Alex"}) -> {"multiple_matches": ["C-9912", "C-1001"], "count": 2, "hint": "Ask for a more specific identifier."}
+Iter 2: end_turn -> I found more than one account under the name "Alex", so I can't tell which one is yours. Could you give me one of these?
+
+- The email address on your account
+- Your full name
+- Your customer ID (the letter C, a dash, and 4 digits, like C-1234)
+CASE FACTS at the end: {}
+
+===== RE-RUN after the fix (hook substitutes are no longer trimmed) =====
+
+USER: I want a refund of $50 on order 12345.
+Iter 1: lookup_order({"identifier": "12345"}) -> {"order_id": "12345", "customer_id": "C-9912", "status": "delivered", "total": 149.99, "order_date": "2026-05-12T09:15:00Z"}
+Iter 2: process_refund({"order_id": "12345", "amount": 50, "reason": "Customer requested a partial refund of $50 on a delivered order (no root cause provided)."}) -> [PRE-HOOK BLOCKED] {'status': 'blocked', 'reason': 'Customer identity not verified. Call get_customer first.'}
+Iter 3: get_customer({"identifier": "C-9912"}) -> {"customer_id": "C-9912", "name": "Alex Wong", "account_status": "active", "tier": "gold", "verified": true}
+Iter 4: process_refund({"order_id": "12345", "amount": 50, "reason": "Customer requested a partial refund of $50 on a delivered order (no root cause provided)."}) -> {"status": "refund_processed", "order_id": "12345", "refund_amount": 50, "refund_id": "R-12345-001"}
+Iter 5: end_turn -> Your $50 refund on order 12345 has been processed. The refund ID is R-12345-001. Is there anything else I can help with?
+CASE FACTS at the end: {"order_id": "12345", "order_total": 149.99, "order_status": "delivered", "customer_id": "C-9912", "verified": true, "refund": {"refund_id": "R-12345-001", "refund_amount": 50}}

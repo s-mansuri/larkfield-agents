@@ -1,0 +1,20 @@
+
+== BEFORE: analyze_content + analyze_document  (claude-sonnet-5-5, 3 runs per case)
+  ok  web-snippets           expect=analyze_content              got={'analyze_content': 3}
+  ok  web-snippets-terse     expect=analyze_content              got={'analyze_content': 3}
+  ok  doc-figures            expect=analyze_document             got={'analyze_document': 3}
+  ok  doc-summary            expect=analyze_document             got={'analyze_document': 3}
+  ok  doc-claim              expect=analyze_document             got={'analyze_document': 3}
+  ok  content-pasted-report  expect=analyze_document             got={'analyze_document': 3}
+  misroutes: 0/18 (0%)
+
+== AFTER: renamed + split (4 tools)  (claude-sonnet-5-5, 3 runs per case)
+  ok  web-snippets           expect=extract_web_results          got={'extract_web_results': 3}
+  ok  web-snippets-terse     expect=extract_web_results          got={'extract_web_results': 3}
+  ok  doc-figures            expect=extract_data_points          got={'extract_data_points': 3}
+  ok  doc-summary            expect=summarize_content            got={'summarize_content': 3}
+  ok  doc-claim              expect=verify_claim_against_source  got={'verify_claim_against_source': 3}
+  ok  content-pasted-report  expect=summarize_content            got={'summarize_content': 3}
+  misroutes: 0/18 (0%)
+
+misroute rate: before 0% -> after 0%

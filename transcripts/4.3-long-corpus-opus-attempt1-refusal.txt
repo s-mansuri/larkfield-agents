@@ -1,0 +1,12 @@
+BEFORE (concatenated reports): 28989 tokens (count_tokens), '3.4' first appears at 0.504 of the input, publication dates present: False
+AFTER  (structured, key findings first): 10335 tokens (count_tokens), '3.4' first appears at 0.006 of the input, publication dates present: True
+kept 7 findings within a 1000-token budget; dropped ['N2', 'T1', 'T2', 'X012', 'X025', 'X037', '…', 'X173', 'X024', 'X136'] (183 in all)
+Traceback (most recent call last):
+  File "~/larkfield-agents/research-system/run_shaping_demo.py", line 98, in <module>
+    main()
+    ~~~~^^
+  File "~/larkfield-agents/research-system/run_shaping_demo.py", line 86, in main
+    answer = synthesise(client, text)
+  File "~/larkfield-agents/research-system/run_shaping_demo.py", line 56, in synthesise
+    raise RuntimeError(f"synthesis stopped early: {resp.stop_reason}")
+RuntimeError: synthesis stopped early: refusal

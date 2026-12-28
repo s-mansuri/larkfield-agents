@@ -1,0 +1,816 @@
+# Lesson 62, slide interview (was interview-recording-pending)
+# Captured 2026-10-12 (UTC) by capture agent cc1, headless pseudo-terminal (pexpect + pyte, 120x40), ANSI stripped.
+# 2.1.280 (Claude Code). claude --model claude-sonnet-5-5 --setting-sources project,local, default mode, on main, demos/ moved out.
+# The prompt demos/5.11/1-interview.txt was pasted. Claude asked through AskUserQuestion in three batches of four.
+#   Answers: the recorder's working answers from RECORDING-SCRIPTS.md script 17 were typed where a question matched
+#   (staleness/stock/invalidation; outage/flash sale); otherwise an offered option was picked. The script's fifth topic
+#   ("how would anyone notice wrong prices") was never asked, so that answer was never given.
+# The Write permission prompt for SPEC-catalogue-cache.md was approved. git status was run at the shell after the
+#   session (the in-session ! output scrolled out of the capture).
+# Cost (from /cost): $0.3685.
+
+===== iv-q1 =====
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/larkfield-agents
+
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the catalogue module first so the interview questions are grounded in the actual code.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+⏺ The code is a stub today, and the record bundles price with an in_stock flag. Those have very different staleness
+  tolerances, so I'll start there.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☐ Staleness  ☐ Checkout  ☐ Outage  ☐ Unknown SKUs  ✔ Submit  →
+
+│ The record bundles price and in_stock, but they go stale differently. How should a cached entry's freshness be
+│ treated?
+
+❯ 1. Split TTLs by field (Recommended)
+     Cache price/name with a longer TTL (e.g. minutes) and in_stock with a very short TTL or not at all. Safer, but
+     needs two lookups or a composite entry.
+  2. One short TTL for everything
+     Single TTL (e.g. 30-60s). Simple, but either stock is too stale or the hit rate is poor.
+  3. One long TTL plus event invalidation
+     Long TTL, and merchandising pushes price/stock-change events that evict entries. Needs a feed from merchandising,
+     which may not exist.
+  4. I don't know yet
+     Help me find out what merchandising offers (webhooks, change feed, ETag/updated_at) before choosing.
+  5. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  6. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== iv-q2 =====
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/larkfield-agents
+
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the catalogue module first so the interview questions are grounded in the actual code.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+⏺ The code is a stub today, and the record bundles price with an in_stock flag. Those have very different staleness
+  tolerances, so I'll start there.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Staleness  ☐ Checkout  ☐ Outage  ☐ Unknown SKUs  ✔ Submit  →
+
+│ The cart and checkout also call fetch_product. A cached price could differ from what the customer is charged, or an
+│ item shown in stock could be sold out. Which path should be allowed to use cached data?
+
+❯ 1. Display only; checkout bypasses (Recommended)
+     Product page and support agent use the cache. Cart totals and checkout do a fresh read (or a fresh-read parameter),
+     so money is always authoritative.
+  2. Cart may use cache, checkout re-validates
+     Cart is fast but can show a stale price. Checkout re-reads and tells the customer if the price changed.
+  3. All callers use the cache
+     Fastest, but a price change within the TTL could charge or quote the wrong amount.
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== iv-q3 =====
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/larkfield-agents
+
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the catalogue module first so the interview questions are grounded in the actual code.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+⏺ The code is a stub today, and the record bundles price with an in_stock flag. Those have very different staleness
+  tolerances, so I'll start there.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Staleness  ☒ Checkout  ☐ Outage  ☐ Unknown SKUs  ✔ Submit  →
+
+│ When the merchandising system is slow or down and a cached entry has expired, what should fetch_product do?
+
+❯ 1. Serve stale, bounded (Recommended)
+     Return the expired entry up to a hard max age (e.g. 1h for price), flagged as stale; stock is never served stale.
+     Beyond that, raise an error.
+  2. Serve stale indefinitely
+     Always prefer a stale answer to an error. Best availability, but a price could be wrong for hours.
+  3. Fail fast
+     Expired plus unreachable means an error. Always correct, no resilience gain from the cache.
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== iv-q4 =====
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/larkfield-agents
+
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the catalogue module first so the interview questions are grounded in the actual code.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+⏺ The code is a stub today, and the record bundles price with an in_stock flag. Those have very different staleness
+  tolerances, so I'll start there.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Staleness  ☒ Checkout  ☒ Outage  ☐ Unknown SKUs  ✔ Submit  →
+
+│ Today fetch_product returns None for an unknown SKU, and None means 'not found', not 'error'. Should unknown SKUs be
+│ cached (negative caching)?
+
+❯ 1. Yes, short TTL (Recommended)
+     Cache not-found for a few seconds to stop repeated 300 ms misses (typos, bots, scrapers), but a newly launched SKU
+     appears quickly.
+  2. No negative caching
+     Every miss hits merchandising. Simplest, but scraping unknown SKUs bypasses the cache entirely.
+  3. Yes, same TTL as hits
+     Uniform behavior, but a newly launched product can look missing for the full TTL.
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== iv-review =====
+
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the catalogue module first so the interview questions are grounded in the actual code.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+⏺ The code is a stub today, and the record bundles price with an in_stock flag. Those have very different staleness
+  tolerances, so I'll start there.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Staleness  ☒ Checkout  ☒ Outage  ☒ Unknown SKUs  ✔ Submit  →
+
+Review your answers
+
+ │ ● The record bundles price and in_stock, but they go stale differently. How should a cached entry's freshness be
+ │   treated?
+   → Stock levels are never served from the cache. Prices: an event from merchandising on every price change evicts the
+   entry, plus a 5-minute TTL as a backstop and a manual purge.
+ │ ● The cart and checkout also call fetch_product. A cached price could differ from what the customer is charged, or an
+ │   item shown in stock could be sold out. Which path should be allowed to use cached data?
+   → Display only; checkout bypasses (Recommended)
+ │ ● When the merchandising system is slow or down and a cached entry has expired, what should fetch_product do?
+   → Outside a flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed: prices are always
+   read live then.
+ │ ● Today fetch_product returns None for an unknown SKU, and None means 'not found', not 'error'. Should unknown SKUs
+ │   be cached (negative caching)?
+   → Yes, short TTL (Recommended)
+
+Ready to submit your answers?
+
+❯ 1. Submit answers
+  2. Cancel
+
+===== iv-q5 =====
+
+⏺ The code is a stub today, and the record bundles price with an in_stock flag. Those have very different staleness
+  tolerances, so I'll start there.
+
+⏺ User answered Claude's questions:
+  ⎿  · The record bundles price and in_stock, but they go stale differently. How should a cached entry's freshness be
+     treated? → Stock levels are never served from the cache. Prices: an event from merchandising on every price change
+     evicts the entry, plus a 5-minute TTL as a backstop and a manual purge.
+     · The cart and checkout also call fetch_product. A cached price could differ from what the customer is charged, or
+     an item shown in stock could be sold out. Which path should be allowed to use cached data? → Display only; checkout
+     bypasses (Recommended)
+     · When the merchandising system is slow or down and a cached entry has expired, what should fetch_product do? →
+     Outside a flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed: prices are always
+     read live then.
+     · Today fetch_product returns None for an unknown SKU, and None means 'not found', not 'error'. Should unknown SKUs
+     be cached (negative caching)? → Yes, short TTL (Recommended)
+
+⏺ I noticed a conflict: a 5-minute TTL combined with "serve cached prices up to 5 minutes old" means the stale fallback
+  never kicks in, and "stock is never cached" implies the 300ms cost persists. I'll ask you to clarify these, plus how
+  flash sales are detected and where the cache lives. · summarized
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☐ Stock source  ☐ Stale grace  ☐ Flash sale  ☐ Topology  ✔ Submit  →
+
+│ Stock is never cached, but it's in the same record as price. If stock needs a live call, the product page still pays
+│ ~300 ms and the cache saves nothing. How is stock obtained?
+
+❯ 1. Separate fast stock endpoint
+     Merchandising (or Inventory) has a cheaper stock-only call; fetch_product merges cached price/name with live stock.
+     I'll need its name and latency.
+  2. Only the price call is slow
+     The 300 ms is the full record fetch; a live stock read is cheap. Cache price/name, read stock live.
+  3. Stock comes from Inventory, not merchandising
+     Use Inventory.available() (local) for stock and drop in_stock from the cached record.
+  4. Not sure; one call returns both
+     Then caching only helps if we can split the call; flag as an open question in the spec.
+  5. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  6. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== iv-q6 =====
+
+⏺ The code is a stub today, and the record bundles price with an in_stock flag. Those have very different staleness
+  tolerances, so I'll start there.
+
+⏺ User answered Claude's questions:
+  ⎿  · The record bundles price and in_stock, but they go stale differently. How should a cached entry's freshness be
+     treated? → Stock levels are never served from the cache. Prices: an event from merchandising on every price change
+     evicts the entry, plus a 5-minute TTL as a backstop and a manual purge.
+     · The cart and checkout also call fetch_product. A cached price could differ from what the customer is charged, or
+     an item shown in stock could be sold out. Which path should be allowed to use cached data? → Display only; checkout
+     bypasses (Recommended)
+     · When the merchandising system is slow or down and a cached entry has expired, what should fetch_product do? →
+     Outside a flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed: prices are always
+     read live then.
+     · Today fetch_product returns None for an unknown SKU, and None means 'not found', not 'error'. Should unknown SKUs
+     be cached (negative caching)? → Yes, short TTL (Recommended)
+
+⏺ I noticed a conflict: a 5-minute TTL combined with "serve cached prices up to 5 minutes old" means the stale fallback
+  never kicks in, and "stock is never cached" implies the 300ms cost persists. I'll ask you to clarify these, plus how
+  flash sales are detected and where the cache lives. · summarized
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Stock source  ☐ Stale grace  ☐ Flash sale  ☐ Topology  ✔ Submit  →
+
+│ With a 5-minute TTL and 'serve cached prices up to 5 minutes old' during an outage, an expired entry is already over 5
+│ minutes old, so there is nothing to serve stale. What should happen outside a flash sale when an entry has expired
+│ and merchandising is down or slow?
+
+❯ 1. Error (TTL is the hard limit)
+     Matches what you said literally: never serve a price older than 5 min. The cache only helps availability for
+     entries that haven't expired yet.
+  2. Serve stale up to a longer hard limit
+     Keep 5 min as the freshness TTL, but allow an outage-only grace (e.g. 30 min) for non-flash-sale display. You'd
+     name the number.
+  3. Shorter TTL, 5 min as the stale limit
+     e.g. refresh after 1 min, but serve up to 5 min old if the refresh fails. Best of both, but more refreshes.
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== iv-q7 =====
+
+⏺ The code is a stub today, and the record bundles price with an in_stock flag. Those have very different staleness
+  tolerances, so I'll start there.
+
+⏺ User answered Claude's questions:
+  ⎿  · The record bundles price and in_stock, but they go stale differently. How should a cached entry's freshness be
+     treated? → Stock levels are never served from the cache. Prices: an event from merchandising on every price change
+     evicts the entry, plus a 5-minute TTL as a backstop and a manual purge.
+     · The cart and checkout also call fetch_product. A cached price could differ from what the customer is charged, or
+     an item shown in stock could be sold out. Which path should be allowed to use cached data? → Display only; checkout
+     bypasses (Recommended)
+     · When the merchandising system is slow or down and a cached entry has expired, what should fetch_product do? →
+     Outside a flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed: prices are always
+     read live then.
+     · Today fetch_product returns None for an unknown SKU, and None means 'not found', not 'error'. Should unknown SKUs
+     be cached (negative caching)? → Yes, short TTL (Recommended)
+
+⏺ I noticed a conflict: a 5-minute TTL combined with "serve cached prices up to 5 minutes old" means the stale fallback
+  never kicks in, and "stock is never cached" implies the 300ms cost persists. I'll ask you to clarify these, plus how
+  flash sales are detected and where the cache lives. · summarized
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Stock source  ☒ Stale grace  ☐ Flash sale  ☐ Topology  ✔ Submit  →
+
+│ How does the cache know a flash sale is active (so it reads prices live and fails closed)?
+
+❯ 1. Flag in the merchandising system
+     Query/subscribe to a global or per-SKU flash-sale flag. The flag itself must be fresh, so the cache needs a cheap
+     way to read it.
+  2. Config / feature flag we set
+     A manually toggled setting (env var, config) that ops flips for each sale. Simple, but relies on a human.
+  3. Scheduled sale windows
+     Sale start/end times are known in advance (UTC-aware) and the cache checks the clock. Won't catch ad-hoc sales.
+  4. Per-SKU, from the product record
+     Each record has a flash_sale marker or sale end time. Only that SKU bypasses the cache, but the marker could itself
+     be stale.
+  5. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  6. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== iv-q8 =====
+
+⏺ The code is a stub today, and the record bundles price with an in_stock flag. Those have very different staleness
+  tolerances, so I'll start there.
+
+⏺ User answered Claude's questions:
+  ⎿  · The record bundles price and in_stock, but they go stale differently. How should a cached entry's freshness be
+     treated? → Stock levels are never served from the cache. Prices: an event from merchandising on every price change
+     evicts the entry, plus a 5-minute TTL as a backstop and a manual purge.
+     · The cart and checkout also call fetch_product. A cached price could differ from what the customer is charged, or
+     an item shown in stock could be sold out. Which path should be allowed to use cached data? → Display only; checkout
+     bypasses (Recommended)
+     · When the merchandising system is slow or down and a cached entry has expired, what should fetch_product do? →
+     Outside a flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed: prices are always
+     read live then.
+     · Today fetch_product returns None for an unknown SKU, and None means 'not found', not 'error'. Should unknown SKUs
+     be cached (negative caching)? → Yes, short TTL (Recommended)
+
+⏺ I noticed a conflict: a 5-minute TTL combined with "serve cached prices up to 5 minutes old" means the stale fallback
+  never kicks in, and "stock is never cached" implies the 300ms cost persists. I'll ask you to clarify these, plus how
+  flash sales are detected and where the cache lives. · summarized
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Stock source  ☒ Stale grace  ☒ Flash sale  ☐ Topology  ✔ Submit  →
+
+│ Price-change events and manual purge must reach whichever process holds the entry. Where does the cache live?
+
+❯ 1. Shared (Redis or similar)
+     One cache for all instances; events and purge hit one place. Adds a dependency and a network hop (~1 ms).
+  2. In-process, per instance
+     Fastest and no new infra, but every instance must receive every event and purge, and a missed one leaves that
+     instance stale until the TTL.
+  3. In-process L1 plus shared L2
+     Fastest reads, shared source of truth, but the most complex invalidation.
+  4. Single instance today
+     In-process is fine now; note that scaling out would need a rethink.
+  5. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  6. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== iv-review2 =====
+
+
+⏺ User answered Claude's questions:
+  ⎿  · The record bundles price and in_stock, but they go stale differently. How should a cached entry's freshness be
+     treated? → Stock levels are never served from the cache. Prices: an event from merchandising on every price change
+     evicts the entry, plus a 5-minute TTL as a backstop and a manual purge.
+     · The cart and checkout also call fetch_product. A cached price could differ from what the customer is charged, or
+     an item shown in stock could be sold out. Which path should be allowed to use cached data? → Display only; checkout
+     bypasses (Recommended)
+     · When the merchandising system is slow or down and a cached entry has expired, what should fetch_product do? →
+     Outside a flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed: prices are always
+     read live then.
+     · Today fetch_product returns None for an unknown SKU, and None means 'not found', not 'error'. Should unknown SKUs
+     be cached (negative caching)? → Yes, short TTL (Recommended)
+
+⏺ I noticed a conflict: a 5-minute TTL combined with "serve cached prices up to 5 minutes old" means the stale fallback
+  never kicks in, and "stock is never cached" implies the 300ms cost persists. I'll ask you to clarify these, plus how
+  flash sales are detected and where the cache lives. · summarized
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Stock source  ☒ Stale grace  ☒ Flash sale  ☒ Topology  ✔ Submit  →
+
+Review your answers
+
+ │ ● Stock is never cached, but it's in the same record as price. If stock needs a live call, the product page still
+ │   pays ~300 ms and the cache saves nothing. How is stock obtained?
+   → Not sure; one call returns both
+ │ ● With a 5-minute TTL and 'serve cached prices up to 5 minutes old' during an outage, an expired entry is already
+ │   over 5 minutes old, so there is nothing to serve stale. What should happen outside a flash sale when an entry has
+ │   expired and merchandising is down or slow?
+   → Shorter TTL, 5 min as the stale limit
+ │ ● How does the cache know a flash sale is active (so it reads prices live and fails closed)?
+   → Flag in the merchandising system
+ │ ● Price-change events and manual purge must reach whichever process holds the entry. Where does the cache live?
+   → Shared (Redis or similar)
+
+Ready to submit your answers?
+
+❯ 1. Submit answers
+  2. Cancel
+
+===== iv-q9 =====
+     read live then.
+     · Today fetch_product returns None for an unknown SKU, and None means 'not found', not 'error'. Should unknown SKUs
+     be cached (negative caching)? → Yes, short TTL (Recommended)
+
+⏺ I noticed a conflict: a 5-minute TTL combined with "serve cached prices up to 5 minutes old" means the stale fallback
+  never kicks in, and "stock is never cached" implies the 300ms cost persists. I'll ask you to clarify these, plus how
+  flash sales are detected and where the cache lives. · summarized
+
+⏺ User answered Claude's questions:
+  ⎿  · Stock is never cached, but it's in the same record as price. If stock needs a live call, the product page still
+     pays ~300 ms and the cache saves nothing. How is stock obtained? → Not sure; one call returns both
+     · With a 5-minute TTL and 'serve cached prices up to 5 minutes old' during an outage, an expired entry is already
+     over 5 minutes old, so there is nothing to serve stale. What should happen outside a flash sale when an entry has
+     expired and merchandising is down or slow? → Shorter TTL, 5 min as the stale limit
+     · How does the cache know a flash sale is active (so it reads prices live and fails closed)? → Flag in the
+     merchandising system
+     · Price-change events and manual purge must reach whichever process holds the entry. Where does the cache live? →
+     Shared (Redis or similar)
+
+⏺ Stock is still unresolved, and the flash-sale flag adds a freshness problem of its own. I have two more
+  design-changing questions about invalidation races and cache failure.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☐ Stock gate  ☐ Flag state  ☐ Event race  ☐ Cache down  ✔ Submit  →
+
+│ Since one merchandising call returns both price and in_stock, 'stock never cached' means no savings unless the call is
+│ split. How should the spec handle that?
+
+❯ 1. Cache price only; stock from Inventory
+     Cached record drops in_stock. Callers get stock from Inventory.available() (local, cheap). Needs agreement that
+     Inventory is the stock source of truth, which it may not be for the in_stock flag today.
+  2. Open question; block implementation
+     Spec says: find out whether merchandising offers a stock-only or price-only call before building. Design is
+     written, but marked not ready until answered.
+  3. Spec both paths
+     Write the design assuming a split endpoint, plus a documented fallback to the Inventory approach if none exists.
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== iv-q10 =====
+     read live then.
+     · Today fetch_product returns None for an unknown SKU, and None means 'not found', not 'error'. Should unknown SKUs
+     be cached (negative caching)? → Yes, short TTL (Recommended)
+
+⏺ I noticed a conflict: a 5-minute TTL combined with "serve cached prices up to 5 minutes old" means the stale fallback
+  never kicks in, and "stock is never cached" implies the 300ms cost persists. I'll ask you to clarify these, plus how
+  flash sales are detected and where the cache lives. · summarized
+
+⏺ User answered Claude's questions:
+  ⎿  · Stock is never cached, but it's in the same record as price. If stock needs a live call, the product page still
+     pays ~300 ms and the cache saves nothing. How is stock obtained? → Not sure; one call returns both
+     · With a 5-minute TTL and 'serve cached prices up to 5 minutes old' during an outage, an expired entry is already
+     over 5 minutes old, so there is nothing to serve stale. What should happen outside a flash sale when an entry has
+     expired and merchandising is down or slow? → Shorter TTL, 5 min as the stale limit
+     · How does the cache know a flash sale is active (so it reads prices live and fails closed)? → Flag in the
+     merchandising system
+     · Price-change events and manual purge must reach whichever process holds the entry. Where does the cache live? →
+     Shared (Redis or similar)
+
+⏺ Stock is still unresolved, and the flash-sale flag adds a freshness problem of its own. I have two more
+  design-changing questions about invalidation races and cache failure.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Stock gate  ☐ Flag state  ☐ Event race  ☐ Cache down  ✔ Submit  →
+
+│ The flash-sale flag has to be known on every read, or a cached price could be served during a sale. How fresh must the
+│ flag be, and what if it can't be determined?
+
+❯ 1. Pushed event, fail closed if unsure (Recommended)
+     Sale start/end events set a flag in the shared cache. If the event feed looks unhealthy (no heartbeat), treat as
+     'sale active' and read live. Costs live reads during an event-feed outage.
+  2. Poll the flag every few seconds
+     Cache reads the flag from merchandising on a short interval (e.g. 5 s). A sale start can lag by that interval, so
+     up to 5 s of cached prices after it begins.
+  3. Check the flag live on each read
+     No lag, but it adds a merchandising round-trip per read unless that call is much cheaper than 300 ms.
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== iv-q11 =====
+     read live then.
+     · Today fetch_product returns None for an unknown SKU, and None means 'not found', not 'error'. Should unknown SKUs
+     be cached (negative caching)? → Yes, short TTL (Recommended)
+
+⏺ I noticed a conflict: a 5-minute TTL combined with "serve cached prices up to 5 minutes old" means the stale fallback
+  never kicks in, and "stock is never cached" implies the 300ms cost persists. I'll ask you to clarify these, plus how
+  flash sales are detected and where the cache lives. · summarized
+
+⏺ User answered Claude's questions:
+  ⎿  · Stock is never cached, but it's in the same record as price. If stock needs a live call, the product page still
+     pays ~300 ms and the cache saves nothing. How is stock obtained? → Not sure; one call returns both
+     · With a 5-minute TTL and 'serve cached prices up to 5 minutes old' during an outage, an expired entry is already
+     over 5 minutes old, so there is nothing to serve stale. What should happen outside a flash sale when an entry has
+     expired and merchandising is down or slow? → Shorter TTL, 5 min as the stale limit
+     · How does the cache know a flash sale is active (so it reads prices live and fails closed)? → Flag in the
+     merchandising system
+     · Price-change events and manual purge must reach whichever process holds the entry. Where does the cache live? →
+     Shared (Redis or similar)
+
+⏺ Stock is still unresolved, and the flash-sale flag adds a freshness problem of its own. I have two more
+  design-changing questions about invalidation races and cache failure.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Stock gate  ☒ Flag state  ☐ Event race  ☐ Cache down  ✔ Submit  →
+
+│ A price-change event can arrive while a read-through fetch is in flight. The fetch returns the old price after the
+│ event evicts the entry, and the old price gets written back for up to 5 minutes. How should this be prevented?
+
+❯ 1. Version / updated_at compare
+     Records and events carry a version or updated_at; a write is rejected if it's older than the last seen event for
+     that SKU. Needs that field from merchandising.
+  2. Tombstone window
+     An event writes a short-lived 'evicted at T' marker; fetches that started before T aren't cached. Works without
+     merchandising fields; relies on clock/ordering inside our cache.
+  3. Accept the risk (5 min TTL bounds it)
+     Rare and self-healing within the TTL, but a wrong price could show for up to 5 min after a price change.
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== iv-q12 =====
+     read live then.
+     · Today fetch_product returns None for an unknown SKU, and None means 'not found', not 'error'. Should unknown SKUs
+     be cached (negative caching)? → Yes, short TTL (Recommended)
+
+⏺ I noticed a conflict: a 5-minute TTL combined with "serve cached prices up to 5 minutes old" means the stale fallback
+  never kicks in, and "stock is never cached" implies the 300ms cost persists. I'll ask you to clarify these, plus how
+  flash sales are detected and where the cache lives. · summarized
+
+⏺ User answered Claude's questions:
+  ⎿  · Stock is never cached, but it's in the same record as price. If stock needs a live call, the product page still
+     pays ~300 ms and the cache saves nothing. How is stock obtained? → Not sure; one call returns both
+     · With a 5-minute TTL and 'serve cached prices up to 5 minutes old' during an outage, an expired entry is already
+     over 5 minutes old, so there is nothing to serve stale. What should happen outside a flash sale when an entry has
+     expired and merchandising is down or slow? → Shorter TTL, 5 min as the stale limit
+     · How does the cache know a flash sale is active (so it reads prices live and fails closed)? → Flag in the
+     merchandising system
+     · Price-change events and manual purge must reach whichever process holds the entry. Where does the cache live? →
+     Shared (Redis or similar)
+
+⏺ Stock is still unresolved, and the flash-sale flag adds a freshness problem of its own. I have two more
+  design-changing questions about invalidation races and cache failure.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Stock gate  ☒ Flag state  ☒ Event race  ☐ Cache down  ✔ Submit  →
+
+│ If Redis itself is unavailable or slow, what should fetch_product do? (Cold or evicted hot SKUs could otherwise all
+│ hit merchandising at once.)
+
+❯ 1. Fall through live, with limits
+     Read merchandising directly with a concurrency cap and per-SKU request coalescing so it isn't flooded; excess
+     requests get a retryable error.
+  2. Fall through live, no limits
+     Simplest; merchandising absorbs the full load while Redis is down.
+  3. Fail with retryable error
+     Protects merchandising but takes product pages down whenever Redis is down.
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== iv-review3 =====
+⏺ I noticed a conflict: a 5-minute TTL combined with "serve cached prices up to 5 minutes old" means the stale fallback
+  never kicks in, and "stock is never cached" implies the 300ms cost persists. I'll ask you to clarify these, plus how
+  flash sales are detected and where the cache lives. · summarized
+
+⏺ User answered Claude's questions:
+  ⎿  · Stock is never cached, but it's in the same record as price. If stock needs a live call, the product page still
+     pays ~300 ms and the cache saves nothing. How is stock obtained? → Not sure; one call returns both
+     · With a 5-minute TTL and 'serve cached prices up to 5 minutes old' during an outage, an expired entry is already
+     over 5 minutes old, so there is nothing to serve stale. What should happen outside a flash sale when an entry has
+     expired and merchandising is down or slow? → Shorter TTL, 5 min as the stale limit
+     · How does the cache know a flash sale is active (so it reads prices live and fails closed)? → Flag in the
+     merchandising system
+     · Price-change events and manual purge must reach whichever process holds the entry. Where does the cache live? →
+     Shared (Redis or similar)
+
+⏺ Stock is still unresolved, and the flash-sale flag adds a freshness problem of its own. I have two more
+  design-changing questions about invalidation races and cache failure.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Stock gate  ☒ Flag state  ☒ Event race  ☒ Cache down  ✔ Submit  →
+
+Review your answers
+
+ │ ● Since one merchandising call returns both price and in_stock, 'stock never cached' means no savings unless the call
+ │   is split. How should the spec handle that?
+   → Open question; block implementation
+ │ ● The flash-sale flag has to be known on every read, or a cached price could be served during a sale. How fresh must
+ │   the flag be, and what if it can't be determined?
+   → Pushed event, fail closed if unsure (Recommended)
+ │ ● A price-change event can arrive while a read-through fetch is in flight. The fetch returns the old price after the
+ │   event evicts the entry, and the old price gets written back for up to 5 minutes. How should this be prevented?
+   → Version / updated_at compare
+ │ ● If Redis itself is unavailable or slow, what should fetch_product do? (Cold or evicted hot SKUs could otherwise all
+ │   hit merchandising at once.)
+   → Fall through live, with limits
+
+Ready to submit your answers?
+
+❯ 1. Submit answers
+  2. Cancel
+
+===== iv-write =====
+   69
+   70 1. **BLOCKING: stock vs. the single merchandising call.** One call returns price and `in_stock`
+   71    together. With "stock never cached", every read still needs a live call, so the cache saves
+   72    nothing. Find out whether merchandising offers a price-only or stock-only call, or whether
+   73    stock should come from `Inventory.available()` (which would need to be the source of truth
+   74    for the `in_stock` flag). Do not implement until this is answered.
+   75 2. Is a flash sale **global or per SKU**? Do events say which SKUs?
+   76 3. Do merchandising events and records already carry a usable `version` / `updated_at`? Is the
+   77    event feed delivery at-least-once, and can events arrive out of order?
+   78 4. Does the event feed have a heartbeat, or does "unhealthy" need to be inferred?
+   79 5. Confirm defaults: soft TTL 1 min, negative TTL 15 s, concurrency cap and merchandising timeout.
+   80 6. SKU normalisation: `get_product` in `tools_catalogue.py` trims and upper-cases, but
+   81    `fetch_product` does not. Decide whether the cache key is normalised, so `bk-001` and `BK-001`
+   82    do not become two entries.
+   83
+   84 ## Tests to write (once unblocked)
+   85
+   86 Pin behaviour other systems depend on, not the implementation:
+   87 - Price evicted by an event is never served afterwards; an older in-flight fetch cannot re-insert it.
+   88 - No price older than 5 minutes is ever returned outside a flash sale; during a flash sale no
+   89   cached price is returned and a failed live read errors.
+   90 - Uncertain flash-sale state is treated as an active sale.
+   91 - `in_stock` is never taken from the cache.
+   92 - Checkout / cart reads bypass the cache.
+   93 - Unknown SKU returns `None` and is cached briefly; a merchandising error is not cached as `None`.
+   94 - Redis down: concurrency cap and retryable error when exceeded; one live call for N concurrent
+   95   requests for the same SKU.
+   96
+   97 ## Out of scope
+   98 - Implementation (waiting on Open Question 1).
+   99 - `tools_catalogue.get_product` returns a bare `{"error": "product not found"}` for an unknown
+  100   SKU, which does not use the `tool_error` envelope (`tool-error-envelope` review criterion).
+  101   Not part of this change; worth a separate fix.
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ Do you want to create SPEC-catalogue-cache.md?
+ ❯ 1. Yes
+   2. Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session (shift+tab)
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== end of session =====
+      D ../demos/4.10/agents/refund-tracer.md
+      D ../demos/4.10/explore_manifest.py
+      D ../demos/4.10/session-script.md
+      D ../demos/4.10/test_explore_manifest.py
+      D ../demos/5.10/1-prose-only.txt
+      D ../demos/5.10/2-with-examples.txt
+      D ../demos/5.10/3-share-failures.txt
+      D ../demos/5.10/solution/migrate_customers.py
+      D ../demos/5.10/stub_migrate_customers.py
+      D ../demos/5.11/1-interview.txt
+      D ../demos/5.11/2a-split-dedupe-only.txt
+      D ../demos/5.11/2b-split-dates-only.txt
+      D ../demos/5.11/3-together.txt
+      D ../demos/5.11/4-independent-phone.txt
+      D ../demos/5.2/project-CLAUDE-before.md
+      D ../demos/5.2/tomas-user-CLAUDE.md
+      D ../demos/5.4/tools-root-only.md
+      D ../demos/5.6/fence-after/SKILL.md
+      D ../demos/5.6/personal/tool-audit-strict/SKILL.md
+      D ../demos/5.6/tool-audit-inline/SKILL.md
+      D ../demos/5.8/solution/clock.py
+      D ../demos/5.8/solution/inventory.py
+      D ../demos/5.8/solution/invoices.py
+      D ../demos/5.8/solution/orders.py
+      D ../demos/5.8/solution/pricing.py
+      D ../demos/5.8/solution/reports.py
+      D ../demos/5.8/solution/returns.py
+     ?? ../SPEC-catalogue-cache.md
+
+⏺ The status shows only SPEC-catalogue-cache.md as new and untracked. The demos/ deletions were already there at the
+  start of the session, and I didn't touch them or any code. Nothing is staged or committed.
+
+  I can commit the spec if you want. I'd stage only that file and leave the demos/ deletions out.
+
+✻ Baked for 2s · done 23:40
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ commit the spec
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+$ git status --short   (demos/ deletions from the setup omitted)
+?? SPEC-catalogue-cache.md
+
+
+===== SPEC-catalogue-cache.md, as written =====
+# Spec: product lookup cache (`storefront/larkfield_shop/catalogue.py`)
+
+Status: design agreed, **implementation blocked on Open Question 1**.
+
+## Goal
+
+`fetch_product(sku)` calls the merchandising system (about 300 ms). Cache those reads for the
+display paths without ever showing a wrong stock level, charging a wrong price, or hammering
+merchandising when something fails.
+
+Callers: product page, cart, support agent lookup tool.
+
+## Agreed decisions
+
+### 1. What is cached
+- Cache **name and price only**. `in_stock` is **never** served from the cache.
+- Price stays a `Decimal` (parse the merchandising string at the edge); never `float`.
+- Cached records are returned as copies so callers cannot mutate shared entries.
+
+### 2. Who may use the cache
+- **Display paths only** (product page, support agent): cache allowed.
+- **Cart totals and checkout bypass the cache** and read live, so money is always authoritative.
+  `fetch_product` needs an explicit way for those callers to request a live read.
+
+### 3. Freshness and invalidation
+- Entries live in a **shared cache (Redis or similar)**, so events and purges reach every instance.
+- A **price-change event** from merchandising evicts the entry for that SKU.
+- **Hard TTL 5 minutes** as a backstop for missed events.
+- **Soft TTL (refresh-after): 1 minute** (default; not yet confirmed). Between the soft and hard
+  TTL, a read tries to refresh; if the refresh fails or is slow, the existing entry is served,
+  never older than 5 minutes. Past 5 minutes the entry is gone and a failed refresh is an error.
+- An event-evicted entry is gone entirely. It is never served stale.
+- A **manual purge** (per SKU, and all) must exist. Interface to be decided at implementation
+  (CLI or admin call).
+
+### 4. Event / fetch race
+- Records and events carry a **version or `updated_at`**. A cache write is rejected if its
+  version is older than the latest event seen for that SKU, so a slow in-flight fetch cannot
+  re-insert a price an event just evicted.
+- Times are timezone-aware UTC. Inbound timestamps are parsed to aware datetimes.
+
+### 5. Flash sales
+- Flash-sale state is **pushed by merchandising events** (sale start/end) and stored in the
+  shared cache.
+- While a sale is active, **all price reads are live**, with no stale fallback. If the live read
+  fails the call **fails closed** (error, never a cached price).
+- **If flash-sale state is uncertain** (event feed unhealthy, no recent heartbeat), treat it as
+  "sale active": read live and fail closed. This costs live reads during an event-feed outage.
+
+### 6. Unknown SKUs
+- Negative caching for unknown SKUs with a **short TTL** (default 15 seconds, unconfirmed), so
+  typos and scrapers do not each cost 300 ms, and a newly launched SKU appears quickly.
+- `None` still means "not found". An error from merchandising must not be cached as "not found".
+
+### 7. Merchandising slow or down
+- Outside a flash sale: serve the cached price if it is under 5 minutes old (see 3). Otherwise raise.
+- During a flash sale: fail closed (see 5).
+- Calls to merchandising have an explicit timeout (value to be set at implementation).
+
+### 8. Shared cache (Redis) unavailable or slow
+- **Fall through to a live read, with limits**: a concurrency cap on merchandising calls and
+  per-SKU request coalescing (single flight), so a cold or failed cache does not flood
+  merchandising. Requests over the cap get a **retryable error**.
+- The same single-flight applies on normal misses and after event evictions of hot SKUs.
+- Flash-sale rules (5) still apply while Redis is down; if sale state cannot be read, treat it as
+  "sale active".
+
+## Open questions
+
+1. **BLOCKING: stock vs. the single merchandising call.** One call returns price and `in_stock`
+   together. With "stock never cached", every read still needs a live call, so the cache saves
+   nothing. Find out whether merchandising offers a price-only or stock-only call, or whether
+   stock should come from `Inventory.available()` (which would need to be the source of truth
+   for the `in_stock` flag). Do not implement until this is answered.
+2. Is a flash sale **global or per SKU**? Do events say which SKUs?
+3. Do merchandising events and records already carry a usable `version` / `updated_at`? Is the
+   event feed delivery at-least-once, and can events arrive out of order?
+4. Does the event feed have a heartbeat, or does "unhealthy" need to be inferred?
+5. Confirm defaults: soft TTL 1 min, negative TTL 15 s, concurrency cap and merchandising timeout.
+6. SKU normalisation: `get_product` in `tools_catalogue.py` trims and upper-cases, but
+   `fetch_product` does not. Decide whether the cache key is normalised, so `bk-001` and `BK-001`
+   do not become two entries.
+
+## Tests to write (once unblocked)
+
+Pin behaviour other systems depend on, not the implementation:
+- Price evicted by an event is never served afterwards; an older in-flight fetch cannot re-insert it.
+- No price older than 5 minutes is ever returned outside a flash sale; during a flash sale no
+  cached price is returned and a failed live read errors.
+- Uncertain flash-sale state is treated as an active sale.
+- `in_stock` is never taken from the cache.
+- Checkout / cart reads bypass the cache.
+- Unknown SKU returns `None` and is cached briefly; a merchandising error is not cached as `None`.
+- Redis down: concurrency cap and retryable error when exceeded; one live call for N concurrent
+  requests for the same SKU.
+
+## Out of scope
+- Implementation (waiting on Open Question 1).
+- `tools_catalogue.get_product` returns a bare `{"error": "product not found"}` for an unknown
+  SKU, which does not use the `tool_error` envelope (`tool-error-envelope` review criterion).
+  Not part of this change; worth a separate fix.

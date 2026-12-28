@@ -1,0 +1,4 @@
+AFTER (an independent problem gets its own message). Phone normalisation does not depend on
+dates or de-duplication, so it goes alone, before or after the combined fix in 3-together.txt:
+change normalise_phone so python -m pytest -q tests/test_migrate_customers.py -k "e164 or missing_phone" passes.
+Touch nothing else in the file.

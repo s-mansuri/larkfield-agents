@@ -1,0 +1,10 @@
+Exam semantics on Haiku 5.5:
+  auto every turn (no guarantee of order)        [['extract_metadata'], ['lookup_publisher', 'find_related_coverage'], ['(text)']]
+  BUG: forced left on for every turn             [['extract_metadata'], ['extract_metadata', 'lookup_publisher', 'find_related_coverage'], ['extract_metadata'], ['extract_metadata'], ['extract_metadata'], ['extract_metadata'], ['(hit MAX_ITERATIONS=6)']]
+  FIX: forced turn 1, auto follow-ups            [['extract_metadata'], ['lookup_publisher', 'find_related_coverage'], ['(text)']]
+  any on a sign-off message -> ['extract_metadata']  (a call, even when none was needed)
+
+Current platform on Sonnet 5.5:
+  forced on Sonnet 5.5: 400 -> Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'tool_choice: type "tool" and "any" are not supported for this model.'
+  Sonnet 5.5 auto + strict, prompt names the tool [['extract_metadata'], ['lookup_publisher', 'find_related_coverage'], ['(text)']]
+  step 1 (structured output on Sonnet 5.5): title='UAE Retail Pulse, Q2 2026' publisher='Gulf Research Partners' author='Hana Idris' published_date='15 July 2026'

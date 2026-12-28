@@ -1,0 +1,28 @@
+inv-001-table                extract_invoice      accept 
+inv-002-email                extract_invoice      accept 
+inv-003-mismatch             extract_invoice      human  calculated_total 3228.75 != stated_total 3328.75 (gap 100.0)
+inv-004-sparse               extract_invoice      human  currency unclear: $ (bare dollar sign; document does not name the currency)
+inv-005-ddmm                 extract_invoice      accept 
+inv-006-credit-note          extract_credit_note  accept 
+inv-007-external-schedule    extract_invoice      accept 
+inv-008-stacked              extract_invoice      accept 
+{
+ "tool": 1.0,
+ "supplier_name": 1.0,
+ "invoice_number": 0.857,
+ "invoice_date": 1.0,
+ "due_date": 1.0,
+ "po_number": 1.0,
+ "currency": 1.0,
+ "payment_terms": 0.857,
+ "subtotal": 1.0,
+ "vat_amount": 1.0,
+ "stated_total": 1.0,
+ "line_count": 1.0,
+ "line_values": 1.0,
+ "credit_note_number": 1.0,
+ "credit_note_date": 1.0,
+ "original_invoice_number": 1.0,
+ "reason": 1.0,
+ "credit_total": 1.0
+}

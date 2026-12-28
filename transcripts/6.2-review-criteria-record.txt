@@ -1,0 +1,26 @@
+**larkfield_billing/checkout.py:14** · critical · correctness
+subtotal, VAT and shipping are all integer fils, but order_total_aed returns that sum as if it were AED. If the charge step trusts the name and docstring, the customer pays 100x the correct amount.
+Fix: Return the total converted to AED with exact decimal arithmetic, e.g. `return Decimal(total) / 100`. Alternatively, rename the function to order_total_fils, fix its docstring, and update callers. 
+
+**larkfield_billing/orders_db.py:6** · critical · security
+customer_email is interpolated straight into the SQL string. An email such as `' OR '1'='1` returns every customer's orders, and other payloads can do worse.
+Fix: Use a placeholder: `conn.execute("SELECT id, status, total_fils FROM orders WHERE email = ?", (customer_email,)).fetchall()`. 
+
+**larkfield_billing/customers.py:19** · major · correctness
+find_customer returns None for guest checkouts, and its docstring says callers must handle that. loyalty_discount reads row["tier"] without a check, so guests cause a TypeError.
+Fix: Add `if row is None: return 0.0` before indexing row["tier"]. 
+
+**larkfield_billing/shipping.py:12** · major · correctness
+SHIPPING_RATES_FILS lists only AE, SA and OM. Any other country code raises KeyError, so checkout crashes.
+Fix: `return SHIPPING_RATES_FILS.get(country_code, 0)`, or validate the country and raise a clear error that callers handle. 
+
+**larkfield_billing/shipping.py:11** · minor · documentation
+The docstring says unlisted countries return 0, but the code raises KeyError for them.
+Fix: Make the code match the docstring with .get(country_code, 0), or change the docstring to say it raises KeyError. 
+
+**larkfield_billing/export.py:7** · minor · resource
+The file opened for the CSV export is never closed, so buffered rows may not reach disk before the finance team reads the file.
+Fix: Use `with open(path, "w", newline="") as handle:` around the writer logic. 
+
+precision 1.00  recall 1.00  false positives []  actionable 1.00
+missed: none

@@ -1,0 +1,198 @@
+# Lesson 54, slide verify (was verify-recording-pending)
+# Captured 2026-10-12 (UTC) by capture agent cc1, headless pseudo-terminal (pexpect + pyte, 120x40), ANSI stripped.
+# 2.1.280 (Claude Code). Model: claude-sonnet-5-5. Fresh CLAUDE_CONFIG_DIR with no user CLAUDE.md; EDITOR=nano.
+# Steps: pwd; claude --model claude-sonnet-5-5 --setting-sources project,local; /memory; open Project instructions
+#   (nano), Ctrl-X; /context all; /exit; then /context typed at the shell (zsh -c /context).
+# No prompt was sent to the model. Cost (from /cost): $0.0.
+
+$ pwd
+~/larkfield-agents
+
+===== /memory =====
+"claude-sonnet-5-5" isn't described by this version's model catalog; update Claude Code, or map it with behavesAs on a m
+odelPicker row (or modelOverrides, if it is a provider id of a model this version knows). Until then auto-compact keeps
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/larkfield-agents
+
+
+❯ /memory
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Memory
+
+    Auto-memory: on
+
+  ❯ 1. Project instructions     Checked in at ./CLAUDE.md
+    2. User instructions        Saved in ~/.claude/CLAUDE.md
+    3. Open auto-memory folder
+
+  Learn more: https://code.claude.com/docs/en/memory
+
+  Enter to confirm · Esc to cancel
+
+===== Project instructions opened in nano =====
+~/larkfield-agents/CLAUDE.md
+
+# larkfield-agents
+
+Larkfield Home's Claude systems: the support agent, the research system, the extraction pipeline
+and the storefront demo app. Owner: Tomás Silva (engineering lead).
+
+<!-- Maintainer note: this file is loaded into every session, CI review included. Keep it under
+     200 lines. Path-specific conventions live in .claude/rules/, procedures in .claude/skills/.
+     HTML comments like this one are stripped before Claude sees the file. -->
+
+## Commands
+- Tests: `python -m pytest -q` from `storefront/` (deprecation warnings are errors by design).
+- One file: `python -m pytest -q tests/test_pricing.py`.
+
+## Models (course convention; never change a pin in code without a review)
+- Agent loops and reasoning subagents: `claude-sonnet-5-5`.
+- Coordinators, independent reviewers, the CI reviewer: `claude-opus-5-5`.
+- Lookups, classification, bulk extraction, any forced `tool_choice`: `claude-haiku-5-5`.
+
+## Code conventions (every file)
+- Money is `Decimal`, never `float`. Round to fils with `ROUND_HALF_UP` at the edge only.
+- Time is timezone-aware UTC. Never call `datetime.utcnow()`; it is deprecated and naive.
+- Inbound timestamps are parsed to aware datetimes; outbound ones use the `Z` suffix.
+- Tool conventions are in `.claude/rules/tools.md` and load when a tool file is read.
+
+## Testing standards
+- A valuable test pins behaviour a customer or another system depends on: a total, a window, a
+  format another service parses. Do not add tests that only restate the implementation.
+- Cover the edge cases named in the task, nulls and blanks first. Parametrise similar cases.
+- Reuse fixtures in `storefront/tests/conftest.py` (`legacy_rows`, `subtotal`) before writing new ones.
+- Before proposing a test, check the existing test files; never propose one that is already covered.
+
+## Review criteria (also used by the CI reviewer)
+Review criteria version: LRK-RC-7
+Report only these, each with file, line and a concrete fix:
+1. `tool-error-envelope`: a tool returns a bare `{"error": ...}` instead of the `tool_error` envelope.
+
+^G Get Help         ^O WriteOut         ^R Read File        ^Y Prev Pg          ^K Cut Text         ^C Cur Pos
+^X Exit             ^J Justify          ^W Where is         ^V Next Pg          ^U UnCut Text       ^T To Spell
+
+===== after Ctrl-X =====
+~/larkfield-agents/CLAUDE.md
+
+# larkfield-agents
+
+Larkfield Home's Claude systems: the support agent, the research system, the extraction pipeline
+and the storefront demo app. Owner: Tomás Silva (engineering lead).
+
+<!-- Maintainer note: this file is loaded into every session, CI review included. Keep it under
+     200 lines. Path-specific conventions live in .claude/rules/, procedures in .claude/skills/.
+     HTML comments like this one are stripped before Claude sees the file. -->
+
+## Commands
+- Tests: `python -m pytest -q` from `storefront/` (deprecation warnings are errors by design).
+- One file: `python -m pytest -q tests/test_pricing.py`.
+
+## Models (course convention; never change a pin in code without a review)
+- Agent loops and reasoning subagents: `claude-sonnet-5-5`.
+- Coordinators, independent reviewers, the CI reviewer: `claude-opus-5-5`.
+- Lookups, classification, bulk extraction, any forced `tool_choice`: `claude-haiku-5-5`.
+
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/larkfield-agents
+
+
+❯ /memory
+  ⎿  Opened ./CLAUDE.md
+
+     ▎ Using $EDITOR="nano". To change editor, set $EDITOR or $VISUAL environment variable.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents                                                   ● high · /effort
+
+===== /context all =====
+~/larkfield-agents/CLAUDE.md
+
+# larkfield-agents
+
+Larkfield Home's Claude systems: the support agent, the research system, the extraction pipeline
+and the storefront demo app. Owner: Tomás Silva (engineering lead).
+
+<!-- Maintainer note: this file is loaded into every session, CI review included. Keep it under
+     200 lines. Path-specific conventions live in .claude/rules/, procedures in .claude/skills/.
+     HTML comments like this one are stripped before Claude sees the file. -->
+
+## Commands
+- Tests: `python -m pytest -q` from `storefront/` (deprecation warnings are errors by design).
+- One file: `python -m pytest -q tests/test_pricing.py`.
+
+## Models (course convention; never change a pin in code without a review)
+- Agent loops and reasoning subagents: `claude-sonnet-5-5`.
+- Coordinators, independent reviewers, the CI reviewer: `claude-opus-5-5`.
+- Lookups, classification, bulk extraction, any forced `tool_choice`: `claude-haiku-5-5`.
+
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/larkfield-agents
+
+
+❯ /memory
+  ⎿  Opened ./CLAUDE.md
+
+     ▎ Using $EDITOR="nano". To change editor, set $EDITOR or $VISUAL environment variable.
+
+❯ /context all
+  ⎿  Context Usage
+     ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁   claude-sonnet-5-5
+     ⛁ ⛀ ⛀ ⛁ ⛀ ⛶ ⛶ ⛶ ⛶ ⛶   26.5k/200k tokens (13%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   Estimated usage by category
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System prompt: 8.7k tokens (4.3%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System tools: 14.9k tokens (7.5%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Custom agents: 36 tokens (0.0%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Memory files: 845 tokens (0.4%)
+     ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Skills: 1.9k tokens (1.0%)
+     ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Messages: 116 tokens (0.1%)
+                           ⛶ Free space: 140.5k (70.2%)
+                           ⛝ Autocompact buffer: 33k tokens (16.5%)
+
+     Auto-compact window: 200k tokens (default for an unrecognized model)
+
+     Custom agents · .claude/agents/
+
+     Project
+     └ auditor: 36 tokens
+
+     Memory files · /memory
+     └ CLAUDE.md: 845 tokens
+
+     Skills · /skills
+
+     Project
+     ├ tool-audit: ~50 tokens
+     └ team-review: ~30 tokens
+
+     Built-in
+     ├ dataviz: ~480 tokens
+     ├ claude-api: ~360 tokens
+     ├ update-config: ~240 tokens
+     ├ code-review: ~170 tokens
+     ├ run: ~120 tokens
+     ├ loop: ~120 tokens
+     ├ workflow-authoring: ~80 tokens
+     ├ keybindings-help: ~80 tokens
+     ├ fewer-permission-prompts: ~60 tokens
+     ├ simplify: ~60 tokens
+     ├ security-review: ~30 tokens
+     └ init: ~20 tokens
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== at the shell, after /exit =====
+$ /context
+zsh:1: no such file or directory: /context
+(exit 127)

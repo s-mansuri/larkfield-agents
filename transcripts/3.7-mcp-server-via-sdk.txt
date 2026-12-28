@@ -1,0 +1,24 @@
+USER: Refund USD 50 on order 12345 for customer C-9912, reason: faulty
+MCP servers: [{'name': 'larkfield-orders', 'status': 'connected', 'source': 'dynamic'}]
+  tool_use mcp__larkfield-orders__lookup_order({"order_id": "12345"})
+  result is_error=None {"found":true,"order_id":"12345","customer_id":"C-9912","status":"delivered","delivered_on":"2026-05-15","total_usd":149.99,"items":[{"sku":"BK-001","name":"Wireless Headphones","price_usd":149.99}]}
+  tool_use mcp__larkfield-orders__list_customer_orders({"customer_id": "C-9912"})
+  result is_error=None {"customer_found":true,"customer_id":"C-9912","orders":[{"order_id":"77777","status":"in_transit","total_usd":42.5},{"order_id":"60210","status":"delivered","total_usd":89},{"order_id":"55501","status":"delivered","total_usd":1299},{"order_id":"12345","status":"delivered","total_usd":149.99}]}
+I can't issue this refund. Order 12345 belongs to C-9912 and was delivered on 2026-05-15, which is about 150 days ago. Refunds are only allowed within 30 days of delivery, so the order is well outside the window.
+
+If you think an exception applies, such as a warranty claim, it needs to go to a human agent. I can also check the customer's other orders if that would help.
+USER: Is there an order 99999?
+MCP servers: [{'name': 'larkfield-orders', 'status': 'connected', 'source': 'dynamic'}]
+  tool_use mcp__larkfield-orders__lookup_order({"order_id": "99999"})
+  result is_error=None {"found":false,"order_id":"99999"}
+No, order 99999 doesn't exist in our system. Could you check the order number? If you don't have it, send me your customer ID (C-xxxx) and I can look up your orders.
+USER: What's the status of order 77777?
+MCP servers: [{'name': 'larkfield-orders', 'status': 'connected', 'source': 'dynamic'}]
+  tool_use mcp__larkfield-orders__lookup_order({"order_id": "77777"})
+  result is_error=True {"errorCategory": "transient", "isRetryable": true, "message": "The warehouse shard holding this order timed out. Retry once.", "detail": {"order_id": "77777"}}
+  tool_use mcp__larkfield-orders__lookup_order({"order_id": "77777"})
+  result is_error=None {"found":true,"order_id":"77777","customer_id":"C-9912","status":"in_transit","delivered_on":null,"total_usd":42.5,"items":[{"sku":"CB-010","name":"USB-C Cable (2-pack)","price_usd":42.5}]}
+Order #77777 is **in transit**. It hasn't been delivered yet, and the system shows no delivery date.
+
+- Item: USB-C Cable (2-pack)
+- Total: $42.50

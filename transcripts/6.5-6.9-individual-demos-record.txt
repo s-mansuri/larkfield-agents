@@ -1,0 +1,418 @@
+
+===== Demo 6.5-A
+
+--- prose JSON inv-001
+RAISED ExtractionError: not JSON (Expecting value at char 0): '```json\n{\n  "supplier_name": "GULF LIGHTING TRADING LLC",\n  "invoice_number": "G'
+
+--- prose JSON inv-004
+RAISED ExtractionError: not JSON (Expecting value at char 0): '```json\n{\n  "supplier_name": "Brightwave Imports Pte Ltd",\n  "invoice_number": "'
+
+===== Demo 6.5-B
+
+--- extract_tool inv-001
+{
+ "supplier_name": "Gulf Lighting Trading LLC",
+ "invoice_number": "GLT-24811",
+ "invoice_date": "2026-09-14",
+ "currency": "AED",
+ "payment_terms": "net_30",
+ "subtotal": 9400.0,
+ "vat_amount": 470.0,
+ "stated_total": 9870.0,
+ "line_items": 2
+}
+
+--- extract_tool inv-004
+{
+ "supplier_name": "Brightwave Imports Pte Ltd",
+ "invoice_number": "Invoice 7781",
+ "invoice_date": null,
+ "currency": "unclear",
+ "payment_terms": null,
+ "subtotal": null,
+ "vat_amount": null,
+ "stated_total": 1250.0,
+ "line_items": 0
+}
+
+===== Demo 6.6-A
+
+--- naive schema inv-002
+{
+ "supplier_name": "Noor Textiles Trading",
+ "invoice_number": "NT/2026/0931",
+ "invoice_date": "2026-09-21",
+ "due_date": "null",
+ "po_number": "null",
+ "currency": "AED",
+ "payment_terms": "other",
+ "payment_terms_detail": "payable within 60 days of the invoice date",
+ "stated_total": 4977.0
+}
+
+--- naive schema inv-004
+{
+ "supplier_name": "Brightwave Imports Pte Ltd",
+ "invoice_number": "7781",
+ "invoice_date": "null",
+ "due_date": "null",
+ "po_number": "null",
+ "currency": "null",
+ "payment_terms": "null",
+ "stated_total": 1250.0
+}
+
+===== Demo 6.6-B
+
+--- designed schema inv-002
+{
+ "supplier_name": "Noor Textiles Trading",
+ "invoice_number": "NT/2026/0931",
+ "invoice_date": "2026-09-21",
+ "currency": "AED",
+ "payment_terms": "other",
+ "subtotal": 4740.0,
+ "vat_amount": 237.0,
+ "stated_total": 4977.0,
+ "line_items": 2
+}
+
+--- designed schema inv-004
+{
+ "supplier_name": "Brightwave Imports Pte Ltd",
+ "invoice_number": "Invoice 7781",
+ "invoice_date": null,
+ "currency": "unclear",
+ "payment_terms": null,
+ "subtotal": null,
+ "vat_amount": null,
+ "stated_total": 1250.0,
+ "line_items": 0
+}
+
+===== Demo 6.7-A
+
+--- auto, two tools inv-004
+{
+ "tool": "extract_invoice",
+ "supplier_name": "Brightwave Imports Pte Ltd",
+ "invoice_number": "7781",
+ "invoice_date": null,
+ "currency": "unclear",
+ "payment_terms": null,
+ "subtotal": null,
+ "vat_amount": null,
+ "stated_total": 1250.0,
+ "line_items": 0
+}
+
+--- auto, two tools inv-006
+{
+ "tool": "extract_credit_note",
+ "supplier_name": "GULF LIGHTING TRADING LLC",
+ "currency": "AED",
+ "line_items": 0
+}
+
+===== Demo 6.7-B
+
+--- any, two tools inv-001
+{
+ "tool": "extract_invoice",
+ "supplier_name": "GULF LIGHTING TRADING LLC",
+ "invoice_number": "GLT-24811",
+ "invoice_date": "2026-09-14",
+ "currency": "AED",
+ "payment_terms": "net_30",
+ "subtotal": 9400.0,
+ "vat_amount": 470.0,
+ "stated_total": 9870.0,
+ "line_items": 2
+}
+
+--- any, two tools inv-002
+{
+ "tool": "extract_invoice",
+ "supplier_name": "Noor Textiles Trading",
+ "invoice_number": "NT/2026/0931",
+ "invoice_date": "2026-09-21",
+ "currency": "AED",
+ "payment_terms": "other",
+ "subtotal": 4740.0,
+ "vat_amount": 237.0,
+ "stated_total": 4977.0,
+ "line_items": 2
+}
+
+--- any, two tools inv-003
+{
+ "tool": "extract_invoice",
+ "supplier_name": "AL NOOR ELECTRONICS FZE",
+ "invoice_number": "ANE-7730",
+ "invoice_date": "2026-09-18",
+ "currency": "AED",
+ "payment_terms": "due_on_receipt",
+ "subtotal": 3075.0,
+ "vat_amount": 153.75,
+ "stated_total": 3328.75,
+ "line_items": 2
+}
+
+--- any, two tools inv-004
+{
+ "tool": "extract_invoice",
+ "supplier_name": "Brightwave Imports Pte Ltd",
+ "invoice_number": "Invoice 7781",
+ "invoice_date": null,
+ "currency": "unclear",
+ "payment_terms": null,
+ "subtotal": null,
+ "vat_amount": null,
+ "stated_total": 1250.0,
+ "line_items": 0
+}
+
+--- any, two tools inv-005
+{
+ "tool": "extract_invoice",
+ "supplier_name": "Desert Rose Home Decor Trading",
+ "invoice_number": "DR-0456",
+ "invoice_date": "2026-09-03",
+ "currency": "AED",
+ "payment_terms": "other",
+ "subtotal": 1500.0,
+ "vat_amount": 75.0,
+ "stated_total": 1575.0,
+ "line_items": 2
+}
+
+--- any, two tools inv-006
+{
+ "tool": "extract_credit_note",
+ "supplier_name": "GULF LIGHTING TRADING LLC",
+ "currency": "AED",
+ "line_items": 0
+}
+
+--- any, two tools inv-007
+{
+ "tool": "extract_invoice",
+ "supplier_name": "Coastal Furniture Co. LLC",
+ "invoice_number": "CF-2026-118",
+ "invoice_date": "2026-09-25",
+ "currency": "AED",
+ "payment_terms": null,
+ "subtotal": null,
+ "vat_amount": null,
+ "stated_total": 26250.0,
+ "line_items": 1
+}
+
+--- any, two tools inv-008
+{
+ "tool": "extract_invoice",
+ "supplier_name": "Oasis Kitchenware Supplies",
+ "invoice_number": "OKS-3390",
+ "invoice_date": "2026-09-29",
+ "currency": "AED",
+ "payment_terms": "net_60",
+ "subtotal": 4632.0,
+ "vat_amount": 231.6,
+ "stated_total": 4863.6,
+ "line_items": 2
+}
+
+===== Demo 6.7-C
+
+--- extract then enrich inv-001
+{
+ "record": {
+  "supplier_name": "GULF LIGHTING TRADING LLC",
+  "invoice_number": "GLT-24811",
+  "invoice_date": "2026-09-14",
+  "currency": "AED",
+  "payment_terms": "net_30",
+  "subtotal": 9400.0,
+  "vat_amount": 470.0,
+  "stated_total": 9870.0,
+  "line_items": 2
+ },
+ "enrichment": "MATCH. Supplier is Gulf Lighting Trading LLC, and the invoice total of AED 9,870.00 equals the approved PO total. The PO status is open."
+}
+
+--- extract then enrich inv-003
+{
+ "record": {
+  "supplier_name": "AL NOOR ELECTRONICS FZE",
+  "invoice_number": "ANE-7730",
+  "invoice_date": "2026-09-18",
+  "currency": "AED",
+  "payment_terms": "due_on_receipt",
+  "subtotal": 3075.0,
+  "vat_amount": 153.75,
+  "stated_total": 3328.75,
+  "line_items": 2
+ },
+ "enrichment": "MISMATCH: stated_total is 3328.75 AED, but the PO's approved total is 3228.75 AED. The invoice's own subtotal 3075.00 plus VAT 153.75 comes to 3228.75, so the stated total looks like an extraction or typing error of 100.00 AED."
+}
+
+===== Demo 6.5-C
+
+--- forced tool_choice on Opus 5.5 (check_tool_choice bypassed: the API's own answer)
+"BadRequestError: 400 Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'tool_choice: type \"tool\" and \"any\" are not supported for this model.'}, 'request_id': 'req_011CfxYTQNM3g9U37A14vBjZ'}"
+
+--- extract_auto_strict on Opus 5.5, inv-001
+{
+ "tool": "extract_invoice",
+ "supplier_name": "Gulf Lighting Trading LLC",
+ "invoice_number": "GLT-24811",
+ "invoice_date": "2026-09-14",
+ "currency": "AED",
+ "payment_terms": "net_30",
+ "subtotal": 9400.0,
+ "vat_amount": 470.0,
+ "stated_total": 9870.0,
+ "line_items": 2
+}
+
+--- extract_native on Haiku 5.5, inv-001
+{
+ "supplier_name": "Gulf Lighting Trading LLC",
+ "invoice_number": "GLT-24811",
+ "invoice_date": "2026-09-14",
+ "currency": "AED",
+ "payment_terms": "net_30",
+ "subtotal": 9400.0,
+ "vat_amount": 470.0,
+ "stated_total": 9870.0,
+ "line_items": 2
+}
+
+--- extract_parsed on Haiku 5.5, inv-001
+RAISED TypeError: BaseModel.model_dump() missing 1 required positional argument: 'self'
+
+===== Demo 6.4-C
+
+--- few_shot=False inv-002
+{
+ "supplier_name": "Noor Textiles Trading",
+ "invoice_number": "NT/2026/0931",
+ "invoice_date": "2026-09-21",
+ "currency": "AED",
+ "payment_terms": "other",
+ "subtotal": 4740.0,
+ "vat_amount": 237.0,
+ "stated_total": 4977.0,
+ "line_items": 2
+}
+
+--- few_shot=True inv-002
+{
+ "supplier_name": "Noor Textiles Trading",
+ "invoice_number": "NT/2026/0931",
+ "invoice_date": "2026-09-21",
+ "currency": "AED",
+ "payment_terms": "other",
+ "subtotal": 4740.0,
+ "vat_amount": 237.0,
+ "stated_total": 4977.0,
+ "line_items": 2
+}
+
+--- few_shot=False inv-005
+{
+ "supplier_name": "DESERT ROSE HOME DECOR TRADING",
+ "invoice_number": "DR-0456",
+ "invoice_date": "2026-09-03",
+ "currency": "AED",
+ "payment_terms": "other",
+ "subtotal": 1500.0,
+ "vat_amount": 75.0,
+ "stated_total": 1575.0,
+ "line_items": 2
+}
+
+--- few_shot=True inv-005
+{
+ "supplier_name": "Desert Rose Home Decor Trading",
+ "invoice_number": "DR-0456",
+ "invoice_date": "2026-09-03",
+ "currency": "AED",
+ "payment_terms": "other",
+ "subtotal": 1500.0,
+ "vat_amount": 75.0,
+ "stated_total": 1575.0,
+ "line_items": 2
+}
+
+--- few_shot=False inv-008
+{
+ "supplier_name": "Oasis Kitchenware Supplies",
+ "invoice_number": "OKS-3390",
+ "invoice_date": "2026-09-29",
+ "currency": "AED",
+ "payment_terms": "net_60",
+ "subtotal": 4632.0,
+ "vat_amount": 231.6,
+ "stated_total": 4863.6,
+ "line_items": 2
+}
+
+--- few_shot=True inv-008
+{
+ "supplier_name": "Oasis Kitchenware Supplies",
+ "invoice_number": "OKS-3390",
+ "invoice_date": "2026-09-29",
+ "currency": "AED",
+ "payment_terms": "net_60",
+ "subtotal": 4632.0,
+ "vat_amount": 231.6,
+ "stated_total": 4863.6,
+ "line_items": 2
+}
+
+===== Demo 6.9-A
+
+--- retry that works (inv-005 seeded with DD/MM 03/09/2026)
+seeded errors: [{'field': 'invoice_date', 'error': "invoice_date '03/09/2026' is not a YYYY-MM-DD date", 'kind': 'format'}]
+{
+ "invoice_date": "2026-09-03",
+ "report": {
+  "attempts": 1,
+  "resolved_by_kind": {
+   "format": 1
+  },
+  "unresolved": [],
+  "not_retried": [],
+  "route": "accept"
+ }
+}
+
+===== Demo 6.9-B
+
+--- naive retry inv-007
+{
+ "attempts": 3,
+ "unresolved": [
+  {
+   "field": "line_items[0].unit_price",
+   "error": "unit_price is missing",
+   "kind": "absent"
+  }
+ ]
+}
+
+--- extract_with_retry inv-007 (completeness=True)
+{
+ "attempts": 0,
+ "resolved_by_kind": {},
+ "unresolved": [],
+ "not_retried": [
+  {
+   "field": "line_items[0].unit_price",
+   "error": "unit_price is missing",
+   "kind": "absent"
+  }
+ ],
+ "route": "accept"
+}

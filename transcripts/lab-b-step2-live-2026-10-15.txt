@@ -1,0 +1,20 @@
+
+== BEFORE: analyze_content + analyze_document  (claude-haiku-5-5, 1 runs per case)
+  ok  web-snippets           expect=analyze_content              got={'analyze_content': 1}
+  ok  web-snippets-terse     expect=analyze_content              got={'analyze_content': 1}
+  ok  doc-figures            expect=analyze_document             got={'analyze_document': 1}
+  ok  doc-summary            expect=analyze_document             got={'analyze_document': 1}
+  ok  doc-claim              expect=analyze_document             got={'analyze_document': 1}
+  ok  content-pasted-report  expect=analyze_document             got={'analyze_document': 1}
+  misroutes: 0/6 (0%)
+
+== AFTER: renamed + split (4 tools)  (claude-haiku-5-5, 1 runs per case)
+  ok  web-snippets           expect=extract_web_results          got={'extract_web_results': 1}
+  ok  web-snippets-terse     expect=extract_web_results          got={'extract_web_results': 1}
+  ok  doc-figures            expect=extract_data_points          got={'extract_data_points': 1}
+  ok  doc-summary            expect=summarize_content            got={'summarize_content': 1}
+  ok  doc-claim              expect=verify_claim_against_source  got={'verify_claim_against_source': 1}
+  ok  content-pasted-report  expect=summarize_content            got={'summarize_content': 1}
+  misroutes: 0/6 (0%)
+
+misroute rate: before 0% -> after 0%

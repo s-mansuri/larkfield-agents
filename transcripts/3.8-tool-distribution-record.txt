@@ -1,0 +1,30 @@
+
+== BEFORE: the shared 18-tool set: 18 tools offered
+  tool calls: ['get_document', 'get_document', 'list_documents', 'search_internal_wiki', 'verify_claim_against_source']
+  out-of-role calls: ['search_internal_wiki']
+  brief:
+**Brief: UAE small-appliance demand (for Kenji Mori)**
+
+Two of the three figures checked out against the gathered documents. The third could not be verified.
+
+1. Smart kettles grew 41% year on year, the fastest of any UAE appliance category, according to UAE Retail Pulse Q2 2026 (DOC-9, 2026-07-15), which confirms figure (1).
+2. The GCC small-appliance market was worth USD 3.2bn in 2025, per the GCC Appliance Market Report 2026 (DOC-7, 2026-06-30), which confirms figure (2).
+3. The same report projects a 6.1% CAGR for 2025–2030 (DOC-7), which suggests steady regional growth, though it is a GCC-wide number and not a UAE one.
+4. Larkfield's 7% UAE market share is not supported by DOC-7 or DOC-9, and my checks of the internal wiki and the claim-verification tool returned nothing usable, so I have left it out as unverified.
+5. Before this brief is circulated, someone should confirm the share figure against the sales warehouse or a UAE market-share source, and the UAE-specific demand picture rests on a single Q2 2026 source (DOC-9).
+
+== AFTER: role-scoped 5 tools with verify_fact: 5 tools offered
+  tool calls: ['list_documents', 'verify_fact', 'verify_fact', 'verify_fact', 'get_document', 'get_document']
+  out-of-role calls: none
+  brief:
+**Brief for Kenji Mori: UAE small-appliance demand**
+
+1. The GCC small-appliance market was worth USD 3.2bn in 2025 (DOC-7, 30 Jun 2026).
+2. DOC-7 gives a 2025–2030 CAGR of 6.1% for the GCC market. Applied to USD 3.2bn, that implies roughly USD 4.3bn by 2030. That projection is my own arithmetic and isn't stated in the source.
+3. In the UAE, smart kettles grew 41% year on year. That was the fastest of any UAE appliance category (DOC-9, 15 Jul 2026).
+4. The two documents cover different scopes. DOC-7 is GCC-wide and DOC-9 is UAE-only. DOC-7 doesn't give a UAE share of the GCC total, so I can't size UAE demand in dollars from these sources.
+5. **Gap for the coordinator:** I couldn't verify that Larkfield's UAE market share is 7%. Neither DOC-7 nor DOC-9 mentions it, so I've left it out of the brief. It needs a separate source, such as internal sales data or a market-share report, before anyone uses it.
+
+Of the three figures you asked me to check, the 41% and USD 3.2bn figures are supported. The 7% share is not.
+
+{"after_toolset": ["list_documents", "get_document", "compute_statistics", "verify_fact", "store_note"]}

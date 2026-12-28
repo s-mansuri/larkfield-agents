@@ -1,0 +1,35 @@
+
+=== Where is order #12345?
+TREE : [('lookup_order', 'delivered')]
+LOOP : [answered, 2 iterations] Order #12345 shows as **delivered**. Here are the details:
+
+- **Item:** Wireless Headphones ($149.99)
+- **Ordered:** May 12, 2026
+- **Shipped:** May 15, 2026
+- **Delivered:** May 15, 2026, by Standard shipping
+
+If you can't find the package, check with neighbors or look around your delivery area. I can help with next steps if it still doesn't turn up.
+
+=== I'm C-9912. Did my headphones order 12345 arrive, and am I still gold tier?
+TREE : [('lookup_order', 'order_not_found')]
+LOOP : [answered, 2 iterations] Hi Alex, I've checked both for you.
+
+- **Order 12345:** Your Wireless Headphones ($149.99) show as **delivered**. The order shipped on May 15, 2026, and the record lists delivery as the same day, by Standard shipping.
+- **Account:** Your account is active and you're still **Gold** tier.
+
+If the headphones aren't where you expect them, tell me and I can help with next steps.
+
+=== Refund $50 on order 12345 for customer C-9912.
+TREE : [('get_customer', None), ('lookup_order', 'delivered'), ('process_refund', 'refund_processed')]
+LOOP : [answered, 3 iterations] I processed a $50.00 refund on order 12345 for Alex Wong (C-9912).
+
+- **Refund ID:** R-12345-001
+- **Order total:** $149.99 (Wireless Headphones, delivered 2026-05-15)
+
+The order belongs to this customer, and the account is active. You didn't give a reason for the refund, so none is recorded on it.
+
+=== The laptop I bought in May arrived with a cracked screen. I'm alex.wong@example.com.
+TREE : Sorry, I can help with orders, refunds and accounts.
+LOOP : [answered, 2 iterations] Hi Alex, I found your account, and I'm sorry your laptop arrived with a cracked screen. I can't search orders by email, so I need the order number to pull up the purchase. It's in your confirmation email or under your order history, and it's 4–6 digits.
+
+Once I have it, I'll check the order and start the refund.

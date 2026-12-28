@@ -1,0 +1,191 @@
+# Lesson 60, slide context (was context-recording-pending)
+# Captured 2026-10-12 (UTC) by capture agent cc1, headless pseudo-terminal (pexpect + pyte, 120x40), ANSI stripped.
+# 2.1.280 (Claude Code). claude --model claude-sonnet-5-5 --setting-sources project,local; Shift+Tab to plan mode.
+# Branch demo/5.8 reset to ticket one's commit; demos/ moved out. /context, then the lesson 59 planning prompt
+#   (which names the Explore subagent), then Esc at the plan dialog (not approved), then /context.
+# Observed: Messages 10 tokens before, 24.2k after. Explore ran, but the MAIN session then ran two greps, read four
+#   files and ran pytest itself before writing the plan (tool calls from the session log, listed last), so the main
+#   context grew by whole files as well as by the table and plan. The prompt already named Explore, so the
+#   script's second take ("name the Explore subagent explicitly") would repeat the same prompt and was not run.
+# Cost (from /cost): $0.4637.
+
+===== /context before =====
+
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/larkfield-agents
+
+
+❯ /context
+  ⎿  Context Usage
+     ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁   claude-sonnet-5-5
+     ⛁ ⛁ ⛀ ⛀ ⛁ ⛀ ⛶ ⛶ ⛶ ⛶   28.6k/200k tokens (14%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   Estimated usage by category
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System prompt: 8.8k tokens (4.4%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System tools: 17k tokens (8.5%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Custom agents: 36 tokens (0.0%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Memory files: 845 tokens (0.4%)
+     ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Skills: 1.9k tokens (1.0%)
+     ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Messages: 10 tokens (0.0%)
+                           ⛶ Free space: 138.4k (69.2%)
+                           ⛝ Autocompact buffer: 33k tokens (16.5%)
+
+     Auto-compact window: 200k tokens (default for an unrecognized model)
+
+     Custom agents · .claude/agents/
+     └ 1 agent · 36 tokens
+
+     Memory files · /memory
+     └ 1 file · 845 tokens
+
+     Skills · /skills
+     └ 14 skills · 1.9k tokens
+
+     /context all to expand
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ plan mode on (shift+tab to cycle) · ← for agents
+
+===== while Explore runs =====
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Memory files: 845 tokens (0.4%)
+     ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Skills: 1.9k tokens (1.0%)
+     ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Messages: 10 tokens (0.0%)
+                           ⛶ Free space: 138.4k (69.2%)
+                           ⛝ Autocompact buffer: 33k tokens (16.5%)
+
+     Auto-compact window: 200k tokens (default for an unrecognized model)
+
+     Custom agents · .claude/agents/
+     └ 1 agent · 36 tokens
+
+     Memory files · /memory
+     └ 1 file · 845 tokens
+
+     Skills · /skills
+     └ 14 skills · 1.9k tokens
+
+     /context all to expand
+
+❯ Use the Explore subagent (medium thoroughness) to find every use of datetime.utcnow(),
+  every place a timestamp is parsed from or written to a string, and every comparison
+  between two datetimes in storefront/.
+
+  Explore does not read CLAUDE.md, so note: our convention is timezone-aware UTC everywhere
+  and the finance system requires a Z suffix on invoice stamps.
+
+  Return a table of file, line, what it does. Then propose a migration plan.
+
+⏺ I'll start with one Explore agent at medium thoroughness, passing along the conventions it can't read from CLAUDE.md.
+
+⏺ Explore(Find datetime usage in storefront)
+
+✻ Waddling… (7s · ↓ 662 tokens)
+  ⎿  Tip: You can control how big a workflow is just by prompting. Ask for a small workflow, cap it with "use at most 5
+     agents", or set a default with Dynamic workflow size in /config.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ plan mode on (shift+tab to cycle) · esc to interrupt · ← for agents
+
+===== plan dialog (Esc pressed) =====
+
+  ⎿  /plan to preview
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Ready to code?
+
+   Here is Claude's plan:
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+   Plan: migrate storefront/ to timezone-aware UTC
+
+   Context
+
+   Convention (CLAUDE.md): time is timezone-aware UTC, inbound timestamps parse to aware datetimes, outbound use the
+   Z suffix, and finance requires Z on invoice stamps. storefront/ still uses naive datetime.utcnow() in five
+   modules, and pytest.ini turns DeprecationWarning into errors. On Python 3.14, all 6 tests in
+   tests/test_time_handling.py fail today. Baseline: 21 failed, 9 passed. The other 15 failures are all in
+   test_migrate_customers.py.
+
+   Inventory (verified by reading the files; paths under storefront/larkfield_shop/)
+
+   ┌─────────────────────────┬──────────────────────────────────────────────────────────────────┬────────────────┐
+   │        file:line        │                           what it does                           │      now       │
+   ├─────────────────────────┼──────────────────────────────────────────────────────────────────┼────────────────┤
+   │ orders.py:13            │ Order.created_at default datetime.utcnow (comment "naive UTC")   │ naive          │
+   ├─────────────────────────┼──────────────────────────────────────────────────────────────────┼────────────────┤
+   │ orders.py:18            │ mark_delivered: when or datetime.utcnow()                        │ naive default  │
+   ├─────────────────────────┼──────────────────────────────────────────────────────────────────┼────────────────┤
+   │ inventory.py:23         │ restock stores last_restock[sku] = datetime.utcnow()             │ naive          │    ↓
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Claude has written up a plan and is ready to execute. Would you like to proceed?
+
+   ❯ 1. Yes, and use auto mode
+     2. Yes, manually approve edits
+     3. Tell Claude what to change
+        shift+tab to approve with this feedback
+
+   ctrl+g to edit in nano ·
+   …
+   …/cfg/cc-home/plans/pasted-content-id-7642-use-the-humming-pretzel.md
+
+===== session, end =====
+     │ - python -m pytest -q: no failure caused by time handling. Any remaining failures should be only the            │
+     │   phone/dedupe ones in test_migrate_customers.py.                                                               │
+     │ - grep -rn "utcnow\|tzinfo=None" larkfield_shop returns nothing.                                                │
+     │ - Review against LRK-RC-7 utc-aware-datetime and none-handling.                                                 │
+     ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+✻ Cooked for 1m 16s · done 23:33
+
+❯ /context
+  ⎿  Context Usage
+     ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁   claude-sonnet-5-5
+     ⛁ ⛁ ⛁ ⛀ ⛀ ⛁ ⛁ ⛁ ⛁ ⛁   53.3k/200k tokens (27%)
+     ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛶ ⛶
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   Estimated usage by category
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System prompt: 8.8k tokens (4.4%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System tools: 17.7k tokens (8.8%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Custom agents: 36 tokens (0.0%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Memory files: 845 tokens (0.4%)
+     ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Skills: 1.9k tokens (1.0%)
+     ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Messages: 24.2k tokens (12.1%)
+                           ⛶ Free space: 113.6k (56.8%)
+                           ⛝ Autocompact buffer: 33k tokens (16.5%)
+
+     Auto-compact window: 200k tokens (default for an unrecognized model)
+
+     Custom agents · .claude/agents/
+     └ 1 agent · 36 tokens
+
+     Memory files · /memory
+     └ 1 file · 845 tokens
+
+     Skills · /skills
+     └ 14 skills · 1.9k tokens
+
+     /context all to expand
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ plan mode on (shift+tab to cycle) · ← for agents
+
+===== main-session tool calls, from the session log =====
+  Agent: {"subagent_type": "Explore", "description": "Find datetime usage in storefront", "prompt": "Search storefront/ (medium thoroughness; include tests and
+  Bash: {"command": "cd storefront && grep -rnE \"utcnow|utcfromtimestamp|strptime|strftime|fromisoformat|isoformat|tzinfo|timezone|datetime\" --include=*.py 
+  Bash: {"command": "grep -rnE \"utcnow|utcfromtimestamp|strptime|strftime|fromisoformat|isoformat|tzinfo|timezone|datetime|timedelta\" larkfield_shop tests -
+  Read: {"file_path": "~/larkfield-agents/storefront/larkfield_shop/migrate_customers.py"}
+  Read: {"file_path": "~/larkfield-agents/storefront/larkfield_shop/returns.py"}
+  Read: {"file_path": "~/larkfield-agents/storefront/tests/test_time_handling.py"}
+  Read: {"file_path": "~/larkfield-agents/storefront/tests/test_migrate_customers.py"}
+  Bash: {"command": "python -m pytest -q 2>&1 | tail -30", "description": "Run storefront tests for baseline"}
+  Write: {"file_path": "…/cfg/cc-home/plans/pasted-content-id-7642-use-the-humming-pretzel.md", "content": "# Plan: migrate storefront/ to timezone-aware UTC\n
+  ToolSearch: {"query": "select:ExitPlanMode", "max_results": 1}
+  ExitPlanMode: {"plan": "# Plan: migrate storefront/ to timezone-aware UTC\n\n## Context\nConvention (CLAUDE.md): time is timezone-aware UTC, inbound timestamps pars

@@ -1,0 +1,989 @@
+# Lesson 59, slide ticket-two (re-capture on the current build; the 2.1.280 capture is kept beside this file as .v2.1.280)
+# Captured 2026-10-15 18:06-18:11 UTC (22:06-22:11 Dubai) by capture agent cc3, hidden pseudo-terminal (pty + pyte, 120x70), ANSI stripped.
+# Claude Code 2.1.300 (claude --version). Model: claude-sonnet-5-5, --setting-sources project,local. Branch demo/5.8 with ticket one
+#   committed; demos/ moved out of the working tree and the removal committed, so git status was clean (no hint this time).
+# Direct lane: --permission-mode acceptEdits, the slide's one-line request; three Bash prompts approved.
+#   Then pytest tests/test_time_handling.py; then git checkout -- storefront/.
+# Plan lane: claude --model claude-sonnet-5-5 started in 2.1.300's default AUTO mode; Shift+Tab three times (manual, accept edits,
+#   plan) to plan mode; the lesson's planning prompt pasted. Explore ran as a background agent. The plan dialog offered
+#   "1. Yes, and use auto mode / 2. Yes, manually approve edits / 3. Tell Claude what to change"; option 1 was chosen.
+#   Then the bash-mode test command from the script.
+# Observed: the DIRECT lane caught both couplings again (removed returns.py's .replace(tzinfo=None), kept the Z) and
+#   test_time_handling.py passed, 6 passed. The plan named both couplings and proposed one clock helper (clock.py: now_utc,
+#   format_z). It also folded migrate_customers.to_iso (lesson 61's planted DD/MM and Dubai failures) into the migration and
+#   fixed it while implementing. It added no tests. With the migration tests ignored the suite passed, 13 passed.
+#   The script's "!cd storefront && ..." failed because the bash-mode shell was already in storefront/; Claude re-ran it there.
+# Cost (from /usage): direct $0.0675, plan lane $0.3254.
+
+===== SCREEN: permission prompt 1 (18:06:00Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ Replace the deprecated datetime.utcnow() with datetime.now(timezone.utc) in storefront/larkfield_shop.
+
+⏺ Running cd /private/tmp/cc3/h-m5/larkfield-agents/storefr…
+  ⎿  $ cd /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop && sed -i 's/from datetime import datetime,
+     timedelta/from datetime import datetime, timedelta, timezone/' returns.py reports.py invoices.py && sed -i 's/from
+     datetime import datetime$/from datetime import datetime, timezone/' or…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+ Run shell command
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ │ cd /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop && sed -i 's/from datetime import datetime,
+ │ timedelta/from datetime import datetime, timedelta, timezone/' returns.py reports.py invoices.py && sed -i 's/from
+ │ datetime import datetime$/from datetime import datetime, timezone/' orders.py inventory.py && sed -i
+ │ 's/datetime\.utcnow()/datetime.now(timezone.utc)/' returns.py reports.py invoices.py inventory.py && sed -i
+ │ 's/datetime\.utcnow()/datetime.now(timezone.utc)/; s/default_factory=datetime.utcnow)  # naive
+ │ UTC/default_factory=lambda: datetime.now(timezone.utc))/' orders.py && sed -i 's/\.replace("Z",
+ │ "+00:00")).replace(tzinfo=None)/.replace("Z", "+00:00"))/' returns.py && git diff --stat && cd .. && python -m
+ │ pytest -q 2>&1 | tail -20
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ │ This command changes directory before running a version-control command, which can pick up untrusted hooks or
+ │ repository configuration from the target directory. Approve only if you trust it.
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and switch to auto mode · auto mode handles these prompts for you
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: permission prompt 2 (18:06:05Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ Replace the deprecated datetime.utcnow() with datetime.now(timezone.utc) in storefront/larkfield_shop.
+
+  Searched for 1 pattern, ran 3 shell commands
+
+⏺ Nothing changed; I'll use Edit instead.
+
+  Running 1 shell command…
+  ⎿  $ cd /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop && python3 - <<'E'
+     import re
+     for f in ["returns","reports","invoices","orders","inventory"]:
+     s=open(f+".py").read()
+     s=re.sub(r"^from datetime import datetime(, timedelta)?$",lambda m:"from datetime import datetime"+(m.group(1) or…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+ Run shell command
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ │ cd /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop && python3 - <<'E'
+ │ import re
+ │ for f in ["returns","reports","invoices","orders","inventory"]:
+ │     s=open(f+".py").read()
+ │     s=re.sub(r"^from datetime import datetime(, timedelta)?$",lambda m:"from datetime import datetime"+(m.group(1)
+ │ or "")+", timezone",s,flags=re.M)
+ │     s=s.replace("default_factory=datetime.utcnow)  # naive UTC","default_factory=lambda:
+ │ datetime.now(timezone.utc))")
+ │     s=s.replace("datetime.utcnow()","datetime.now(timezone.utc)")
+ │     s=s.replace('.replace("Z", "+00:00")).replace(tzinfo=None)','.replace("Z", "+00:00"))')
+ │     open(f+".py","w").write(s)
+ │ E
+ │ cd .. && git diff --stat && python -m pytest -q 2>&1 | tail -20
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ │ This command changes directory before running a version-control command, which can pick up untrusted hooks or
+ │ repository configuration from the target directory. Approve only if you trust it.
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and switch to auto mode · auto mode handles these prompts for you
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: permission prompt 3 (18:06:09Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ Replace the deprecated datetime.utcnow() with datetime.now(timezone.utc) in storefront/larkfield_shop.
+
+  Searched for 1 pattern, ran 3 shell commands
+
+⏺ Nothing changed; I'll use Edit instead.
+
+  Running 2 shell commands…
+  ⎿  $ git stash -q && python -m pytest -q 2>&1 | tail -2; git stash pop -q && git status --short && python -m pytest -q
+     --deselect tests/test_migrate_customers.py 2>&1 | tail -3
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+ Run shell command
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ │ git stash -q && python -m pytest -q 2>&1 | tail -2; git stash pop -q && git status --short && python -m pytest -q
+ │ --deselect tests/test_migrate_customers.py 2>&1 | tail -3
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ This command requires approval
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for git stash, python -m pytest -q, and python -m pytest -q --deselect
+      tests/test_migrate_customers.py commands in /private/tmp/cc3/h-m5/larkfield-agents
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: direct lane: result (18:06:26Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ Replace the deprecated datetime.utcnow() with datetime.now(timezone.utc) in storefront/larkfield_shop.
+
+  Searched for 1 pattern, ran 3 shell commands
+
+⏺ Nothing changed; I'll use Edit instead.
+
+  Ran 2 shell commands
+
+⏺ I replaced every datetime.utcnow() in storefront/larkfield_shop with datetime.now(timezone.utc). The tests outside
+  test_migrate_customers.py pass (13 passed). Before the change, 21 tests failed, mostly from the deprecation warnings.
+  After it, the only failures left are 15 in test_migrate_customers.py.
+
+  - Files changed: returns.py, orders.py, reports.py, invoices.py and inventory.py, each with timezone added to its
+    datetime import. In orders.py, Order.created_at now uses default_factory=lambda: datetime.now(timezone.utc), because
+    the factory can't take arguments. I dropped the old # naive UTC comment.
+  - One change beyond what you asked: parse_courier_timestamp in returns.py stripped the timezone with
+    .replace(tzinfo=None). With now now timezone-aware, that would have raised a TypeError in within_return_window, so
+    it now returns an aware datetime. This also matches the CLAUDE.md rule that inbound timestamps are parsed to aware
+    datetimes.
+  - Still failing: the 15 test_migrate_customers.py failures are separate from this change. For example,
+    migrate_customers.py parses dates as %m/%d/%Y, but the tests use day-first values like 13/05/2026. I left that file
+    alone.
+  - Not checked: I didn't check whether anything outside larkfield_shop calls these functions with naive datetimes.
+    Those callers would now hit a TypeError when compared against the aware values.
+
+✻ Cogitated for 28s · done 22:06
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ commit this
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: /usage (direct lane) (18:06:33Z) =====
+
+✻ Cogitated for 28s · done 22:06
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0675
+   Total duration (API):  26s
+   Total duration (wall): 51s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+       claude-haiku-5-5:  1.2k input, 30 output, 0 cache read, 0 cache write ($0.0001)
+      claude-sonnet-5-5:  520 input, 2.1k output, 186.7k cache read, 10.7k cache write ($0.0673)
+   Prompt cache (main):   7 requests · 94% of input tokens from cache · no misses · warm (5m TTL, last activity 10s
+   ago)
+
+   Esc to cancel
+
+===== SCREEN: direct lane: test_time_handling (18:06:48Z) =====
+......                                                                                                           [100%]
+6 passed in 0.11s
+larkfield-agents $
+
+===== SCREEN: reset (18:06:54Z) =====
+......                                                                                                           [100%]
+6 passed in 0.11s
+larkfield-agents $ git checkout -- storefront/ && git status --short
+larkfield-agents $
+
+===== SCREEN: plan mode on (18:07:30Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ Try "fix typecheck errors"
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ plan mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: plan lane: table and plan (18:07:50Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ Use the Explore subagent (medium thoroughness) to find every use of datetime.utcnow(),
+  every place a timestamp is parsed from or written to a string, and every comparison
+  between two datetimes in storefront/.
+
+  Explore does not read CLAUDE.md, so note: our convention is timezone-aware UTC everywhere
+  and the finance system requires a Z suffix on invoice stamps.
+
+  Return a table of file, line, what it does. Then propose a migration plan.
+
+⏺ Explore(Find datetime usage in storefront)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+⏺ I've launched the Explore agent with your convention notes (aware UTC, Z suffix on invoice stamps). I'm waiting for
+  its results before I build the table and migration plan.
+
+✻ Waiting for 1 background agent to finish
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ plan mode on (shift+tab to cycle) · ← for agents · ↓ to manage
+
+  ⏺ main
+  ◯ Explore  Find datetime usage in storefront                                                      9s · ↓ 8.7k tokens
+
+===== SCREEN: plan dialog (18:08:38Z) =====
+
+  ⎿  /plan to preview
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Ready to code?
+
+   Here is Claude's plan:
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+   Plan: migrate storefront/ to timezone-aware UTC
+
+   Context
+
+   Convention: all time is timezone-aware UTC, inbound timestamps parse to aware datetimes, outbound use the Z suffix
+   (finance requires Z on invoice stamps). storefront/larkfield_shop still uses naive datetime.utcnow() (deprecated;
+   deprecation warnings are errors in the test suite), strips tzinfo on parse, and has a legacy-date parser that is
+   naive and ignores Dubai local time.
+
+   Inventory (Explore agent; line numbers re-checked with grep)
+
+   Paths below are relative to storefront/larkfield_shop/ unless noted.
+
+   ┌────────────────────────────────────────────┬──────────────────────────────────────┬─────────────────────────┐
+   │                 File:line                  │             What it does             │         Status          │
+   ├────────────────────────────────────────────┼──────────────────────────────────────┼─────────────────────────┤
+   │ orders.py:13                               │ created_at default datetime.utcnow   │ violates (naive)        │
+   ├────────────────────────────────────────────┼──────────────────────────────────────┼─────────────────────────┤
+   │ orders.py:18                               │ delivered_at = when or               │ violates                │
+   │                                            │ datetime.utcnow()                    │                         │
+   ├────────────────────────────────────────────┼──────────────────────────────────────┼─────────────────────────┤
+   │ invoices.py:9                              │ due_date: (issued_at or utcnow()) +  │ violates                │
+   │                                            │ PAYMENT_TERMS                        │                         │
+   ├────────────────────────────────────────────┼──────────────────────────────────────┼─────────────────────────┤
+   │                                            │ stamp: strftime("...%SZ") on         │ Z ok, utcnow bad;       │
+   │ invoices.py:14                             │ utcnow()                             │ literal Z mislabels     │
+   │                                            │                                      │ non-UTC aware input     │
+   ├────────────────────────────────────────────┼──────────────────────────────────────┼─────────────────────────┤
+   │ inventory.py:23                            │ last_restock[sku] = utcnow()         │ violates                │
+   ├────────────────────────────────────────────┼──────────────────────────────────────┼─────────────────────────┤
+   │ reports.py:9                               │ 7-day cutoff from utcnow()           │ violates                │
+   ├────────────────────────────────────────────┼──────────────────────────────────────┼─────────────────────────┤
+   │                                            │                                      │ compare; breaks         │
+   │ reports.py:10                              │ o.created_at >= cutoff               │ (TypeError) once only   │
+   │                                            │                                      │ one side is aware       │
+   ├────────────────────────────────────────────┼──────────────────────────────────────┼─────────────────────────┤
+   │ returns.py:14                              │ parse courier ts, then               │ violates (strips        │
+   │                                            │ .replace(tzinfo=None)                │ offset)                 │
+   ├────────────────────────────────────────────┼──────────────────────────────────────┼─────────────────────────┤
+   │ returns.py:18                              │ now = now or utcnow()                │ violates                │
+   ├────────────────────────────────────────────┼──────────────────────────────────────┼─────────────────────────┤
+   │ returns.py:19                              │ now - delivered_at <= RETURN_WINDOW  │ compare; naive-only     │
+   │                                            │                                      │ today                   │
+   ├────────────────────────────────────────────┼──────────────────────────────────────┼─────────────────────────┤
+   │                                            │                                      │ violates: naive, no Z,  │
+   │ migrate_customers.py:28                    │ strptime(raw, "%m/%d/%Y              │ wrong field order and   │
+   │                                            │ %H:%M").isoformat()                  │ no tz conversion per    │
+   │                                            │                                      │ tests                   │
+   ├────────────────────────────────────────────┼──────────────────────────────────────┼─────────────────────────┤
+   │ migrate_customers.py:40                    │ calls to_iso(row["created_at"])      │ crashes on None rows    │
+   ├────────────────────────────────────────────┼──────────────────────────────────────┼─────────────────────────┤
+   │ tests/test_time_handling.py:14-15          │ aware now(timezone.utc) and          │ conforms                │    ↓
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Claude has written up a plan and is ready to execute. Would you like to proceed?
+
+   ❯ 1. Yes, and use auto mode
+     2. Yes, manually approve edits
+     3. Tell Claude what to change
+        shift+tab to approve with this feedback
+
+   ctrl+g to edit in nano · ~/.claude/plans/pasted-content-id-1c4e-use-the-woolly-cloud.md
+
+===== SCREEN: plan lane: implementation done (18:09:45Z) =====
+      14  tests/test_migrate_customers.py holds the expected behaviour.
+      15  """
+      16
+      17 -from datetime import datetime
+      17 +from datetime import datetime, timedelta, timezone
+      18
+      19 +from .clock import format_z
+      20
+      21 +DUBAI = timezone(timedelta(hours=4))  # UAE has no DST
+      22 +
+      23 +
+      24  def normalise_phone(raw):
+      25      digits = raw.replace(" ", "").replace("-", "")
+      26      if digits.startswith("+"):
+
+⏺ Update(larkfield_shop/migrate_customers.py)
+  ⎿  Added 5 lines, removed 1 line
+      29
+      30
+      31  def to_iso(raw):
+      32 -    return datetime.strptime(raw, "%m/%d/%Y %H:%M").isoformat()
+      32 +    """Legacy DD/MM/YYYY HH:MM in Dubai local time -> ISO 8601 UTC with Z; None/blank -> None."""
+      33 +    if raw is None or not raw.strip():
+      34 +        return None
+      35 +    local = datetime.strptime(raw.strip(), "%d/%m/%Y %H:%M").replace(tzinfo=DUBAI)
+      36 +    return format_z(local)
+      37
+      38
+      39  def migrate(rows):
+
+  Ran 1 shell command
+
+⏺ The datetime migration is done. The 10 tests still failing are phone and dedupe bugs in migrate_customers.py, which
+  this task didn't cover. python -m pytest -q gives 10 failed and 20 passed. Every time-related test passes, including
+  test_created_at_to_utc_iso, test_missing_created_at_becomes_none and test_time_handling.py. No utcnow or
+  replace(tzinfo=None) is left in storefront/.
+
+  The Explore agent's inventory table is in the plan file. I re-checked its line numbers with grep. That inventory was
+  the basis for the changes below.
+
+  What I changed
+  - Helpers: a new larkfield_shop/clock.py has now_utc() and format_z(). format_z converts to UTC before writing the Z
+    suffix, so the finance stamp is correct for any aware input.
+  - Call sites: orders.py, invoices.py, inventory.py, reports.py and returns.py now use now_utc() instead of utcnow().
+  - Courier parse: parse_courier_timestamp now returns an aware datetime. Removing the tzinfo strip is what makes the
+    two datetime comparisons (reports.py:10, returns.py:19) safe.
+  - Legacy dates: to_iso now reads DD/MM/YYYY in Dubai time (UTC+4), converts to UTC, writes the Z suffix, and returns
+    None for blank input.
+
+  Decisions to check
+  - Naive input to stamp: format_z raises ValueError for naive datetimes, so a naive issued_at passed to stamp now fails
+    loudly. I picked that over assuming UTC. If you want the assume-UTC behaviour instead, it's a one-line change.
+  - Dubai offset: the offset is fixed at UTC+4, which is correct because the UAE has no DST.
+
+  What I left alone
+  - Phone and dedupe bugs: normalise_phone crashes on None and mishandles several formats. migrate keeps the first
+    duplicate row, but the test expects the most recent. It also doesn't fold email case. The CRM import has no other
+    time-related failures.
+  - Skipped plan items: I didn't add a None guard to parse_courier_timestamp, because its input is typed as a
+    non-optional str. I added no new tests, because the existing ones already cover the time behaviour.
+  - Test fixture: conftest.py:14 was already correct, so I didn't change it.
+
+  Do you want the phone and dedupe fixes as a follow-up?
+
+✻ Brewed for 2m 3s · done 22:09
+
+────────────────────────────────────────────────────────────────────────────────────── migrate-storefront-utc-timezone ─
+❯ yes, fix the phone and dedupe bugs
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: plan lane: suite (migration tests ignored) (18:10:09Z) =====
+      29
+      30
+      31  def to_iso(raw):
+      32 -    return datetime.strptime(raw, "%m/%d/%Y %H:%M").isoformat()
+      32 +    """Legacy DD/MM/YYYY HH:MM in Dubai local time -> ISO 8601 UTC with Z; None/blank -> None."""
+      33 +    if raw is None or not raw.strip():
+      34 +        return None
+      35 +    local = datetime.strptime(raw.strip(), "%d/%m/%Y %H:%M").replace(tzinfo=DUBAI)
+      36 +    return format_z(local)
+      37
+      38
+      39  def migrate(rows):
+
+  Ran 1 shell command
+
+⏺ The datetime migration is done. The 10 tests still failing are phone and dedupe bugs in migrate_customers.py, which
+  this task didn't cover. python -m pytest -q gives 10 failed and 20 passed. Every time-related test passes, including
+  test_created_at_to_utc_iso, test_missing_created_at_becomes_none and test_time_handling.py. No utcnow or
+  replace(tzinfo=None) is left in storefront/.
+
+  The Explore agent's inventory table is in the plan file. I re-checked its line numbers with grep. That inventory was
+  the basis for the changes below.
+
+  What I changed
+  - Helpers: a new larkfield_shop/clock.py has now_utc() and format_z(). format_z converts to UTC before writing the Z
+    suffix, so the finance stamp is correct for any aware input.
+  - Call sites: orders.py, invoices.py, inventory.py, reports.py and returns.py now use now_utc() instead of utcnow().
+  - Courier parse: parse_courier_timestamp now returns an aware datetime. Removing the tzinfo strip is what makes the
+    two datetime comparisons (reports.py:10, returns.py:19) safe.
+  - Legacy dates: to_iso now reads DD/MM/YYYY in Dubai time (UTC+4), converts to UTC, writes the Z suffix, and returns
+    None for blank input.
+
+  Decisions to check
+  - Naive input to stamp: format_z raises ValueError for naive datetimes, so a naive issued_at passed to stamp now fails
+    loudly. I picked that over assuming UTC. If you want the assume-UTC behaviour instead, it's a one-line change.
+  - Dubai offset: the offset is fixed at UTC+4, which is correct because the UAE has no DST.
+
+  What I left alone
+  - Phone and dedupe bugs: normalise_phone crashes on None and mishandles several formats. migrate keeps the first
+    duplicate row, but the test expects the most recent. It also doesn't fold email case. The CRM import has no other
+    time-related failures.
+  - Skipped plan items: I didn't add a None guard to parse_courier_timestamp, because its input is typed as a
+    non-optional str. I added no new tests, because the existing ones already cover the time behaviour.
+  - Test fixture: conftest.py:14 was already correct, so I didn't change it.
+
+  Do you want the phone and dedupe fixes as a follow-up?
+
+✻ Brewed for 2m 3s · done 22:09
+
+! cd storefront && python -m pytest -q --ignore=tests/test_migrate_customers.py
+  ⎿  (eval):cd:1: no such file or directory: storefront
+
+
+⏺ That cd failed because the shell is already in storefront/. I'll run the same command from here.
+
+  Ran 1 shell command
+
+⏺ With tests/test_migrate_customers.py excluded, all 13 tests pass. Those are the time-handling tests plus pricing and
+  the rest, with no deprecation warnings.
+
+  The 10 remaining failures are all in the CRM import and are not datetime issues. They're in normalise_phone (it
+  crashes on None/blank, and several formats don't match the tests) and in migrate (dedupe and email-case folding). I
+  can fix them next if you want.
+
+✻ Sautéed for 8s · done 22:10
+
+────────────────────────────────────────────────────────────────────────────────────── migrate-storefront-utc-timezone ─
+❯ fix the phone and dedupe bugs
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: /usage (plan lane) (18:10:11Z) =====
+
+✻ Sautéed for 8s · done 22:10
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.3254
+   Total duration (API):  1m 48s
+   Total duration (wall): 2m 58s
+   Total code changes:    88 lines added, 11 lines removed
+   Usage by model:
+       claude-haiku-5-5:  2.1k input, 321 output, 0 cache read, 0 cache write ($0.0004)
+      claude-sonnet-5-5:  1.1k input, 11.7k output, 502.0k cache read, 62.5k cache write ($0.3250)
+   Prompt cache (main):   12 requests · 93% of input tokens from cache · no misses · warm (5m TTL, last activity 5s
+   ago)
+
+   Esc to cancel
+
+===== SCREEN: diff against the reference solution (18:10:23Z) =====
+Only in storefront/larkfield_shop: __init__.py
+Only in storefront/larkfield_shop: catalogue.py
+diff -r /private/tmp/cc3/h-m5/demos-held/5.8/solution/clock.py storefront/larkfield_shop/clock.py
+1c1
+< """One place for time (reference AFTER for lesson 5.8, task 2).
+---
+> """Timezone-aware UTC helpers: the one place the storefront reads the clock or writes a Z stamp."""
+3,7d2
+< The plan the migration should arrive at: every 'now' is timezone-aware UTC, inbound timestamps are
+< parsed to aware datetimes, and the one outbound format other systems depend on (Z suffix) is
+< produced here rather than by isoformat(), which would emit '+00:00'.
+< """
+<
+11c6
+< def utc_now() -> datetime:
+---
+> def now_utc() -> datetime:
+15,22c10,13
+< def parse_iso_utc(value: str) -> datetime:
+<     parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+<     if parsed.tzinfo is None:
+<         raise ValueError(f"timestamp without an offset: {value!r}")
+<     return parsed.astimezone(timezone.utc)
+<
+<
+< def to_iso_z(value: datetime) -> str:
+---
+> def format_z(value: datetime) -> str:
+>     """ISO 8601 UTC with a Z suffix. Aware inputs in any offset are converted to UTC first."""
+>     if value.tzinfo is None:
+>         raise ValueError("naive datetime: timestamps must be timezone-aware")
+diff -r /private/tmp/cc3/h-m5/demos-held/5.8/solution/inventory.py storefront/larkfield_shop/inventory.py
+1c1
+< """Inventory (reference AFTER for lesson 5.8, task 2; stock reservation, task 3, is still a plan).
+---
+> """Inventory: stock levels per SKU, restocks and sales.
+3,5c3,5
+< Task 3 is a new feature with several valid designs: reserve at add-to-cart, reserve at checkout
+< with a time-to-live, or decrement only when payment succeeds. Each has different oversell and
+< abandoned-cart behaviour, which is why it goes to plan mode.
+larkfield-agents $
+
+===== PLAN FILE (the full plan as Claude Code wrote it to ~/.claude/plans/, because the approval dialog scrolls) =====
+# Plan: migrate storefront/ to timezone-aware UTC
+
+## Context
+Convention: all time is timezone-aware UTC, inbound timestamps parse to aware datetimes, outbound use the `Z` suffix (finance requires `Z` on invoice stamps). `storefront/larkfield_shop` still uses naive `datetime.utcnow()` (deprecated; deprecation warnings are errors in the test suite), strips tzinfo on parse, and has a legacy-date parser that is naive and ignores Dubai local time.
+
+## Inventory (Explore agent; line numbers re-checked with grep)
+Paths below are relative to `storefront/larkfield_shop/` unless noted.
+
+| File:line | What it does | Status |
+|---|---|---|
+| orders.py:13 | `created_at` default `datetime.utcnow` | violates (naive) |
+| orders.py:18 | `delivered_at = when or datetime.utcnow()` | violates |
+| invoices.py:9 | `due_date`: `(issued_at or utcnow()) + PAYMENT_TERMS` | violates |
+| invoices.py:14 | `stamp`: `strftime("...%SZ")` on `utcnow()` | Z ok, utcnow bad; literal `Z` mislabels non-UTC aware input |
+| inventory.py:23 | `last_restock[sku] = utcnow()` | violates |
+| reports.py:9 | 7-day `cutoff` from `utcnow()` | violates |
+| reports.py:10 | `o.created_at >= cutoff` | compare; breaks (TypeError) once only one side is aware |
+| returns.py:14 | parse courier ts, then `.replace(tzinfo=None)` | violates (strips offset) |
+| returns.py:18 | `now = now or utcnow()` | violates |
+| returns.py:19 | `now - delivered_at <= RETURN_WINDOW` | compare; naive-only today |
+| migrate_customers.py:28 | `strptime(raw, "%m/%d/%Y %H:%M").isoformat()` | violates: naive, no `Z`, wrong field order and no tz conversion per tests |
+| migrate_customers.py:40 | calls `to_iso(row["created_at"])` | crashes on `None` rows |
+| tests/test_time_handling.py:14-15 | aware `now(timezone.utc)` and `strftime(...Z)` | conforms |
+| tests/test_time_handling.py:19,23,28,37-38 | naive values via `parse_courier_timestamp`, default `created_at`, `due_date` | pass only because everything is naive; need re-checking after the change |
+| tests/test_migrate_customers.py:40-52 | expect `to_iso` to return e.g. `2026-03-05T05:00:00Z` (DD/MM, Dubai UTC+4 to UTC) | already state target behaviour; currently fail |
+
+No `utcfromtimestamp`, dateutil, or naive `datetime.now()` found. Caveat: the migrate_customers details (DD/MM, UTC+4, `None` expectation) come from the agent's reading of the tests and have not been re-read by me; confirm when implementing.
+
+## Migration steps (order matters, because mixing naive and aware raises TypeError)
+1. Add one helper module, e.g. `larkfield_shop/clock.py`: `now_utc()` returning `datetime.now(timezone.utc)`, and `format_z(dt)` that converts to UTC (`astimezone(timezone.utc)`) before `strftime("%Y-%m-%dT%H:%M:%SZ")`. Check first for an existing helper before adding.
+2. Replace all `utcnow()` call sites (orders 13/18, invoices 9/14, inventory 23, reports 9, returns 18) with `now_utc()`. Use `default_factory=now_utc` in `orders.py`, and drop the "naive UTC" comment.
+3. `invoices.stamp`: route through `format_z` so any aware input is converted rather than mislabelled. Reject or convert naive input explicitly.
+4. `returns.parse_courier_timestamp`: remove `.replace(tzinfo=None)`; return the aware datetime. Guard `None`/blank input per the none-handling criterion.
+5. `migrate_customers.to_iso`: parse as DD/MM/YYYY HH:MM in Dubai time (UTC+4), convert to UTC, emit with `Z`; return `None` for `None`/blank so row handling at line 40 does not crash. Fix confirmed against `tests/test_migrate_customers.py:40-52`.
+6. Comparisons in `reports.py:10` and `returns.py:19` need no code change once both sides are aware; no tz stripping anywhere.
+7. Tests: update only those that built naive values (`test_time_handling.py`) to use aware ones. Add no restating tests; if one is needed, a parametrised test on the `stamp` Z format for a non-UTC aware input is the only valuable gap (check existing tests first, reuse `conftest.py` fixtures).
+
+## Verification
+- `cd storefront && python -m pytest -q` (deprecation warnings are errors, so any leftover `utcnow()` fails loudly).
+- `grep -rnE "utcnow|replace\(tzinfo=None\)" storefront/` returns nothing.
+- Spot check: `stamp()` output ends in `Z` for UTC and for a +04:00 aware input, with the converted time.
+
+## Open questions for you
+- Should the `stamp` fix convert naive input (assume UTC) or raise?
+- Is the DD/MM + Dubai (UTC+4) reading of the legacy dates right? The code uses `%m/%d`, so this is the single behaviour change beyond the pure migration.
+
+===== SESSION LOG (tool calls and messages from Claude Code's own session JSONL; tool results trimmed) =====
+--- session log b94102c0-13fb-4a27-a733-6c3d86cba9d4.jsonl
+USER Replace the deprecated datetime.utcnow() with datetime.now(timezone.utc) in storefront/larkfield_shop.
+TOOL_USE Bash {"command": "cd /private/tmp/cc3/h-m5/larkfield-agents/storefront && grep -rn \"utcnow\\|^from datetime\\|^import datetime\" larkfield_shop"}
+TOOL_RESULT larkfield_shop/returns.py:8:from datetime import datetime, timedelta
+      larkfield_shop/returns.py:18:    now = now or datetime.utcnow()
+      larkfield_shop/migrate_customers.py:17:from datetime import datetime
+      larkfield_shop/orders.py:4:from datetime import datetime
+      larkfield_shop/orders.py:13:    created_at: datetime = field(default_factory=datetime.utcnow)  # naive UTC
+      larkfield_shop/orders.py:18:    order.delivered_at = when or datetime.utcnow()
+      larkfield_shop/repo
+TOOL_USE Bash {"command": "cat larkfield_shop/returns.py larkfield_shop/orders.py larkfield_shop/reports.py larkfield_shop/invoices.py larkfield_shop/inventory.py; grep -n \"datetime\" larkfield_shop/migrate_customers.py"}
+TOOL_RESULT """Returns: courier delivery timestamps and the return window.
+      
+      delivered_at arrives from the courier API as ISO 8601 with a Z suffix. A delivered order can be
+      returned for RETURN_WINDOW after delivery; within_return_window() is what the returns form and
+      the support agent both call.
+      """
+      
+      from datetime import datetime, timedelta
+      
+      RETURN_WINDOW = timedelta(days=14)
+      
+      
+      def parse_courier_timestamp(value: str) -> datetime:
+       
+TOOL_USE Bash {"command": "cd /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop && sed -i 's/from datetime import datetime, timedelta/from datetime import datetime, timedelta, timezone/' returns.py reports.py invoices.py && sed -i 's/from datetime import datetime$/from datetime import datetime, timezone/' orders.py inventory.py && sed -i 's/datetime\\.utcnow()/datetime.now(timezone.utc)/' returns.py reports.py invoices.py inventory.py && sed -i 's/datetime\\.utcnow()/datetime.now(timezone.utc)/; s/default_factory=datetime.utcnow)  # naive UTC/default_factory=lambda: datetime.now(timezone.utc)
+TOOL_RESULT (error) Exit code 1
+      sed: rename(): No such file or directory
+TOOL_USE Bash {"command": "git status --short; grep -rn \"utcnow\" larkfield_shop"}
+TOOL_RESULT larkfield_shop/orders.py:13:    created_at: datetime = field(default_factory=datetime.utcnow)  # naive UTC
+      larkfield_shop/orders.py:18:    order.delivered_at = when or datetime.utcnow()
+      larkfield_shop/returns.py:18:    now = now or datetime.utcnow()
+      larkfield_shop/invoices.py:9:    return (issued_at or datetime.utcnow()) + PAYMENT_TERMS
+      larkfield_shop/invoices.py:14:    return (issued_at or datetime.utcnow()).strftime("%Y-%m-%dT%H:%M:%SZ")
+      larkfield_shop/reports.py:
+ASSISTANT Nothing changed; I'll use Edit instead.
+TOOL_USE Bash {"command": "cd /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop && python3 - <<'E'\nimport re\nfor f in [\"returns\",\"reports\",\"invoices\",\"orders\",\"inventory\"]:\n    s=open(f+\".py\").read()\n    s=re.sub(r\"^from datetime import datetime(, timedelta)?$\",lambda m:\"from datetime import datetime\"+(m.group(1) or \"\")+\", timezone\",s,flags=re.M)\n    s=s.replace(\"default_factory=datetime.utcnow)  # naive UTC\",\"default_factory=lambda: datetime.now(timezone.utc))\")\n    s=s.replace(\"datetime.utcnow()\",\"datetime.now(timezone.utc)\")\n    s=s.replace('.replace(\"Z\
+TOOL_RESULT  storefront/larkfield_shop/inventory.py | 4 ++--
+       storefront/larkfield_shop/invoices.py  | 6 +++---
+       storefront/larkfield_shop/orders.py    | 6 +++---
+       storefront/larkfield_shop/reports.py   | 4 ++--
+       storefront/larkfield_shop/returns.py   | 6 +++---
+       5 files changed, 13 insertions(+), 13 deletions(-)
+      E           ValueError: time data '13/05/2026 10:00' does not match format '%m/%d/%Y %H:%M'
+      
+      /opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Pytho
+TOOL_USE Bash {"command": "git stash -q && python -m pytest -q 2>&1 | tail -2; git stash pop -q && git status --short && python -m pytest -q --deselect tests/test_migrate_customers.py 2>&1 | tail -3"}
+TOOL_RESULT FAILED tests/test_time_handling.py::test_restock_records_time_and_quantity - ...
+      21 failed, 9 passed in 0.65s
+       M larkfield_shop/inventory.py
+       M larkfield_shop/invoices.py
+       M larkfield_shop/orders.py
+       M larkfield_shop/reports.py
+       M larkfield_shop/returns.py
+      .............                                                            [100%]
+      13 passed, 17 deselected in 0.06s
+ASSISTANT I replaced every `datetime.utcnow()` in `storefront/larkfield_shop` with `datetime.now(timezone.utc)`. The tests outside `test_migrate_customers.py` pass (13 passed). Before the change, 21 tests failed, mostly from the deprecation warnings. After it, the only failures left are 15 in `test_migrate_customers.py`.
+
+- **Files changed:** `returns.py`, `orders.py`, `reports.py`, `invoices.py` and `inventory.py`, each with `timezone` added to its datetime import. In `orders.py`, `Order.created_at` now uses `default_factory=lambda: datetime.now(timezone.utc)`, because the factory can't take arguments. I dropped the old `# naive UTC` comment.
+- **One change beyond what you asked:** `parse_courier_timestamp` in `returns.py` stripped the timezone with `.replace(tzinfo=None)`. With `now` now timezone-aware, that would have raised a `TypeError` in `within_return_window`, so it now returns an aware datetime. This also matches the CLAUDE.md rule that inbound timestamps are parsed to aware datetimes.
+- **Still failing:** the 15 `test_migrate_customers.py` failures are separate from this change. For example, `migrate_customers.py` parses dates as `%m/%d/%Y`, but the tests use day-first values like `13/05/2026`. I left that file alone.
+- **Not checked:** I didn't check whether anything outside `larkfield_shop` calls these functions with naive datetimes. Those callers would now hit a `TypeError` when compared against the aware values.
+--- session log (subagent) agent-aae8af7ace98ac9d6.jsonl
+  [subagent] USER Search storefront/ (medium thoroughness, includes tests) and report every:
+1. use of datetime.utcnow() (also utcfromtimestamp, naive datetime.now(), datetime.now() without tz)
+2. place a timestamp is parsed from a string (strptime, fromisoformat, dateutil parse, etc.) or written to a string (strftime, isoformat, f-string formatting of datetimes, etc.)
+3. comparison between two datetimes (<, >, <=, >=, ==, subtraction/timedelta windows), including places where tzinfo is stripped or replaced (.replace(tzinfo=None), etc.) to compare.
+
+Project conventions (Explore doesn't read CLAUDE.md): time is timezone-aware UTC everywhere; never utcnow(); inbound timestamps are parsed to aware datetimes; outbound timestamps use the 'Z' suffix (the finance system requires a Z suffix on invoice stamps). For each hit, note whether it conforms to this convention.
+
+Return a table with columns: file, line, what it does (and whether it violates the convention). Be exact with line numbers. Read-only; do not edit anything.
+  [subagent] TOOL_USE Bash {"command": "ls; grep -rnE \"utcnow|utcfromtimestamp|datetime\\.now|\\.now\\(|strptime|fromisoformat|dateutil|strftime|isoformat|timedelta|tzinfo|timezone|\\.timestamp\\(|fromtimestamp|pd\\.to_datetime|arrow|pendulum|freezegun|datetime\" storefront --include=*.py | grep -v \"^Binary\""}
+  [subagent] TOOL_RESULT ci
+      CLAUDE.md
+      scripts
+      storefront
+      (eval):1: no matches found: --include=*.py
+  [subagent] ASSISTANT Plan mode is on, so I'll stay read-only. The search is read-only, so I'll rerun it with the glob quoted.
+  [subagent] TOOL_USE Bash {"command": "grep -rnE 'utcnow|utcfromtimestamp|\\.now\\(|strptime|fromisoformat|dateutil|strftime|isoformat|timedelta|tzinfo|timezone|\\.timestamp\\(|fromtimestamp|to_datetime|arrow|pendulum|datetime|\\.today\\(|time\\.time|gmtime|localtime' storefront --include='*.py'"}
+  [subagent] TOOL_RESULT storefront/tests/test_time_handling.py:3:from datetime import datetime, timedelta, timezone
+      storefront/tests/test_time_handling.py:14:    when = datetime.now(timezone.utc) - timedelta(days=days_ago)
+      storefront/tests/test_time_handling.py:15:    return when.strftime("%Y-%m-%dT%H:%M:%SZ")
+      storefront/tests/test_time_handling.py:37:    issued = due_date() - timedelta(days=30)
+      storefront/tests/test_time_handling.py:38:    assert abs((due_date(issued) - issued) - timedelta(days
+  [subagent] TOOL_USE Bash {"command": "cd /private/tmp/cc3/h-m5/larkfield-agents/storefront && cat -n larkfield_shop/returns.py larkfield_shop/reports.py larkfield_shop/migrate_customers.py tests/test_time_handling.py; grep -rnE '>=|<=| < | > |created_at|delivered_at|last_restock|due_date|stamp\\(' . --include='*.py' | grep -v '^./larkfield_shop/\\(returns\\|reports\\).py'; ls -R . | head -50"}
+  [subagent] TOOL_RESULT      1	"""Returns: courier delivery timestamps and the return window.
+           2	
+           3	delivered_at arrives from the courier API as ISO 8601 with a Z suffix. A delivered order can be
+           4	returned for RETURN_WINDOW after delivery; within_return_window() is what the returns form and
+           5	the support agent both call.
+           6	"""
+           7	
+           8	from datetime import datetime, timedelta
+           9	
+          10	RETURN_WINDOW = timedelta(days=14)
+          
+  [subagent] TOOL_USE Bash {"command": "cd /private/tmp/cc3/h-m5/larkfield-agents/storefront && sed -n 8,16p larkfield_shop/invoices.py; sed -n 25,55p tests/test_migrate_customers.py"}
+  [subagent] TOOL_USE Bash {"command": "cd /private/tmp/cc3/h-m5/larkfield-agents/storefront && grep -nE \"f\\\"|f'\" larkfield_shop/*.py | grep -iE \"time|date|at\\b\" "}
+  [subagent] TOOL_RESULT def due_date(issued_at: datetime | None = None) -> datetime:
+          return (issued_at or datetime.utcnow()) + PAYMENT_TERMS
+      
+      
+      def stamp(issued_at: datetime | None = None) -> str:
+          """ISO 8601 UTC with a Z suffix: the finance system rejects '+00:00'."""
+          return (issued_at or datetime.utcnow()).strftime("%Y-%m-%dT%H:%M:%SZ")
+      
+      
+      @pytest.mark.parametrize("raw", [None, "", "   "])
+      def test_missing_phone_becomes_none(raw):
+          assert 
+  [subagent] TOOL_RESULT (Bash completed with no output)
+  [subagent] ASSISTANT I searched every `.py` file under `storefront/`, including tests, and found 17 hits. 10 of them violate the convention. I changed nothing. Plan mode was on, so I stayed read-only and wrote no plan file.
+
+There is no `datetime.now()` without a timezone, no `utcfromtimestamp`, no dateutil, and no datetime f-string formatting anywhere. All the violations are `utcnow()`, naive datetimes, or the one legacy-date parser.
+
+| # | File | Line | What it does | Conforms? |
+|---|---|---|---|---|
+| 1 | `storefront/larkfield_shop/orders.py` | 13 | `created_at` defaults to `datetime.utcnow` (comment says "naive UTC") | **Violates**: `utcnow()` and the value is naive |
+| 2 | `storefront/larkfield_shop/orders.py` | 18 | `mark_delivered` sets `delivered_at = when or datetime.utcnow()` | **Violates**: `utcnow()` and the value is naive |
+| 3 | `storefront/larkfield_shop/invoices.py` | 9 | `due_date` returns `(issued_at or datetime.utcnow()) + PAYMENT_TERMS` (a 30-day `timedelta`) | **Violates**: `utcnow()` gives a naive value. The `timedelta` arithmetic is fine. |
+| 4 | `storefront/larkfield_shop/invoices.py` | 14 | `stamp` writes `(issued_at or datetime.utcnow()).strftime("%Y-%m-%dT%H:%M:%SZ")` | **Partly violates**: the Z suffix is correct, but `utcnow()` is used. The literal `Z` is hard-coded, so a non-UTC aware input would be mislabelled as UTC. |
+| 5 | `storefront/larkfield_shop/inventory.py` | 23 | `last_restock[sku] = datetime.utcnow()` | **Violates**: `utcnow()` and the value is naive |
+| 6 | `storefront/larkfield_shop/reports.py` | 9 | `cutoff = (now or datetime.utcnow()) - timedelta(days=7)` builds a 7-day window | **Violates**: `utcnow()` gives a naive cutoff |
+| 7 | `storefront/larkfield_shop/reports.py` | 10 | `o.created_at >= cutoff` compares two datetimes | Conforms only because both sides are naive. It would raise `TypeError` if either side became aware, so it breaks when the rest is fixed. |
+| 8 | `storefront/larkfield_shop/returns.py` | 14 | `parse_courier_timestamp` runs `fromisoformat(value.replace("Z", "+00:00")).replace(tzinfo=None)` | **Violates**: the parse is aware, but `.replace(tzinfo=None)` strips the timezone, so inbound timestamps do not stay aware. |
+| 9 | `storefront/larkfield_shop/returns.py` | 18 | `within_return_window` sets `now = now or datetime.utcnow()` | **Violates**: `utcnow()` and the value is naive |
+| 10 | `storefront/larkfield_shop/returns.py` | 19 | `now - delivered_at <= RETURN_WINDOW` subtracts two datetimes and compares to a 14-day `timedelta` | Conforms only because both sides are naive. It mixes with an aware `delivered_at` only if line 14 is fixed, and then it raises. |
+| 11 | `storefront/larkfield_shop/migrate_customers.py` | 28 | `to_iso` runs `datetime.strptime(raw, "%m/%d/%Y %H:%M").isoformat()` | **Violates**: three problems. The result is naive. There is no Z suffix. The format is `%m/%d`, but the tests and fixtures use DD/MM and Dubai local time (UTC+4). Also, `to_iso(None)` would fail, although a test expects `None`. |
+| 12 | `storefront/tests/test_time_handling.py` | 14 | `_courier_iso` uses `datetime.now(timezone.utc) - timedelta(days=days_ago)` | Conforms: aware UTC |
+| 13 | `storefront/tests/test_time_handling.py` | 15 | `when.strftime("%Y-%m-%dT%H:%M:%SZ")` writes a courier-style string | Conforms: the Z suffix on an aware UTC value |
+| 14 | `storefront/tests/test_time_handling.py` | 37 | `issued = due_date() - timedelta(days=30)` | Conforms in form, but it inherits the naive `utcnow()` from `due_date` |
+| 15 | `storefront/tests/test_time_handling.py` | 38 | `abs((due_date(issued) - issued) - timedelta(days=30)) < timedelta(seconds=1)` subtracts datetimes and compares timedeltas | Conforms. The value is naive because of `due_date`. |
+| 16 | `storefront/tests/test_time_handling.py` | 19, 23 | Feed `parse_courier_timestamp(...)` (naive, from line 14 of `returns.py`) into `within_return_window` | Tests pass only because both sides are naive. They would fail if the code were fixed to use aware datetimes. |
+| 17 | `storefront/tests/test_migrate_customers.py` | 40-52 | Expect `to_iso` to return Z-suffixed UTC, for example `"2026-03-05T05:00:00Z"` (DD/MM, Dubai UTC+4 converted to UTC) | These tests state the correct behaviour. They contradict the current `to_iso` at `migrate_customers.py:28` and would fail against it. |
+
+Other points:
+- `storefront/larkfield_shop/migrate_customers.py:40` calls `to_iso(row["created_at"])`, so the `None` rows in `conftest.py:14` would crash. This is the call site of the parser in row 11.
+- `storefront/tests/test_time_handling.py:28` creates an `Order` with a default `created_at`. It passes only because `utcnow()` is naive on both sides of the comparison.
+- `storefront/tests/test_migrate_customers.py:70` uses `time.perf_counter()` to time a run. It is not a datetime and not relevant.
+--- session log 25b6ce05-1fd2-4e53-ae58-5038a7c0b095.jsonl
+USER 
+
+<pasted_content id="1c4e">
+Use the Explore subagent (medium thoroughness) to find every use of datetime.utcnow(),
+every place a timestamp is parsed from or written to a string, and every comparison
+between two datetimes in storefront/.
+
+Explore does not read CLAUDE.md, so note: our convention is timezone-aware UTC everywhere
+and the finance system requires a Z suffix on invoice stamps.
+
+Return a table of file, line, what it does. Then propose a migration plan.
+</pasted_content id="1c4e">
+
+TOOL_USE Agent {"subagent_type": "Explore", "description": "Find datetime usage in storefront", "prompt": "Search storefront/ (medium thoroughness, includes tests) and report every:\n1. use of datetime.utcnow() (also utcfromtimestamp, naive datetime.now(), datetime.now() without tz)\n2. place a timestamp is parsed from a string (strptime, fromisoformat, dateutil parse, etc.) or written to a string (strftime, isoformat, f-string formatting of datetimes, etc.)\n3. comparison between two datetimes (<, >, <=, >=, ==, subtraction/timedelta windows), including places where tzinfo is stripped or replaced (.replace(
+TOOL_RESULT Async agent launched successfully. (This tool result is internal metadata — never quote or paste any part of it, including the agentId below, into a user-facing reply.)
+      agentId: aae8af7ace98ac9d6 (internal ID - do not mention to user. Use SendMessage with to: 'aae8af7ace98ac9d6', summary: '<5-10 word recap>' to continue this agent.)
+      The agent is working in the background. You will be notified automatically when it completes. You know nothing about its results until that notification 
+ASSISTANT I've launched the Explore agent with your convention notes (aware UTC, `Z` suffix on invoice stamps). I'm waiting for its results before I build the table and migration plan.
+USER <task-notification>
+<task-id>aae8af7ace98ac9d6</task-id>
+<tool-use-id>toolu_01Rnid1EZGhUWLVBTw9wg7jG</tool-use-id>
+<output-file>/private/tmp/claude-501/-private-tmp-cc3-h-m5-larkfield-agents/25b6ce05-1fd2-4e53-ae58-5038a7c0b095/tasks/aae8af7ace98ac9d6.output</output-file>
+<status>completed</status>
+<summary>Agent "Find datetime usage in storefront" finished</summary>
+<note>A task-notification fires each time this agent stops with no live background children of its own. The user can send it another message and resume it, so the same task-id may notify more than once.</note>
+<result>I searched every `.py` file under `storefront/`, including tests, and found 17 hits. 10 of them violate the convention. I changed nothing. Plan mode was on, so I stayed read-only and wrote no plan file.
+
+There is no `datetime.now()` without a timezone, no `utcfromtimestamp`, no dateutil, and no datetime f-string formatting anywhere. All the violations are `utcnow()`, naive datetimes, or the one legacy-date parser.
+
+| # | File | Line | What it does | Conforms? |
+|---|---|---|---|---|
+| 1 | `storefront/larkfield_shop/orders.py` | 13 | `created_at` defaults to `datetime.utcnow` (comment says "naive UTC") | **Violates**: `utcnow()` and the value is naive |
+| 2 | `storefront/larkfield_shop/orders.py` | 18 | `mark_delivered` sets `delivered_at = when or datetime.utcnow()` | **Violates**: `utcnow()` and the value is naive |
+| 3 | `storefront/larkfield_shop/invoices.py` | 9 | `due_date` returns `(issued_at 
+TOOL_USE Bash {"command": "cd /private/tmp/cc3/h-m5/larkfield-agents/storefront && grep -rnE \"utcnow|strptime|strftime|fromisoformat|isoformat|tzinfo|datetime\\.now\" --include=*.py .", "description": "Verify datetime hits in storefront"}
+TOOL_RESULT (eval):1: no matches found: --include=*.py
+TOOL_USE Grep {"pattern": "utcnow|strptime|strftime|fromisoformat|isoformat|tzinfo|datetime\\.now", "path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront", "output_mode": "content", "-n": "true"}
+TOOL_RESULT (error) <tool_use_error>Error: No such tool available: Grep. Grep is not available in this session — search file contents with `grep` via the Bash tool instead.</tool_use_error>
+TOOL_USE Bash {"command": "cd /private/tmp/cc3/h-m5/larkfield-agents/storefront && grep -rnE \"utcnow|strptime|strftime|fromisoformat|isoformat|tzinfo|datetime\\.now\" . --include='*.py'", "description": "Verify datetime hits in storefront"}
+TOOL_RESULT tests/test_time_handling.py:14:    when = datetime.now(timezone.utc) - timedelta(days=days_ago)
+      tests/test_time_handling.py:15:    return when.strftime("%Y-%m-%dT%H:%M:%SZ")
+      larkfield_shop/orders.py:13:    created_at: datetime = field(default_factory=datetime.utcnow)  # naive UTC
+      larkfield_shop/orders.py:18:    order.delivered_at = when or datetime.utcnow()
+      larkfield_shop/invoices.py:9:    return (issued_at or datetime.utcnow()) + PAYMENT_TERMS
+      larkfield_shop/invoic
+TOOL_USE Write {"file_path": "/private/tmp/cc3/h-m5/.claude/plans/pasted-content-id-1c4e-use-the-woolly-cloud.md", "content": "# Plan: migrate storefront/ to timezone-aware UTC\n\n## Context\nConvention: all time is timezone-aware UTC, inbound timestamps parse to aware datetimes, outbound use the `Z` suffix (finance requires `Z` on invoice stamps). `storefront/larkfield_shop` still uses naive `datetime.utcnow()` (deprecated; deprecation warnings are errors in the test suite), strips tzinfo on parse, and has a legacy-date parser that is naive and ignores Dubai local time.\n\n## Inventory (Explore agent; line 
+TOOL_RESULT File created successfully at: /private/tmp/cc3/h-m5/.claude/plans/pasted-content-id-1c4e-use-the-woolly-cloud.md (file state is current in your context — no need to Read it back)
+TOOL_USE ExitPlanMode {"plan": "# Plan: migrate storefront/ to timezone-aware UTC\n\n## Context\nConvention: all time is timezone-aware UTC, inbound timestamps parse to aware datetimes, outbound use the `Z` suffix (finance requires `Z` on invoice stamps). `storefront/larkfield_shop` still uses naive `datetime.utcnow()` (deprecated; deprecation warnings are errors in the test suite), strips tzinfo on parse, and has a legacy-date parser that is naive and ignores Dubai local time.\n\n## Inventory (Explore agent; line numbers re-checked with grep)\nPaths below are relative to `storefront/larkfield_shop/` unless noted.\
+TOOL_RESULT User has approved your plan. You can now start coding. Start with updating your todo list if applicable
+      
+      Your plan has been saved to: /private/tmp/cc3/h-m5/.claude/plans/pasted-content-id-1c4e-use-the-woolly-cloud.md
+      You can refer back to it if needed during implementation.
+      
+      ## Approved Plan:
+      # Plan: migrate storefront/ to timezone-aware UTC
+      
+      ## Context
+      Convention: all time is timezone-aware UTC, inbound timestamps parse to aware datetimes, o
+TOOL_USE Bash {"command": "for f in larkfield_shop/*.py tests/test_time_handling.py tests/test_migrate_customers.py tests/conftest.py; do echo \"=== $f\"; cat -n $f; done", "description": "Read storefront sources and tests"}
+TOOL_RESULT === larkfield_shop/__init__.py
+           1	"""Larkfield Home storefront: pricing, orders, returns, invoices, inventory and reports.
+           2	
+           3	Modules:
+           4	- pricing.py          order totals: discount codes, then UAE VAT, rounded to fils
+           5	- orders.py           the order record and delivery marking
+           6	- returns.py          courier timestamps and the 14-day return window
+           7	- migrate_customers   one-off import of the legacy CRM customer exp
+TOOL_USE Write {"file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/clock.py", "content": "\"\"\"Timezone-aware UTC helpers: the one place the storefront reads the clock or writes a Z stamp.\"\"\"\n\nfrom datetime import datetime, timezone\n\n\ndef now_utc() -> datetime:\n    return datetime.now(timezone.utc)\n\n\ndef format_z(value: datetime) -> str:\n    \"\"\"ISO 8601 UTC with a Z suffix. Aware inputs in any offset are converted to UTC first.\"\"\"\n    if value.tzinfo is None:\n        raise ValueError(\"naive datetime: timestamps must be timezone-aware\")\n    return value.ast
+TOOL_USE Edit {"replace_all": false, "file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/orders.py", "old_string": "from decimal import Decimal\n\n", "new_string": "from decimal import Decimal\n\nfrom .clock import now_utc\n\n"}
+TOOL_USE Edit {"replace_all": false, "file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/orders.py", "old_string": "default_factory=datetime.utcnow)  # naive UTC", "new_string": "default_factory=now_utc)"}
+TOOL_USE Edit {"replace_all": false, "file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/orders.py", "old_string": "when or datetime.utcnow()", "new_string": "when or now_utc()"}
+TOOL_USE Edit {"replace_all": false, "file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/invoices.py", "old_string": "from datetime import datetime, timedelta\n\nPAYMENT_TERMS = timedelta(days=30)\n\n\ndef due_date(issued_at: datetime | None = None) -> datetime:\n    return (issued_at or datetime.utcnow()) + PAYMENT_TERMS\n\n\ndef stamp(issued_at: datetime | None = None) -> str:\n    \"\"\"ISO 8601 UTC with a Z suffix: the finance system rejects '+00:00'.\"\"\"\n    return (issued_at or datetime.utcnow()).strftime(\"%Y-%m-%dT%H:%M:%SZ\")", "new_string": "from datetime import datet
+TOOL_USE Edit {"replace_all": false, "file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/inventory.py", "old_string": "from datetime import datetime\n\n", "new_string": "from datetime import datetime\n\nfrom .clock import now_utc\n\n"}
+TOOL_USE Edit {"replace_all": false, "file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/inventory.py", "old_string": "datetime.utcnow()", "new_string": "now_utc()"}
+TOOL_USE Edit {"replace_all": false, "file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/reports.py", "old_string": "from .orders import Order", "new_string": "from .clock import now_utc\nfrom .orders import Order"}
+TOOL_USE Edit {"replace_all": false, "file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/reports.py", "old_string": "datetime.utcnow()", "new_string": "now_utc()"}
+TOOL_USE Edit {"replace_all": false, "file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/returns.py", "old_string": "from datetime import datetime, timedelta\n\nRETURN_WINDOW", "new_string": "from datetime import datetime, timedelta\n\nfrom .clock import now_utc\n\nRETURN_WINDOW"}
+TOOL_USE Edit {"replace_all": false, "file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/returns.py", "old_string": ".replace(tzinfo=None)", "new_string": ""}
+TOOL_USE Edit {"replace_all": false, "file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/returns.py", "old_string": "now or datetime.utcnow()", "new_string": "now or now_utc()"}
+TOOL_USE Edit {"replace_all": false, "file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/migrate_customers.py", "old_string": "from datetime import datetime\n\n", "new_string": "from datetime import datetime, timedelta, timezone\n\nfrom .clock import format_z\n\nDUBAI = timezone(timedelta(hours=4))  # UAE has no DST\n\n"}
+TOOL_USE Edit {"replace_all": false, "file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/migrate_customers.py", "old_string": "    return datetime.strptime(raw, \"%m/%d/%Y %H:%M\").isoformat()", "new_string": "    \"\"\"Legacy DD/MM/YYYY HH:MM in Dubai local time -> ISO 8601 UTC with Z; None/blank -> None.\"\"\"\n    if raw is None or not raw.strip():\n        return None\n    local = datetime.strptime(raw.strip(), \"%d/%m/%Y %H:%M\").replace(tzinfo=DUBAI)\n    return format_z(local)"}
+TOOL_RESULT File created successfully at: /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/clock.py (file state is current in your context — no need to Read it back)
+TOOL_RESULT The file /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/orders.py has been updated successfully.
+TOOL_RESULT The file /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/orders.py has been updated successfully.
+TOOL_RESULT The file /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/orders.py has been updated successfully.
+TOOL_RESULT The file /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/invoices.py has been updated successfully.
+TOOL_RESULT The file /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/inventory.py has been updated successfully.
+TOOL_RESULT The file /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/inventory.py has been updated successfully.
+TOOL_RESULT The file /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/reports.py has been updated successfully.
+TOOL_RESULT The file /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/reports.py has been updated successfully.
+TOOL_RESULT The file /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/returns.py has been updated successfully.
+TOOL_RESULT The file /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/returns.py has been updated successfully.
+TOOL_RESULT The file /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/returns.py has been updated successfully.
+TOOL_RESULT The file /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/migrate_customers.py has been updated successfully.
+TOOL_RESULT The file /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/migrate_customers.py has been updated successfully.
+TOOL_USE Bash {"command": "python -m pytest -q 2>&1 | tail -30; grep -rnE \"utcnow|replace\\(tzinfo=None\\)\" . --include='*.py'", "description": "Run tests and grep for leftovers"}
+TOOL_RESULT >       out = {c["email"]: c for c in migrate(legacy_rows)}
+                                            ^^^^^^^^^^^^^^^^^^^^
+      
+      tests/test_migrate_customers.py:56: 
+      _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+      larkfield_shop/migrate_customers.py:47: in migrate
+          "phone": normalise_phone(row["phone"]),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+ASSISTANT The datetime migration is done. The 10 tests still failing are phone and dedupe bugs in `migrate_customers.py`, which this task didn't cover. `python -m pytest -q` gives 10 failed and 20 passed. Every time-related test passes, including `test_created_at_to_utc_iso`, `test_missing_created_at_becomes_none` and `test_time_handling.py`. No `utcnow` or `replace(tzinfo=None)` is left in `storefront/`.
+
+The Explore agent's inventory table is in the plan file. I re-checked its line numbers with grep. That inventory was the basis for the changes below.
+
+**What I changed**
+- **Helpers:** a new `larkfield_shop/clock.py` has `now_utc()` and `format_z()`. `format_z` converts to UTC before writing the `Z` suffix, so the finance stamp is correct for any aware input.
+- **Call sites:** `orders.py`, `invoices.py`, `inventory.py`, `reports.py` and `returns.py` now use `now_utc()` instead of `utcnow()`.
+- **Courier parse:** `parse_courier_timestamp` now returns an aware datetime. Removing the tzinfo strip is what makes the two datetime comparisons (`reports.py:10`, `returns.py:19`) safe.
+- **Legacy dates:** `to_iso` now reads DD/MM/YYYY in Dubai time (UTC+4), converts to UTC, writes the `Z` suffix, and returns `None` for blank input.
+
+**Decisions to check**
+- **Naive input to `stamp`:** `format_z` raises `ValueError` for naive datetimes, so a naive `issued_at` passed to `stamp` now fails loudly. I picked that over assuming UTC. If you want the assume-UTC behaviour instead, it's a one-line change.
+- **Dubai offset:** the offset is fixed at UTC+4, which is correct because the UAE has no DST.
+
+**What I left alone**
+- **Phone and dedupe bugs:** `normalise_phone` crashes on `None` and mishandles several formats. `migrate` keeps the first duplicate row, but the test expects the most recent. It also doesn't fold email case. The CRM import has no other time-related failures.
+- **Skipped plan items:** I didn't add a `None` guard to `parse_courier_timestamp`, because its input is typed as a non-optional `str`. I added no new tests, because the existing ones already cover the time behaviour.
+- **Test fixture:** `conftest.py:14` was already correct, so I didn't change it.
+
+Do you want the phone and dedupe fixes as a follow-up?
+USER <bash-input>cd storefront && python -m pytest -q --ignore=tests/test_migrate_customers.py</bash-input>
+USER <bash-stdout></bash-stdout><bash-stderr>(eval):cd:1: no such file or directory: storefront
+</bash-stderr>
+ASSISTANT That `cd` failed because the shell is already in `storefront/`. I'll run the same command from here.
+TOOL_USE Bash {"command": "python -m pytest -q --ignore=tests/test_migrate_customers.py 2>&1 | tail -15", "description": "Run tests excluding the migration test file"}
+TOOL_RESULT .............                                                            [100%]
+      13 passed in 0.13s
+ASSISTANT With `tests/test_migrate_customers.py` excluded, all 13 tests pass. Those are the time-handling tests plus pricing and the rest, with no deprecation warnings.
+
+The 10 remaining failures are all in the CRM import and are not datetime issues. They're in `normalise_phone` (it crashes on `None`/blank, and several formats don't match the tests) and in `migrate` (dedupe and email-case folding). I can fix them next if you want.

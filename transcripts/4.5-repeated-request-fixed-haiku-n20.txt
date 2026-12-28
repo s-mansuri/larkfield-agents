@@ -1,0 +1,4 @@
+MODE: LIVE claude-haiku-5-5, 20 runs per case
+
+=== prompt: calibrated ===
+  repeated_request  20/20 pass

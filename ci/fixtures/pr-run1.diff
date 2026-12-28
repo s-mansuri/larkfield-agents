@@ -1,0 +1,67 @@
+diff --git a/storefront/larkfield_shop/loyalty.py b/storefront/larkfield_shop/loyalty.py
+new file mode 100644
+index 0000000..4425e47
+--- /dev/null
++++ b/storefront/larkfield_shop/loyalty.py
+@@ -0,0 +1,22 @@
++"""Loyalty points: 1 point per AED 10 spent, valid for one year."""
++
++from datetime import datetime, timedelta
++
++POINT_VALUE_AED = 0.05
++VALIDITY = timedelta(days=365)
++
++
++def points_for(total: float) -> int:
++    return int(total // 10)
++
++
++def points_value(points: int) -> float:
++    return points * POINT_VALUE_AED
++
++
++def award(total: float) -> dict:
++    return {"points": points_for(total), "expires_at": datetime.utcnow() + VALIDITY}
++
++
++def redeem_code(code: str | None) -> str:
++    return code.strip().upper()
+diff --git a/storefront/larkfield_shop/tools_catalogue.py b/storefront/larkfield_shop/tools_catalogue.py
+index 2508a4d..b6fbd78 100644
+--- a/storefront/larkfield_shop/tools_catalogue.py
++++ b/storefront/larkfield_shop/tools_catalogue.py
+@@ -22,3 +22,12 @@ def get_product(sku: str) -> dict:
+     if product is None:
+         return {"error": "product not found"}
+     return {"isError": False, **product}
++
++
++def search_products(query: str) -> dict:
++    """Case-insensitive name search for the support agent."""
++    q = query.strip().lower()
++    hits = [p for p in CATALOGUE.values() if q in p["name"].lower()]
++    if not hits:
++        return {"error": "no results"}
++    return {"isError": False, "results": hits}
+diff --git a/storefront/tests/test_loyalty.py b/storefront/tests/test_loyalty.py
+new file mode 100644
+index 0000000..aae03e2
+--- /dev/null
++++ b/storefront/tests/test_loyalty.py
+@@ -0,0 +1,16 @@
++from decimal import Decimal
++
++from larkfield_shop.loyalty import points_for, points_value
++from larkfield_shop.pricing import order_total
++
++
++def test_points_for_whole_tens():
++    assert points_for(149.99) == 14
++
++
++def test_points_value():
++    assert points_value(100) == 5.0
++
++
++def test_order_total_without_code():
++    assert order_total(Decimal("200.00")) == Decimal("210.00")

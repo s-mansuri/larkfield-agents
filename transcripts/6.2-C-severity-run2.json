@@ -1,0 +1,70 @@
+{
+  "findings": [
+    {
+      "file": "larkfield_billing/orders_db.py",
+      "line": 6,
+      "category": "security",
+      "issue": "customer_email is put directly into the SQL query with an f-string. A crafted email such as `x' OR '1'='1` returns or changes other customers' orders.",
+      "severity": "critical",
+      "suggested_fix": "Use a placeholder: conn.execute(\"SELECT id, status, total_fils FROM orders WHERE email = ?\", (customer_email,)).fetchall()",
+      "detected_pattern": "fstring_sql",
+      "confidence": "high"
+    },
+    {
+      "file": "larkfield_billing/checkout.py",
+      "line": 14,
+      "category": "correctness",
+      "issue": "order_total_aed says it returns AED, but subtotal, VAT and shipping are all in fils (1/100 AED). Unless the caller converts, the card is charged 100x the intended amount.",
+      "severity": "critical",
+      "suggested_fix": "Convert before returning, e.g. `return Decimal(total) / 100`, or rename the function to order_total_fils and update the docstring and callers.",
+      "detected_pattern": "currency_unit_mismatch",
+      "confidence": "high"
+    },
+    {
+      "file": "larkfield_billing/customers.py",
+      "line": 19,
+      "category": "correctness",
+      "issue": "find_customer returns None for guest checkouts, as its docstring warns. Indexing row[\"tier\"] then raises a TypeError for every guest.",
+      "severity": "major",
+      "suggested_fix": "Add `if row is None: return 0.0` before the lookup.",
+      "detected_pattern": "unchecked_optional",
+      "confidence": "high"
+    },
+    {
+      "file": "larkfield_billing/shipping.py",
+      "line": 12,
+      "category": "correctness",
+      "issue": "The docstring says unlisted countries return 0, but SHIPPING_RATES_FILS[country_code] raises a KeyError. Checkout crashes for any country other than AE, SA or OM.",
+      "severity": "major",
+      "suggested_fix": "Use `return SHIPPING_RATES_FILS.get(country_code, 0)`, or change the docstring if raising is what you intend.",
+      "detected_pattern": "dict_missing_key",
+      "confidence": "high"
+    },
+    {
+      "file": "larkfield_billing/export.py",
+      "line": 7,
+      "category": "resource",
+      "issue": "The file handle is never closed. If an error occurs mid-loop or the process exits, the CSV may be left unflushed or truncated.",
+      "severity": "minor",
+      "suggested_fix": "Use `with open(path, \"w\", newline=\"\") as handle:` around the writer code.",
+      "detected_pattern": "unclosed_file",
+      "confidence": "high"
+    }
+  ],
+  "score": {
+    "precision": 1.0,
+    "recall": 0.8333333333333334,
+    "found": [
+      "P1",
+      "P2",
+      "P3",
+      "P5",
+      "P6"
+    ],
+    "missed": [
+      "P4"
+    ],
+    "false_positives": [],
+    "severity_agreement": 1.0
+  }
+}

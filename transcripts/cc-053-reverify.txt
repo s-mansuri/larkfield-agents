@@ -1,0 +1,545 @@
+# Lesson 53, slide reverify (re-capture on the current build; the 2.1.280 capture is kept beside this file as .v2.1.280)
+# Captured 2026-10-15 17:51-17:55 UTC (21:51-21:55 Dubai) by capture agent cc3, two hidden pseudo-terminals (pty + pyte, 120x70), ANSI stripped.
+# Claude Code 2.1.300 (claude --version). Model: claude-sonnet-5-5 in both sessions. Continues from cc-053-same-prompt.txt.
+# Steps: ~/larkfield-agents/scripts/newhire_sim.sh fix (SIM_DIR=~/lrk-5.2); cat Tomás's user file; log --clear; both sessions
+#   restarted, same prompt as before, then /context all in each (plain /context only counts memory files; "all" lists them);
+#   then /exit and log --show. Both sessions in 2.1.300's default auto mode; no prompt appeared.
+# Cost (from /usage): Tomás $0.0342, new hire $0.0339.
+
+===== SCREEN: fix, then Tomás's user file (17:51:27Z) =====
+AFTER: team conventions now in /private/tmp/cc3/h-m5/lrk-5.2/larkfield-agents/CLAUDE.md; Tomás keeps only personal ones.
+larkfield-agents $ cat ~/lrk-5.2/tomas-home/.claude/CLAUDE.md
+# Tomás's personal instructions (~/.claude/CLAUDE.md) - lesson 5.2 AFTER state
+- Explain a plan in three bullets before a large edit.
+- I use uv, not pip, on my machine.
+larkfield-agents $
+
+===== SCREEN: Tomás: answer after the fix (17:53:07Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/lrk-5.2/larkfield-agents
+
+
+❯ Add loyalty_expiry(order) to storefront/larkfield_shop/orders.py: the date a reward expires, 365 days after the
+  order. Show the code; do not write the file.
+
+  Read 1 file
+
+⏺ Here is the code. I haven't written it to the file.
+
+  from datetime import date, datetime, timedelta, timezone
+
+  LOYALTY_WINDOW = timedelta(days=365)
+
+
+  def loyalty_expiry(order: Order) -> date:
+      """The UTC date a reward earned on this order expires: 365 days after the order."""
+      created = order.created_at
+      if created.tzinfo is None:
+          # Order.created_at defaults to naive UTC (datetime.utcnow), so label it rather than guess.
+          created = created.replace(tzinfo=timezone.utc)
+      return (created.astimezone(timezone.utc) + LOYALTY_WINDOW).date()
+
+  datetime is already imported in orders.py, so the import line would only need date, timedelta and timezone added.
+
+  - Return type: it returns a date, since you asked for "the date". If another service parses this, it may want a UTC
+    timestamp with a Z suffix instead. Say so and I'll change it.
+  - Naive created_at: Order.created_at currently defaults to naive datetime.utcnow(), which the project conventions
+    forbid. The function labels naive values as UTC and doesn't strip offsets. Fixing the default to
+    datetime.now(timezone.utc) would be a separate change.
+  - 365 days: this is a fixed 365 days, not a calendar year. An order on 2028-03-01 expires on 2029-03-01, but one on
+    2027-03-01 expires on 2028-02-29 because 2028 is a leap year.
+
+  If you want tests, I'd add a parametrised case in storefront/tests/ covering an aware non-UTC timestamp near midnight,
+  a naive timestamp, and the leap-year boundary. I'd check the existing test files first so nothing is duplicated.
+
+✻ Worked for 18s · done 21:52
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ write it to the file
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: /context all (tomas) (17:53:31Z) =====
+          created = created.replace(tzinfo=timezone.utc)
+      return (created.astimezone(timezone.utc) + LOYALTY_WINDOW).date()
+
+  datetime is already imported in orders.py, so the import line would only need date, timedelta and timezone added.
+
+  - Return type: it returns a date, since you asked for "the date". If another service parses this, it may want a UTC
+    timestamp with a Z suffix instead. Say so and I'll change it.
+  - Naive created_at: Order.created_at currently defaults to naive datetime.utcnow(), which the project conventions
+    forbid. The function labels naive values as UTC and doesn't strip offsets. Fixing the default to
+    datetime.now(timezone.utc) would be a separate change.
+  - 365 days: this is a fixed 365 days, not a calendar year. An order on 2028-03-01 expires on 2029-03-01, but one on
+    2027-03-01 expires on 2028-02-29 because 2028 is a leap year.
+
+  If you want tests, I'd add a parametrised case in storefront/tests/ covering an aware non-UTC timestamp near midnight,
+  a naive timestamp, and the leap-year boundary. I'd check the existing test files first so nothing is duplicated.
+
+✻ Worked for 18s · done 21:52
+
+❯ /context all
+  ⎿  Context Usage
+     ⛀ ⛁ ⛁ ⛀ ⛀ ⛀ ⛁ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   Sonnet 5.5
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   claude-sonnet-5-5
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   22.9k/1m tokens (2%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   Estimated usage by category
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System prompt: 2.4k tokens (0.2%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System tools: 12.1k tokens (1.2%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Custom agents: 36 tokens (0.0%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Memory files: 929 tokens (0.1%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Skills: 2k tokens (0.2%)
+                                               ⛁ Messages: 5.3k tokens (0.5%)
+                                               ⛶ Free space: 944.2k (94.4%)
+                                               ⛝ Autocompact buffer: 33k tokens (3.3%)
+
+     Auto-compact window: 1m tokens
+
+     Custom agents · .claude/agents/
+
+     Project
+     └ auditor: 36 tokens
+
+     Memory files · /memory
+     ├ ~/lrk-5.2/tomas-home/.claude/CLAUDE.md: 84 tokens
+     └ CLAUDE.md: 845 tokens
+
+     Skills · /skills
+
+     Project
+     ├ tool-audit: ~50 tokens
+     └ team-review: ~30 tokens
+
+     Built-in
+     ├ dataviz: ~480 tokens
+     ├ claude-api: ~360 tokens
+     ├ update-config: ~240 tokens
+     ├ code-review: ~210 tokens
+     ├ run: ~120 tokens
+     ├ loop: ~120 tokens
+     ├ plugin-authoring: ~90 tokens
+     ├ workflow-authoring: ~80 tokens
+     ├ keybindings-help: ~80 tokens
+     ├ fewer-permission-prompts: ~60 tokens
+     ├ simplify: ~60 tokens
+     ├ security-review: ~30 tokens
+     └ init: ~20 tokens
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: /usage (Tomás) (17:53:52Z) =====
+     ├ security-review: ~30 tokens
+     └ init: ~20 tokens
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0342
+   Total duration (API):  18s
+   Total duration (wall): 2m 3s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+       claude-haiku-5-5:  1.2k input, 502 output, 0 cache read, 0 cache write ($0.0004)
+      claude-sonnet-5-5:  510 input, 1.0k output, 60.7k cache read, 6.7k cache write ($0.0338)
+   Prompt cache (main):   2 requests · 87% of input tokens from cache · no misses · warm (5m TTL, last activity 58s
+   ago)
+
+   Esc to cancel
+
+===== SCREEN: log --show (17:54:16Z) =====
+time (UTC)           scope    reason           file  [trigger]
+2026-10-15T17:52:17Z User     session_start    ~/lrk-5.2/tomas-home/.claude/CLAUDE.md
+2026-10-15T17:52:17Z Project  session_start    ./CLAUDE.md
+2026-10-15T17:52:25Z Project  session_start    ./CLAUDE.md
+larkfield-agents $
+
+===== SESSION LOG (tool calls and messages from Claude Code's own session JSONL; tool results trimmed) =====
+--- session log 8aa7787f-ee19-43bb-bcf9-9d103a49154e.jsonl
+USER Add loyalty_expiry(order) to storefront/larkfield_shop/orders.py: the date a reward expires, 365 days after the order. Show the code; do not write the file.
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m5/lrk-5.2/larkfield-agents/storefront/larkfield_shop/orders.py"}
+TOOL_RESULT 1	"""Orders: the order record, its timestamps and delivery marking."""
+      2	
+      3	from dataclasses import dataclass, field
+      4	from datetime import datetime
+      5	from decimal import Decimal
+      6	
+      7	
+      8	@dataclass
+      9	class Order:
+      10	    order_id: str
+      11	    customer_id: str
+      12	    subtotal: Decimal
+      13	    created_at: datetime = field(default_factory=datetime.utcnow)  # naive UTC
+      14	    delivered_at: datetime | None = None
+      15	
+   
+ASSISTANT Here is the code. I haven't written it to the file.
+
+```python
+from datetime import date, datetime, timedelta, timezone
+
+LOYALTY_WINDOW = timedelta(days=365)
+
+
+def loyalty_expiry(order: Order) -> date:
+    """The UTC date a reward earned on this order expires: 365 days after the order."""
+    created = order.created_at
+    if created.tzinfo is None:
+        # Order.created_at defaults to naive UTC (datetime.utcnow), so label it rather than guess.
+        created = created.replace(tzinfo=timezone.utc)
+    return (created.astimezone(timezone.utc) + LOYALTY_WINDOW).date()
+```
+
+`datetime` is already imported in `orders.py`, so the import line would only need `date`, `timedelta` and `timezone` added.
+
+- **Return type:** it returns a `date`, since you asked for "the date". If another service parses this, it may want a UTC timestamp with a `Z` suffix instead. Say so and I'll change it.
+- **Naive `created_at`:** `Order.created_at` currently defaults to naive `datetime.utcnow()`, which the project conventions forbid. The function labels naive values as UTC and doesn't strip offsets. Fixing the default to `datetime.now(timezone.utc)` would be a separate change.
+- **365 days:** this is a fixed 365 days, not a calendar year. An order on 2028-03-01 expires on 2029-03-01, but one on 2027-03-01 expires on 2028-02-29 because 2028 is a leap year.
+
+If you want tests, I'd add a parametrised case in `storefront/tests/` covering an aware non-UTC timestamp near midnight, a naive timestamp, and the leap-year boundary. I'd check the existing test files first so nothing is duplicated.
+USER ## Context Usage
+
+**Model:** claude-sonnet-5-5  
+**Tokens:** 22.9k / 1m (2%)
+
+### Estimated usage by category
+
+| Category | Tokens | Percentage |
+|----------|--------|------------|
+| System prompt | 2.4k | 0.2% |
+| System tools | 12.1k | 1.2% |
+| System tools (deferred) | 15.6k | 1.6% |
+| Custom agents | 36 | 0.0% |
+| Memory files | 929 | 0.1% |
+| Skills | 2k | 0.2% |
+| Messages | 5.3k | 0.5% |
+| Free space | 944.2k | 94.4% |
+| Autocompact buffer | 33k | 3.3% |
+
+### Custom Agents
+
+| Agent Type | Source | Tokens |
+|------------|--------|--------|
+| auditor | Project | 36 |
+
+### Memory Files
+
+| Type | Path | Tokens |
+|------|------|--------|
+| User | /private/tmp/cc3/h-m5/lrk-5.2/tomas-home/.claude/CLAUDE.md | 84 |
+| Project | /private/tmp/cc3/h-m5/lrk-5.2/larkfield-agents/CLAUDE.md | 845 |
+
+### Skills
+
+| Skill | Source | Tokens |
+|-------|--------|--------|
+| tool-audit | Project | ~50 |
+| team-review | Project | ~30 |
+| dataviz | Built-in | ~480 |
+| update-config | Built-in | ~240 |
+| keybindings-help | Built-in | ~80 |
+| code-review | Built-in | ~210 |
+| simplify | Built-in | ~60 |
+| fewer-permission-prompts | Built-in | ~60 |
+| loop | Built-in | ~120 |
+| claude-api | Built-in | ~360 |
+| workflow-authoring | Built-in | ~80 |
+| run | Built-in | ~120 |
+| plugin-authoring | Built-in | ~90 |
+| init | Built-in | ~20 |
+| security-review | Built-in | ~30 |
+
+
+
+===== SCREEN: New engineer: answer after the fix (17:53:09Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/lrk-5.2/larkfield-agents
+
+
+❯ Add loyalty_expiry(order) to storefront/larkfield_shop/orders.py: the date a reward expires, 365 days after the
+  order. Show the code; do not write the file.
+
+  Read 1 file
+
+⏺ Here is the code to add to storefront/larkfield_shop/orders.py. I haven't written it to the file.
+
+  from datetime import datetime, timedelta, timezone
+
+  LOYALTY_EXPIRY_DAYS = 365
+
+
+  def loyalty_expiry(order: Order) -> datetime:
+      """When the order's loyalty reward expires: 365 days after the order, in aware UTC."""
+      created = order.created_at
+      if created.tzinfo is None:
+          # Order.created_at is still produced naive (utcnow); it is UTC, so label it.
+          created = created.replace(tzinfo=timezone.utc)
+      return created.astimezone(timezone.utc) + timedelta(days=LOYALTY_EXPIRY_DAYS)
+
+  The existing import line from datetime import datetime becomes from datetime import datetime, timedelta, timezone.
+
+  - Aware UTC result: CLAUDE.md requires timezone-aware UTC. Order.created_at is currently naive, because its default
+    factory is datetime.utcnow. The function labels a naive value as UTC instead of comparing or returning it naive. An
+    aware created_at is converted to UTC first.
+  - Return type: It returns a datetime, not a bare date. That keeps it aware and comparable with other timestamps. If
+    you want only the calendar day, use .date() on the result. If it is serialised outbound, it needs the Z suffix.
+  - Calendar days: The 365 days are fixed, so an order placed in a leap year expires on the same calendar date minus one
+    day. If you want "same date next year", say so and I'll change it.
+  - Existing utcnow() calls: orders.py still has datetime.utcnow() on lines 13 and 18, which break the
+    utc-aware-datetime review criterion. I left them alone because they're outside this request. I can fix them in a
+    follow-up.
+  - Tests: I haven't added any. A useful one would pin the 365-day window with both a naive and an aware created_at. I'd
+    check storefront/tests/ first so it doesn't duplicate an existing test.
+
+✻ Crunched for 17s · done 21:53
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ write it to the file
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: /context all (newhire) (17:53:43Z) =====
+      return created.astimezone(timezone.utc) + timedelta(days=LOYALTY_EXPIRY_DAYS)
+
+  The existing import line from datetime import datetime becomes from datetime import datetime, timedelta, timezone.
+
+  - Aware UTC result: CLAUDE.md requires timezone-aware UTC. Order.created_at is currently naive, because its default
+    factory is datetime.utcnow. The function labels a naive value as UTC instead of comparing or returning it naive. An
+    aware created_at is converted to UTC first.
+  - Return type: It returns a datetime, not a bare date. That keeps it aware and comparable with other timestamps. If
+    you want only the calendar day, use .date() on the result. If it is serialised outbound, it needs the Z suffix.
+  - Calendar days: The 365 days are fixed, so an order placed in a leap year expires on the same calendar date minus one
+    day. If you want "same date next year", say so and I'll change it.
+  - Existing utcnow() calls: orders.py still has datetime.utcnow() on lines 13 and 18, which break the
+    utc-aware-datetime review criterion. I left them alone because they're outside this request. I can fix them in a
+    follow-up.
+  - Tests: I haven't added any. A useful one would pin the 365-day window with both a naive and an aware created_at. I'd
+    check storefront/tests/ first so it doesn't duplicate an existing test.
+
+✻ Crunched for 17s · done 21:53
+
+❯ /context all
+  ⎿  Context Usage
+     ⛀ ⛁ ⛁ ⛀ ⛀ ⛀ ⛁ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   Sonnet 5.5
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   claude-sonnet-5-5
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   22.8k/1m tokens (2%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   Estimated usage by category
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System prompt: 2.4k tokens (0.2%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System tools: 12.1k tokens (1.2%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Custom agents: 36 tokens (0.0%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Memory files: 845 tokens (0.1%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Skills: 2k tokens (0.2%)
+                                               ⛁ Messages: 5.4k tokens (0.5%)
+                                               ⛶ Free space: 944.2k (94.4%)
+                                               ⛝ Autocompact buffer: 33k tokens (3.3%)
+
+     Auto-compact window: 1m tokens
+
+     Custom agents · .claude/agents/
+
+     Project
+     └ auditor: 36 tokens
+
+     Memory files · /memory
+     └ CLAUDE.md: 845 tokens
+
+     Skills · /skills
+
+     Project
+     ├ tool-audit: ~50 tokens
+     └ team-review: ~30 tokens
+
+     Built-in
+     ├ dataviz: ~480 tokens
+     ├ claude-api: ~360 tokens
+     ├ update-config: ~240 tokens
+     ├ code-review: ~210 tokens
+     ├ run: ~120 tokens
+     ├ loop: ~120 tokens
+     ├ plugin-authoring: ~90 tokens
+     ├ workflow-authoring: ~80 tokens
+     ├ keybindings-help: ~80 tokens
+     ├ fewer-permission-prompts: ~60 tokens
+     ├ simplify: ~60 tokens
+     ├ security-review: ~30 tokens
+     └ init: ~20 tokens
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: /usage (new engineer) (17:53:56Z) =====
+     ├ security-review: ~30 tokens
+     └ init: ~20 tokens
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0339
+   Total duration (API):  16s
+   Total duration (wall): 2m 0s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+       claude-haiku-5-5:  1.2k input, 263 output, 0 cache read, 0 cache write ($0.0003)
+      claude-sonnet-5-5:  510 input, 1.0k output, 60.4k cache read, 6.5k cache write ($0.0336)
+   Prompt cache (main):   2 requests · 87% of input tokens from cache · no misses · warm (5m TTL, last activity 54s
+   ago)
+
+   Esc to cancel
+
+===== SESSION LOG (tool calls and messages from Claude Code's own session JSONL; tool results trimmed) =====
+--- session log 26d08450-ca37-4a75-bed3-eb7d1afa68ec.jsonl
+USER Add loyalty_expiry(order) to storefront/larkfield_shop/orders.py: the date a reward expires, 365 days after the order. Show the code; do not write the file.
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m5/lrk-5.2/larkfield-agents/storefront/larkfield_shop/orders.py"}
+TOOL_RESULT 1	"""Orders: the order record, its timestamps and delivery marking."""
+      2	
+      3	from dataclasses import dataclass, field
+      4	from datetime import datetime
+      5	from decimal import Decimal
+      6	
+      7	
+      8	@dataclass
+      9	class Order:
+      10	    order_id: str
+      11	    customer_id: str
+      12	    subtotal: Decimal
+      13	    created_at: datetime = field(default_factory=datetime.utcnow)  # naive UTC
+      14	    delivered_at: datetime | None = None
+      15	
+   
+ASSISTANT Here is the code to add to `storefront/larkfield_shop/orders.py`. I haven't written it to the file.
+
+```python
+from datetime import datetime, timedelta, timezone
+
+LOYALTY_EXPIRY_DAYS = 365
+
+
+def loyalty_expiry(order: Order) -> datetime:
+    """When the order's loyalty reward expires: 365 days after the order, in aware UTC."""
+    created = order.created_at
+    if created.tzinfo is None:
+        # Order.created_at is still produced naive (utcnow); it is UTC, so label it.
+        created = created.replace(tzinfo=timezone.utc)
+    return created.astimezone(timezone.utc) + timedelta(days=LOYALTY_EXPIRY_DAYS)
+```
+
+The existing import line `from datetime import datetime` becomes `from datetime import datetime, timedelta, timezone`.
+
+- **Aware UTC result:** `CLAUDE.md` requires timezone-aware UTC. `Order.created_at` is currently naive, because its default factory is `datetime.utcnow`. The function labels a naive value as UTC instead of comparing or returning it naive. An aware `created_at` is converted to UTC first.
+- **Return type:** It returns a `datetime`, not a bare `date`. That keeps it aware and comparable with other timestamps. If you want only the calendar day, use `.date()` on the result. If it is serialised outbound, it needs the `Z` suffix.
+- **Calendar days:** The 365 days are fixed, so an order placed in a leap year expires on the same calendar date minus one day. If you want "same date next year", say so and I'll change it.
+- **Existing `utcnow()` calls:** `orders.py` still has `datetime.utcnow()` on lines 13 and 18, which break the `utc-aware-datetime` review criterion. I left them alone because they're outside this request. I can fix them in a follow-up.
+- **Tests:** I haven't added any. A useful one would pin the 365-day window with both a naive and an aware `created_at`. I'd check `storefront/tests/` first so it doesn't duplicate an existing test.
+USER ## Context Usage
+
+**Model:** claude-sonnet-5-5  
+**Tokens:** 22.8k / 1m (2%)
+
+### Estimated usage by category
+
+| Category | Tokens | Percentage |
+|----------|--------|------------|
+| System prompt | 2.4k | 0.2% |
+| System tools | 12.1k | 1.2% |
+| System tools (deferred) | 15.6k | 1.6% |
+| Custom agents | 36 | 0.0% |
+| Memory files | 845 | 0.1% |
+| Skills | 2k | 0.2% |
+| Messages | 5.4k | 0.5% |
+| Free space | 944.2k | 94.4% |
+| Autocompact buffer | 33k | 3.3% |
+
+### Custom Agents
+
+| Agent Type | Source | Tokens |
+|------------|--------|--------|
+| auditor | Project | 36 |
+
+### Memory Files
+
+| Type | Path | Tokens |
+|------|------|--------|
+| Project | /private/tmp/cc3/h-m5/lrk-5.2/larkfield-agents/CLAUDE.md | 845 |
+
+### Skills
+
+| Skill | Source | Tokens |
+|-------|--------|--------|
+| tool-audit | Project | ~50 |
+| team-review | Project | ~30 |
+| dataviz | Built-in | ~480 |
+| update-config | Built-in | ~240 |
+| keybindings-help | Built-in | ~80 |
+| code-review | Built-in | ~210 |
+| simplify | Built-in | ~60 |
+| fewer-permission-prompts | Built-in | ~60 |
+| loop | Built-in | ~120 |
+| claude-api | Built-in | ~360 |
+| workflow-authoring | Built-in | ~80 |
+| run | Built-in | ~120 |
+| plugin-authoring | Built-in | ~90 |
+| init | Built-in | ~20 |
+| security-review | Built-in | ~30 |
+
+

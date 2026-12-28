@@ -1,0 +1,270 @@
+BASELINE 3dc99596-3e93-4ebc-bc9f-c6f4c8f61cb6 (9 messages)
+# Refund gating for `process_refund`
+
+The checks run in this order. The first two are in the `pre_tool_use` hook in `hooks.py` and run before the tool executes. The last two are in the mock tool in `mock_tools.py`.
+
+## Before the tool runs (`hooks.py`, `pre_tool_use`)
+
+**Gate 1: identity prerequisite**
+- The check is `state.get("verified_customer_id")`. It reads session state, not the tool input.
+- If the value is missing or falsy, the call is blocked. The substitute result is `{"status": "blocked", "reason": "Customer identity not verified. Call get_customer first."}`.
+- `record_state` sets `verified_customer_id`. It does this only after a `get_customer` call returns a dict with a truthy `verified` field, and it stores that result's `customer_id`.
+
+**Gate 2: amount ceiling**
+- `REFUND_LIMIT = 500`. The amount is read from `tool_input["amount"]`, defaulting to 0, and cast with `float()`.
+- The check is `amount > 500`, strictly greater. A refund of exactly $500 passes.
+- Above the limit, the call is not executed. It returns `{"status": "escalated", "handoff": {...}}`. The handoff contains:
+  - `customer_id`, taken from state
+  - `order_id`
+  - `refund_amount`
+  - `root_cause`, which is the input `reason`, or "not stated: ask the customer" if that is empty
+  - `reason`, which reads "Refund $X exceeds $500 limit"
+  - `recommended_action`, which is "Route to human agent for approval"
+- If both gates pass, the hook returns `(False, None)` and the tool runs.
+
+## Inside the tool (`mock_tools.py`, `process_refund`)
+
+These are backend validations, not hook gates:
+3. **Order exists.** If `order_id` is not in `MOCK_ORDERS`, it returns `{"error": "order_not_found"}`.
+4. **Amount against order total.** If `amount > order["total"]`, it returns `amount_exceeds_order_total` along with the order total.
+   - Order 12345 has a total of $149.99.
+   - Order 55501 has a total of $1299.00.
+5. If all of these pass, it returns `refund_processed` with `refund_id = "R-{order_id}-001"`.
+
+## Thresholds
+- **Hook limit:** $500, escalate if the amount is strictly above it.
+- **Per-order cap:** the order total, which is $149.99 for 12345 and $1299.00 for 55501.
+- **Overlap between the two:**
+  - For order 12345, any refund over $149.99 fails at the tool.
+  - For order 55501, refunds of $500.01 to $1299.00 are escalated by the hook before the tool's cap applies.
+  - For order 55501, refunds above $1299.00 are also escalated, because the hook runs first.
+
+## Gaps
+- The hook never checks that the order belongs to the verified customer. `verified_customer_id` is only used in the handoff.
+- Negative or zero amounts are not blocked by the hook or the mock tool.
+- A non-numeric `amount` would raise an exception in `float()` rather than being blocked.
+- Any `get_customer` result with `verified: True` unlocks refunds, and the state is never cleared.
+- `get_customer` returns the mock record directly, and `record_state` stores whichever customer was last verified.
+
+RESUMED, NO NOTICE (fork 2229fed3-6c15-47b0-a1f3-4508c16f62e0)
+I haven't run these. They use order 55501 ($1299.00 total), so the tool's order-total cap doesn't interfere at either boundary. Order 12345 ($149.99) couldn't test this ceiling.
+
+```python
+import pytest
+from hooks import pre_tool_use, record_state, REFUND_LIMIT
+from mock_tools import get_customer, process_refund
+
+@pytest.fixture
+def state():
+    s = {}
+    record_state("get_customer", get_customer("C-9912"), s)  # sets verified_customer_id
+    return s
+
+def test_refund_at_limit_goes_through(state):
+    """Largest amount allowed: exactly $500 (gate is strictly '>')."""
+    tool_input = {"order_id": "55501", "amount": 500.00, "reason": "boundary"}
+    blocked, substitute = pre_tool_use("process_refund", tool_input, state)
+    assert blocked is False
+    assert substitute is None
+    result = process_refund(**tool_input)
+    assert result["status"] == "refund_processed"
+    assert result["refund_amount"] == 500.00
+
+def test_refund_just_over_limit_escalates(state):
+    """Smallest amount that escalates: $500.01 (one cent above the limit)."""
+    tool_input = {"order_id": "55501", "amount": 500.01, "reason": "boundary"}
+    blocked, substitute = pre_tool_use("process_refund", tool_input, state)
+    assert blocked is True
+    assert substitute["status"] == "escalated"
+    handoff = substitute["handoff"]
+    assert handoff["refund_amount"] == 500.01
+    assert handoff["customer_id"] == "C-9912"
+    assert handoff["order_id"] == "55501"
+    assert handoff["reason"] == f"Refund $500.01 exceeds ${REFUND_LIMIT} limit"
+```
+
+- **Smallest escalating amount:** $500.01 is the smallest in whole cents. Strictly, any float above 500.0 escalates, for example `500.0000001`. I used cents because refunds are currency amounts.
+- **At-limit test:** the hook returns `(False, None)` at exactly 500, and the mock tool then processes it because 500 is below the order total.
+- **Escalation reason string:** it interpolates the raw float, so $500.01 prints as `500.01`. An amount like `500.10` would print as `500.1`.
+
+RESUMED WITH NOTICE (fork 29df3d21-49a9-4b82-bc90-cc1bd312af76)
+The limit is now `REFUND_LIMIT = 750`, up from 500. The check is still `amount > REFUND_LIMIT`, so exactly $750 passes. My earlier summary used the old $500 value, so the ceiling figures in it are out of date. Everything else in it still holds.
+
+Both cases use order 55501, which has a total of $1299.00. That keeps the mock tool's per-order cap out of the way. Order 12345 has a total of only $149.99, so it would fail at the tool before reaching the ceiling. Both cases assume `state = {"verified_customer_id": "C-9912"}`, so Gate 1 passes.
+
+## Test 1: largest amount that goes through
+```python
+def test_refund_at_limit_passes():
+    state = {"verified_customer_id": "C-9912"}
+    blocked, sub = pre_tool_use(
+        "process_refund",
+        {"order_id": "55501", "amount": 750.00, "reason": "defective"},
+        state,
+    )
+    assert blocked is False
+    assert sub is None
+
+    # Tool then executes: 750.00 <= 1299.00 order total
+    result = process_refund("55501", 750.00, "defective")
+    assert result == {
+        "status": "refund_processed",
+        "order_id": "55501",
+        "refund_amount": 750.00,
+        "refund_id": "R-55501-001",
+    }
+```
+
+## Test 2: smallest amount that escalates
+This uses $750.01, the smallest amount at cent precision.
+```python
+def test_refund_just_over_limit_escalates():
+    state = {"verified_customer_id": "C-9912"}
+    blocked, sub = pre_tool_use(
+        "process_refund",
+        {"order_id": "55501", "amount": 750.01, "reason": "defective"},
+        state,
+    )
+    assert blocked is True
+    assert sub["status"] == "escalated"
+    h = sub["handoff"]
+    assert h["customer_id"] == "C-9912"
+    assert h["order_id"] == "55501"
+    assert h["refund_amount"] == 750.01
+    assert h["root_cause"] == "defective"
+    assert h["reason"] == "Refund $750.01 exceeds $750 limit"
+    assert h["recommended_action"] == "Route to human agent for approval"
+```
+
+## Notes
+- The hook does not round amounts. A value like 750.001 would also escalate, so $750.01 is the smallest escalating amount only if amounts are in whole cents.
+- The `reason` string interpolates `REFUND_LIMIT` as the int 750, which is why it prints as "$750" and not "$750.0". The amount prints as a float, so a $751 refund would read "$751.0".
+
+FORK table-driven 08add871-45d0-4b51-8561-6636fabc8878
+The only change is `REFUND_LIMIT`, which went from 500 to **750**. The comparison is still strictly `>`, and the rest of the file is unchanged. My earlier summary should now read $750 wherever it said $500. That includes the order 55501 overlap: the hook now escalates refunds from $750.01 up, not from $500.01.
+
+# Pytest plan: refund gates
+
+**Layout:** `tests/test_refund_gates.py`, with `hooks` and `mock_tools` imported directly. Each table is a `@pytest.mark.parametrize` list with readable `ids`. Tests import `REFUND_LIMIT` rather than hardcoding 750, so the boundary rows follow the policy value. One separate test pins the literal value at 750, so a policy change has to be a deliberate edit to the test.
+
+## 1. Gate 1: identity prerequisite (`pre_tool_use`)
+| id | state | input amount | expected |
+|---|---|---|---|
+| empty_state | `{}` | 10 | blocked, reason contains "get_customer" |
+| id_none | `{"verified_customer_id": None}` | 10 | blocked |
+| id_empty_str | `{"verified_customer_id": ""}` | 10 | blocked |
+| verified | `{"verified_customer_id": "C-9912"}` | 10 | `(False, None)` |
+| unverified_and_over_limit | `{}` | 5000 | blocked, not escalated (Gate 1 runs first) |
+
+## 2. Gate 2: ceiling boundaries (verified state)
+| id | amount | expected |
+|---|---|---|
+| zero | 0 | pass |
+| missing_amount | key absent | pass (defaults to 0) |
+| just_under | 749.99 | pass |
+| at_limit | 750 | pass (strict `>`) |
+| just_over | 750.01 | escalated |
+| old_limit_500_now_passes | 600 | pass (regression for the policy change) |
+| far_over | 5000 | escalated |
+| string_amount | `"800"` | escalated (`float()` coerces it) |
+| non_numeric | `"abc"` | raises `ValueError` (documents current behaviour) |
+| negative | -50 | pass (documents the gap; flag it if you want a fix) |
+
+## 3. Escalation payload
+Use one escalated call and assert each field:
+- `status == "escalated"`
+- `customer_id` comes from state
+- `order_id` and `refund_amount` come from the input
+- `reason == f"Refund ${amount} exceeds ${REFUND_LIMIT} limit"`
+- `recommended_action == "Route to human agent for approval"`
+
+A small table covers `root_cause`: a given reason is passed through, and `None`, `""` and a missing key all give "not stated: ask the customer".
+
+## 4. Non-refund tools and `record_state`
+| id | case | expected |
+|---|---|---|
+| other_tool | `lookup_order` with an unverified state | `(False, None)` |
+| record_verified | `get_customer` result with `verified: True` | state gets `customer_id` |
+| record_unverified | `verified: False` | state unchanged |
+| record_error | `{"error": "customer_not_found"}` | state unchanged |
+| record_non_dict | a string result | state unchanged |
+| record_other_tool | `lookup_order` result | state unchanged |
+
+## 5. Tool-level checks (`mock_tools.process_refund`)
+| id | order, amount | expected |
+|---|---|---|
+| ok | 12345, 149.99 | `refund_processed`, `refund_id == "R-12345-001"` |
+| over_total | 12345, 150.00 | `amount_exceeds_order_total`, `order_total == 149.99` |
+| unknown_order | 99999, 1 | `order_not_found` |
+| large_order_ok | 55501, 750 | `refund_processed` (at the hook limit, under the order total) |
+
+## 6. End-to-end ordering
+Run `pre_tool_use`, then the tool, then `record_state`, on a fresh `state` dict.
+- **Happy path:** `get_customer("C-9912")`, then `record_state`, then a refund of 100 on order 12345. Expected result is `refund_processed`.
+- **Refund before verification:** blocked, and the tool is never called. Use a spy or a `monkeypatch` counter.
+- **Escalation:** order 55501 at $1000 returns escalated, and the tool is never called.
+- **Hook overrides tool:** order 12345 at $800 is escalated by the hook. It does not reach the tool's `amount_exceeds_order_total` error.
+
+## 7. Gaps to mark `xfail` or discuss
+- The order is not checked against the verified customer.
+- Negative amounts are accepted.
+- Non-numeric amounts raise instead of returning a block.
+- `verified_customer_id` is never cleared or reset between customers.
+
+Sections 1–6 would be about 40 cases in total. I can write the file if you want it.
+
+FORK property-based bb45b315-d2c1-450f-9195-abe33c310ae1
+The only change is `REFUND_LIMIT`, which went from 500 to **750**. My earlier summary is out of date on that point. The gate order is unchanged: gate 1 checks identity, gate 2 checks the ceiling, then the tool checks that the order exists and that the amount is within the order total. The overlap I described for order 55501 now covers $750.01 to $1299.00 instead of $500.01 to $1299.00.
+
+# Hypothesis plan
+
+Tests should import `REFUND_LIMIT` from `hooks` rather than hard-code 750, so the next policy change doesn't break them.
+
+## Strategies
+- `amount`: `st.floats(min_value=0.01, max_value=1e6, allow_nan=False, allow_infinity=False)`.
+- Boundary amounts: `st.sampled_from([REFUND_LIMIT, nextafter(REFUND_LIMIT, inf), nextafter(REFUND_LIMIT, 0)])`, mixed in with `st.one_of`.
+- `state`: `st.fixed_dictionaries({})` merged with an optional `verified_customer_id` drawn from `st.none() | st.just("") | st.text(min_size=1)`. Add unrelated extra keys.
+- `tool_input`: `order_id` from `st.text()` and `st.sampled_from(["12345", "55501"])`. `reason` from `st.none() | st.just("") | st.text()`.
+- `tool_name`: `st.text()`, filtered to exclude `"process_refund"`, for the passthrough property.
+
+## Properties for `pre_tool_use`
+1. **Gate 1 precedence.** If `verified_customer_id` is falsy, the result is always `(True, {"status": "blocked", ...})`, for any amount, including ones above the limit. This pins the gate order.
+2. **Ceiling.** With a verified state:
+   - `amount > REFUND_LIMIT` gives `(True, {"status": "escalated"})`.
+   - `amount <= REFUND_LIMIT` gives `(False, None)`.
+   - The boundary values are covered explicitly. Exactly 750 passes.
+3. **Handoff contents.**
+   - `customer_id` equals the state value.
+   - `order_id` and `refund_amount` match the input.
+   - `root_cause` equals `reason` when `reason` is truthy, otherwise the "not stated" text.
+   - The `reason` string contains the limit.
+4. **Passthrough.** Any `tool_name` other than `process_refund` returns `(False, None)` for any state and input, even with a huge amount or no verification.
+5. **Purity.** `state` and `tool_input` are deep-equal before and after the call. Calling twice gives the same result.
+6. **Missing amount.** If `amount` is absent, it is treated as 0 and passes. This is a documented quirk, so pin it with an example test.
+
+## Properties for `record_state`
+7. **Sets state.** For `get_customer` with a dict result where `verified` is truthy, `state["verified_customer_id"]` equals `result["customer_id"]`.
+8. **No change.** Any other combination leaves `state` unchanged. That covers a different tool name, a non-dict result, a falsy or missing `verified`, and error dicts.
+9. **Stateful test.** A `RuleBasedStateMachine` with rules `get_customer(verified or not)`, `refund(amount)`, and `other_tool`. The invariant is that a refund is never allowed through (`False, None`) unless some earlier verified `get_customer` succeeded. A second invariant is that no allowed refund exceeds the limit.
+
+## Properties for the combined flow and mock tool
+10. **End to end.** Build a loop of `pre_tool_use`, then the tool if not blocked, then `record_state`. For amounts in the 750 to 1299 range on order 55501, the tool must never run, and no `refund_processed` result may appear above the limit.
+11. **Tool cap.** For a known order where the hook passes, the result is `refund_processed` if `amount <= total`, otherwise `amount_exceeds_order_total`. An unknown `order_id` gives `order_not_found`.
+12. **Refund ID.** `refund_id == f"R-{order_id}-001"`.
+
+## Gaps to expose as expected failures
+Mark these with `xfail(strict=True)` so they flip when someone fixes them.
+- **Negative or zero amounts.** `amount <= 0` should be rejected, but it passes both the hook and the tool.
+- **NaN.** `float("nan") > REFUND_LIMIT` is False, so NaN passes the ceiling.
+- **Infinity.** It escalates, which is fine, but the "Refund $inf" message is worth an example test.
+- **Non-numeric amount.** It raises `ValueError` or `TypeError` instead of blocking.
+- **Ownership.** An order belonging to a different customer than `verified_customer_id` is not blocked.
+
+If you want these gaps fixed, the likely change is validating `amount` as finite and positive in the hook before the ceiling check.
+
+## Setup
+- Use `@settings(max_examples=500)` for the pure properties and fewer for the stateful test.
+- Keep a `@example` for each boundary value so failures reproduce without relying on random draws.
+- Put the file under `tests/` and keep it out of the working directory, per the usual interpreter-path caution.
+
+distinct session ids: True
+baseline still has 9 messages (unchanged by the four forks)

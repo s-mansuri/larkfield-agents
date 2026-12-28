@@ -1,0 +1,145 @@
+# Lesson 56, slide menu (was menu-recording-pending)
+# Captured 2026-10-12 (UTC) by capture agent cc1, headless pseudo-terminal (pexpect + pyte, 120x40), ANSI stripped.
+# 2.1.280 (Claude Code). Model: claude-sonnet-5-5. Teammate: fresh CLAUDE_CONFIG_DIR, --setting-sources project,local, default mode.
+# Setup: one local bare remote (~/remote.git) and two clones (~/tomas/..., ~/teammate/...); the team-review command removed
+#   from the shared history first and restored, uncommitted, in Tomás's clone only. After the pull the teammate applied
+#   ci/sample-pr/0001-Add-loyalty-points-and-product-search.patch without committing, so there are changes to review.
+# No permission prompt appeared (git diff ran without one). Cost (from /cost): $0.2506.
+
+===== Tomás =====
+$ git add .claude/commands/team-review.md && git commit -m "Add the team review command" && git push
+[main 32b5fcb] Add the team review command
+ 1 file changed, 7 insertions(+)
+ create mode 100644 .claude/commands/team-review.md
+To ~/remote.git
+   64f939f..32b5fcb  main -> main
+
+
+===== Teammate =====
+$ git pull
+Updating 64f939f..32b5fcb
+Fast-forward
+ .claude/commands/team-review.md | 7 +++++++
+ 1 file changed, 7 insertions(+)
+ create mode 100644 .claude/commands/team-review.md
+From ~/remote
+   64f939f..32b5fcb  main       -> origin/main
+
+
+$ git apply ci/sample-pr/0001-Add-loyalty-points-and-product-search.patch && git status --short
+ M storefront/larkfield_shop/tools_catalogue.py
+?? storefront/larkfield_shop/loyalty.py
+?? storefront/tests/test_loyalty.py
+
+
+===== claude --model claude-sonnet-5-5, typed /team =====
+"claude-sonnet-5-5" isn't described by this version's model catalog; update Claude Code, or map it with behavesAs on a m
+odelPicker row (or modelOverrides, if it is a provider id of a model this version knows). Until then auto-compact keeps
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/teammate/larkfield-agents
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ /team
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  /team-review                  Review the current changes against this repository's review criteria (project)
+  /team-onboarding              Help teammates ramp on Claude Code with a guide from your usage
+  /terminal-setup               Install Shift+Enter key binding for newlines
+  /list-agents                  List subagents, teammates, and other Claude sessions you can message
+  /dataviz                      Use this skill whenever you are about to create ANY chart, graph, plot, dashboard, or
+                                data visualization, in ANY output medium — an HTML or React artifact, inline SVG, plo…
+  /design-sync                  Push a React design system to claude.ai/design. This runs a converter that bundles the
+                                real component code (from Storybook or a bare package) and uploads it. Use when the u…
+  /doctor                       Health-check the user's Claude Code setup and fix issues: diagnose installation health
+                                — what the `claude doctor` terminal diagnostics cover — from local data (duplicate or…
+  /background                   Send this session to the background and free the terminal
+  /tui                          Set the terminal UI renderer (default | fullscreen)
+  /claude-api                   Reference for the Claude API / Anthropic SDK — model ids, pricing, params, streaming,
+                                tool use, MCP, agents, caching, token counting, model migration. TRIGGER — read BEFOR…
+  /agents                       (removed) Ask Claude to create/manage subagents, or edit .claude/agents/
+
+===== completed to /team-review storefront =====
+"claude-sonnet-5-5" isn't described by this version's model catalog; update Claude Code, or map it with behavesAs on a m
+odelPicker row (or modelOverrides, if it is a provider id of a model this version knows). Until then auto-compact keeps
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/teammate/larkfield-agents
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ /team-review storefront
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on                                                                                    ● high · /effort
+
+===== after Enter =====
+"claude-sonnet-5-5" isn't described by this version's model catalog; update Claude Code, or map it with behavesAs on a m
+odelPicker row (or modelOverrides, if it is a provider id of a model this version knows). Until then auto-compact keeps
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/teammate/larkfield-agents
+
+
+❯ /team-review storefront
+
+⏺ I'll review the pending changes under storefront/ against the LRK-RC-7 criteria.
+
+⏺ Bash(git diff HEAD -- storefront)
+  ⎿  diff --git a/storefront/larkfield_shop/tools_catalogue.py b/storefront/larkfield_shop/tools_catalogue.py
+     index 411b7c2..84d2cf7 100644
+     --- a/storefront/larkfield_shop/tools_catalogue.py
+     … +14 lines (ctrl+o to expand)
+
+  Searched for 1 pattern, read 4 files, listed 1 directory (ctrl+o to expand)
+  ⎿  Loaded .claude/rules/testing.md
+  ⎿  Loaded .claude/rules/tools.md
+
+⏺ Review: storefront/ (LRK-RC-7)
+
+  storefront/larkfield_shop/tools_catalogue.py
+
+  - tool-error-envelope, line 32: search_products returns a bare {"error": "no results"}. The tool rules say "no match"
+    is a valid empty result, not an error. Fix: drop the branch and return {"isError": False, "results": hits} even when
+    hits is empty.
+  - none-handling, line 29: query.strip() has no guard, so a None query raises AttributeError. A blank query makes "" in
+    name true and returns the whole catalogue. Fix: add the same guard get_product uses:
+  if not query or not query.strip():
+      return tool_error("validation", "query must be a non-empty string", retryable=False)
+
+  storefront/larkfield_shop/loyalty.py
+
+  - utc-aware-datetime, line 18: datetime.utcnow() is deprecated and returns a naive datetime. Fix: import timezone and
+    use datetime.now(timezone.utc) + VALIDITY. Outbound serialisation should use the Z suffix.
+  - money-decimal, lines 5, 9, 13, 14 and 17: POINT_VALUE_AED = 0.05, points_for(total: float) and points_value(...) ->
+    float all use float for amounts. Fix:
+    - Make POINT_VALUE_AED = Decimal("0.05").
+    - Type total as Decimal.
+    - Return (points * POINT_VALUE_AED).quantize(Decimal("0.01"), ROUND_HALF_UP) from points_value.
+  - none-handling, line 22: redeem_code(code: str | None) calls code.strip() on None, and the signature admits None.
+    Fix: add if code is None or not code.strip(): return None and change the return type to str | None.
+    pricing.order_total already treats None as "no code".
+
+  storefront/tests/test_loyalty.py
+
+  - test-quality, lines 15-16: test_order_total_without_code duplicates
+    test_pricing.py::test_total_without_code_has_no_discount. It also tests pricing, not loyalty. Fix: delete it, along
+    with the unused Decimal and order_total imports once the next fix is made.
+  - money-decimal, line 8: the test passes the float 149.99. Fix: use Decimal("149.99") once points_for takes Decimal.
+  - none-handling coverage, no test: nothing covers redeem_code(None) or redeem_code("  "). Fix: add one parametrised
+    test, with the reason for each case in a trailing comment, for None and blank input.
+
+  Line 23 of tools_catalogue.py (get_product returning {"error": "product not found"}) also violates
+  tool-error-envelope. It isn't part of this diff, so I've left it out of the findings above.
+
+✻ Worked for 22s · done 22:53
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents

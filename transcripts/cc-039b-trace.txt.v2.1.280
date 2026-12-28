@@ -1,0 +1,504 @@
+# Capture: lesson 39 (3.12) tracing legacy-returns in Claude Code: the single-name question, /clear, then the incremental trace
+# Claude Code 2.1.280, model claude-sonnet-5-5, API key billing, fresh CLAUDE_CONFIG_DIR, --setting-sources project,local
+# Launched as: claude --tools "Read,Write,Edit,Bash,Grep,Glob" --model claude-sonnet-5-5
+# Captured 2026-10-12 19:12-19:15 UTC (23:12-23:15 Dubai) by capture agent 2 in a hidden pseudo-terminal (pexpect + pyte)
+# Folder: /tmp/cc2/legacy-returns, reset clean (git checkout -- . && git clean -fd), tests/test_codebase_map.py excluded.
+
+
+===== TERMINAL SCREENS (pseudo-terminal 120x40, ANSI stripped by pyte) =====
+
+##### $ claude --tools "Read,Write,Edit,Bash,Grep,Glob" --model claude-sonnet-5-5
+
+===== SCREEN: started (2026-10-12T19:13:22Z) =====
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/legacy-returns
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ Try "refactor <filepath>"
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents                                                   ● high · /effort
+
+===== SCREEN: 1: single-name answer (2026-10-12T19:13:56Z) =====
+
+  Searched for 1 pattern, read 5 files (ctrl+o to expand)
+
+⏺ There are three callers of issue_credit, and only one checks the USD 500 limit. app/billing/__init__.py:5-8 exports it
+  under three names: issue_credit, refund_customer and credit_back. All three point to _post_credit in
+  app/billing/_gateway.py. That function only rejects amounts of zero or less and has no upper limit.
+
+  ┌───────────────────────────────┬─────────────────────┬───────────────────────────────────────────────────────────┐
+  │            Caller             │      Name used      │                   Checks USD 500 limit?                   │
+  ├───────────────────────────────┼─────────────────────┼───────────────────────────────────────────────────────────┤
+  │                               │                     │ Yes. Line 16 compares amount to                           │
+  │ app/services/refunds.py:18    │ issue_credit        │ POLICIES["refund"]["limit"] (500) and returns 202 "needs  │
+  │ (start_refund)                │                     │ human approval" when it is exceeded. It also checks the   │
+  │                               │                     │ 30-day window.                                            │
+  ├───────────────────────────────┼─────────────────────┼───────────────────────────────────────────────────────────┤
+  │ app/support/macros.py:7       │ refund_customer     │ No. It hardcodes USD 20, so it is under the limit in      │
+  │ (goodwill_refund)             │                     │ practice, but nothing enforces that.                      │
+  ├───────────────────────────────┼─────────────────────┼───────────────────────────────────────────────────────────┤
+  │ app/jobs/nightly.py:6         │ billing.credit_back │ No. It passes through whatever amounts are in the dropped │
+  │ (recredit_dropped)            │                     │  list, with no limit check and no window check.           │
+  └───────────────────────────────┴─────────────────────┴───────────────────────────────────────────────────────────┘
+
+  - Nightly job: this is the real gap. It can issue credits of any size with no approval step. It re-credits refunds the
+    processor dropped, and those may have been approved earlier. Even so, nothing in this code verifies that.
+  - Goodwill limit: config.py also defines a separate goodwill policy with its own USD 500 limit. The macro doesn't read
+    it.
+  - Where the limit lives: the limit is enforced only in start_refund, not in the gateway. Any new caller has to
+    remember to check it.
+
+  I haven't changed anything. If you want, I can move the limit check into _post_credit or add it to the nightly job.
+  The nightly job needs a decision first: it should probably flag over-limit items for review instead of failing the
+  whole batch.
+
+✻ Baked for 11s · done 23:13
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ add the limit check to the nightly job
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: 2: trace answer (2026-10-12T19:14:49Z) =====
+     - It returns 202 if the amount is over the limit, which means human approval is needed.
+  3. app/services/refunds.py:18 calls issue_credit(order_id, amount).
+  4. app/billing/__init__.py:5 aliases issue_credit to _post_credit.
+  5. app/billing/_gateway.py:4 _post_credit is the only code that moves money. It is a stub that rejects amount <= 0 and
+     returns a receipt string.
+
+  Other paths to _post_credit
+
+  app/billing/__init__.py says all three public names are the same function. Besides the HTTP path, there are two other
+  callers:
+
+  ┌───────────────────────────────────────────────────────┬─────────────────┬───────────────────────────────────────┐
+  │                         Path                          │      Alias      │             Policy checks             │
+  ├───────────────────────────────────────────────────────┼─────────────────┼───────────────────────────────────────┤
+  │ app/support/macros.py:7 goodwill_refund(order_id)     │ refund_customer │ None. It skips the order lookup, the  │
+  │ credits a fixed USD 20                                │                 │ window check and the limit check.     │
+  ├───────────────────────────────────────────────────────┼─────────────────┼───────────────────────────────────────┤
+  │ app/jobs/nightly.py:6 recredit_dropped(dropped)       │                 │ None. It also skips the policy        │
+  │ re-credits refunds the processor dropped              │ credit_back     │ checks, and it takes amounts from its │
+  │                                                       │                 │  caller.                              │
+  └───────────────────────────────────────────────────────┴─────────────────┴───────────────────────────────────────┘
+
+  Notes
+
+  - I found no callers of goodwill_refund or recredit_dropped in non-test code. I didn't look for a scheduler or
+    support-desk integration outside app/, so they may be wired up elsewhere.
+  - The only guard shared by all three paths is the amount > 0 check in _gateway.py. The window and limit rules live
+    only in start_refund.
+  - The grep for route decorators found nothing. POST /returns is tied to handle_return_request only by its docstring,
+    and I didn't find the actual router.
+  - I skipped the tests and the web/ RefundButton. It is a UI component and has no path to the backend in the files I
+    searched.
+
+✻ Baked for 18s · done 23:14
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ find where POST /returns is actually routed
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: /cost (2026-10-12T19:14:53Z) =====
+  - I skipped the tests and the web/ RefundButton. It is a UI component and has no path to the backend in the files I
+    searched.
+
+✻ Baked for 18s · done 23:14
+
+❯ /cost
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Settings  Status   Config   Usage   Stats
+
+  Session
+
+  Total cost:            $0.0952 (costs may be inaccurate due to usage of unknown models)
+  Total duration (API):  21s
+  Total duration (wall): 52s
+  Total code changes:    0 lines added, 0 lines removed
+  Usage by model:
+      claude-haiku-4-5:  938 input, 15 output, 0 cache read, 0 cache write ($0.0010)
+     claude-sonnet-5-5:  518 input, 1.8k output, 141.3k cache read, 5.4k cache write ($0.0942)
+  Prompt cache (main):   6 requests · 96% of input tokens from cache · no misses · warm (5m TTL, last activity 30s
+  ago)
+
+  Esc to cancel
+
+===== FULL SCROLLBACK (process ended) =====
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/legacy-returns
+
+
+❯ Find every caller of issue_credit and tell me whether each checks the USD 500 limit.
+
+  Searched for 2 patterns (ctrl+o to expand)
+
+⏺ issue_credit is aliased as refund_customer and credit_back, so I'll search for those names too and read the relevant
+  files.
+
+  Searched for 1 pattern, read 5 files (ctrl+o to expand)
+
+⏺ There are three callers of issue_credit, and only one checks the USD 500 limit. app/billing/__init__.py:5-8 exports it
+  under three names: issue_credit, refund_customer and credit_back. All three point to _post_credit in
+  app/billing/_gateway.py. That function only rejects amounts of zero or less and has no upper limit.
+
+  ┌───────────────────────────────┬─────────────────────┬───────────────────────────────────────────────────────────┐
+  │            Caller             │      Name used      │                   Checks USD 500 limit?                   │
+  ├───────────────────────────────┼─────────────────────┼───────────────────────────────────────────────────────────┤
+  │                               │                     │ Yes. Line 16 compares amount to                           │
+  │ app/services/refunds.py:18    │ issue_credit        │ POLICIES["refund"]["limit"] (500) and returns 202 "needs  │
+  │ (start_refund)                │                     │ human approval" when it is exceeded. It also checks the   │
+  │                               │                     │ 30-day window.                                            │
+  ├───────────────────────────────┼─────────────────────┼───────────────────────────────────────────────────────────┤
+  │ app/support/macros.py:7       │ refund_customer     │ No. It hardcodes USD 20, so it is under the limit in      │
+  │ (goodwill_refund)             │                     │ practice, but nothing enforces that.                      │
+  ├───────────────────────────────┼─────────────────────┼───────────────────────────────────────────────────────────┤
+  │ app/jobs/nightly.py:6         │ billing.credit_back │ No. It passes through whatever amounts are in the dropped │
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/legacy-returns
+
+
+❯ /clear
+
+❯ Trace a refund from the HTTP entry point to the code that moves money, then find every other path to that code. Use
+  Grep to find entry points, Read to follow imports. Don't read files you don't need.
+
+⏺ I'll start by finding refund-related entry points.
+
+  Searched for 3 patterns, read 3 files (ctrl+o to expand)
+
+⏺ The money-moving function is _post_credit in _gateway, exposed under three aliases. I'll search for every caller of
+  those names and of the gateway.
+
+  Searched for 1 pattern, read 3 files (ctrl+o to expand)
+
+⏺ Main path (HTTP to money)
+
+  1. app/routes/returns.py:5 handle_return_request handles POST /returns. It requires order_id and parses amount, then
+     calls start_refund(..., channel="web").
+  2. app/services/refunds.py:10 start_refund applies the policy checks:
+     - It returns 404 for an unknown order.
+     - It returns 422 if the refund window has expired.
+     - It returns 202 if the amount is over the limit, which means human approval is needed.
+  3. app/services/refunds.py:18 calls issue_credit(order_id, amount).
+  4. app/billing/__init__.py:5 aliases issue_credit to _post_credit.
+  5. app/billing/_gateway.py:4 _post_credit is the only code that moves money. It is a stub that rejects amount <= 0 and
+     returns a receipt string.
+
+  Other paths to _post_credit
+
+  app/billing/__init__.py says all three public names are the same function. Besides the HTTP path, there are two other
+  callers:
+
+  ┌───────────────────────────────────────────────────────┬─────────────────┬───────────────────────────────────────┐
+  │                         Path                          │      Alias      │             Policy checks             │
+  ├───────────────────────────────────────────────────────┼─────────────────┼───────────────────────────────────────┤
+  │ app/support/macros.py:7 goodwill_refund(order_id)     │ refund_customer │ None. It skips the order lookup, the  │
+  │ credits a fixed USD 20                                │                 │ window check and the limit check.     │
+  ├───────────────────────────────────────────────────────┼─────────────────┼───────────────────────────────────────┤
+  │ app/jobs/nightly.py:6 recredit_dropped(dropped)       │                 │ None. It also skips the policy        │
+  │ re-credits refunds the processor dropped              │ credit_back     │ checks, and it takes amounts from its │
+  │                                                       │                 │  caller.                              │
+  └───────────────────────────────────────────────────────┴─────────────────┴───────────────────────────────────────┘
+
+  Notes
+
+  - I found no callers of goodwill_refund or recredit_dropped in non-test code. I didn't look for a scheduler or
+    support-desk integration outside app/, so they may be wired up elsewhere.
+  - The only guard shared by all three paths is the amount > 0 check in _gateway.py. The window and limit rules live
+    only in start_refund.
+  - The grep for route decorators found nothing. POST /returns is tied to handle_return_request only by its docstring,
+    and I didn't find the actual router.
+  - I skipped the tests and the web/ RefundButton. It is a UI component and has no path to the backend in the files I
+    searched.
+
+✻ Baked for 18s · done 23:14
+
+❯ /usage
+  ⎿  Settings dialog dismissed
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ /exit
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  /exit                         Exit the CLI
+  /context                      Visualize current context usage as a colored grid
+  /doctor                       Health-check the user's Claude Code setup and fix issues: diagnose installation health
+                                — what the `claude doctor` terminal diagnostics cover — from local data (duplicate or…
+  /verify                       Verify that a code change actually does what it's supposed to by exercising it
+                                end-to-end and observing behavior — drive the affected flow, not just tests or typech…
+  /agents                       (removed) Ask Claude to create/manage subagents, or edit .claude/agents/
+  /memory                       Edit CLAUDE.md files and memory settings
+  /autocompact                  Set how full the context gets before auto-summarizing
+  /subtask                      Send a subagent off with your full context; its result comes back here
+  /clear                        Start a new session with empty context; previous session stays on disk (resumable with
+                                /resume)
+  /compact                      Free up context by summarizing the conversation so far
+  /skill-doctor                 Show which loaded skills are unused and costing context
+
+
+
+
+
+
+u
+Resume this session with:
+claude --resume 6ce13f0e-c4ff-418f-bb6c-0c529b03c839
+
+
+----- Session file: 1: single-name question (b84b026c-993a-41b7-8f05-04c4d82de0c9.jsonl) -----
+USER: Find every caller of issue_credit and tell me whether each checks the USD 500 limit.
+TOOL_USE Grep {"pattern": "issue_credit", "output_mode": "content", "-n": true}
+TOOL_USE Grep {"pattern": "500", "output_mode": "content", "-n": true}
+TOOL_RESULT: app/billing/__init__.py:5:from ._gateway import _post_credit as issue_credit
+app/billing/__init__.py:7:refund_customer = issue_credit   # name used by the 2020 support macros
+app/billing/__init__.py:8:credit_back = issue_credit       # name used by the nightly reconciliation job
+app/billing/__init__.py:10:__all__ = ["issue_credit", "refund_customer", "credit_back"]
+app/services/refunds.py:4:from app.billing import issue_credit
+app/services/refunds.py:18:    receipt = issue_credit(order_id, amount)
+TOOL_RESULT: app/config.py:6:        "limit": 500,
+app/config.py:11:        "limit": 500,
+ASSISTANT: `issue_credit` is aliased as `refund_customer` and `credit_back`, so I'll search for those names too and read the relevant files.
+TOOL_USE Grep {"pattern": "refund_customer|credit_back|_post_credit", "output_mode": "content", "-n": true}
+TOOL_RESULT: app/billing/__init__.py:5:from ._gateway import _post_credit as issue_credit
+app/billing/__init__.py:7:refund_customer = issue_credit   # name used by the 2020 support macros
+app/billing/__init__.py:8:credit_back = issue_credit       # name used by the nightly reconciliation job
+app/billing/__init__.py:10:__all__ = ["issue_credit", "refund_customer", "credit_back"]
+app/billing/_gateway.py:4:def _post_credit(order_id: str, amount: float) -> str:
+app/jobs/nightly.py:6:    return [billing.credit_back(order_id, amount) for order_id, amount in dropped]
+app/support/macros.py:2:from app.billing import refund_customer
+app/support/macros.py:7:    return refund_customer(order_id, 20.0)
+TOOL_USE Read {"file_path": "/private/tmp/cc2/legacy-returns/app/services/refunds.py"}
+TOOL_RESULT: 1	"""Refund rules. Calls billing to move money."""
+2	from datetime import date, timedelta
+3	
+4	from app.billing import issue_credit
+5	from app.config import POLICIES
+6	
+7	ORDERS = {"12345": date(2026, 5, 15), "60210": date(2026, 9, 28)}
+8	
+9	
+10	def start_refund(order_id: str, amount: float, channel: str, today: date = date(2026, 10, 12)) -> dict:
+11	    delivered = ORDERS.get(order_id)
+12	    if delivered is None:
+13	        return {"status": 404, "error": "Unknown order"}
+14	    if today > delivered + timedelta(days=POLICIES["refund"]["window_days"]):
+15	        return {"status": 422, "error": "Refund window expired"}
+16	    if amount > POLICIES["refund"]["limit"]:
+17	        return {"status": 202, "error": "Refund needs human approval"}
+18	    receipt = issue_credit(order_id, amount)
+19	    return {"status": 200, "receipt": receipt, "channel": channel}
+20	
+TOOL_USE Read {"file_path": "/private/tmp/cc2/legacy-returns/app/config.py"}
+TOOL_RESULT: 1	"""Policy numbers. Owner: Leila Nasser, risk and compliance."""
+2	
+3	POLICIES = {
+4	    "refund": {
+5	        "window_days": 30,
+6	        "limit": 500,
+7	        "currency": "USD",
+8	    },
+9	    "goodwill": {
+10	        "window_days": 30,
+11	        "limit": 500,
+12	        "currency": "USD",
+13	    },
+14	}
+15	
+TOOL_USE Read {"file_path": "/private/tmp/cc2/legacy-returns/app/billing/_gateway.py"}
+TOOL_RESULT: 1	"""The only code that moves money: posts a credit to the payment processor (stubbed)."""
+2	
+3	
+4	def _post_credit(order_id: str, amount: float) -> str:
+5	    if amount <= 0:
+6	        raise ValueError("amount must be positive")
+7	    return f"CR-{order_id}-{int(amount * 100)}"
+8	
+TOOL_USE Read {"file_path": "/private/tmp/cc2/legacy-returns/app/jobs/nightly.py"}
+TOOL_RESULT: 1	"""Nightly reconciliation: re-credits refunds the processor dropped."""
+2	from app import billing
+3	
+4	
+5	def recredit_dropped(dropped: list[tuple[str, float]]) -> list[str]:
+6	    return [billing.credit_back(order_id, amount) for order_id, amount in dropped]
+7	
+TOOL_USE Read {"file_path": "/private/tmp/cc2/legacy-returns/app/support/macros.py"}
+TOOL_RESULT: 1	"""Canned actions for the support desk."""
+2	from app.billing import refund_customer
+3	
+4	
+5	def goodwill_refund(order_id: str) -> str:
+6	    """Macro 'Goodwill USD 20': credits the customer USD 20 for the order."""
+7	    return refund_customer(order_id, 20.0)
+8	
+ASSISTANT: There are three callers of `issue_credit`, and only one checks the USD 500 limit. `app/billing/__init__.py:5-8` exports it under three names: `issue_credit`, `refund_customer` and `credit_back`. All three point to `_post_credit` in `app/billing/_gateway.py`. That function only rejects amounts of zero or less and has no upper limit.
+
+| Caller | Name used | Checks USD 500 limit? |
+|---|---|---|
+| `app/services/refunds.py:18` (`start_refund`) | `issue_credit` | **Yes.** Line 16 compares `amount` to `POLICIES["refund"]["limit"]` (500) and returns 202 "needs human approval" when it is exceeded. It also checks the 30-day window. |
+| `app/support/macros.py:7` (`goodwill_refund`) | `refund_customer` | **No.** It hardcodes USD 20, so it is under the limit in practice, but nothing enforces that. |
+| `app/jobs/nightly.py:6` (`recredit_dropped`) | `billing.credit_back` | **No.** It passes through whatever amounts are in the `dropped` list, with no limit check and no window check. |
+
+- **Nightly job:** this is the real gap. It can issue credits of any size with no approval step. It re-credits refunds the processor dropped, and those may have been approved earlier. Even so, nothing in this code verifies that.
+- **Goodwill limit:** `config.py` also defines a separate `goodwill` policy with its own USD 500 limit. The macro doesn't read it.
+- **Where the limit lives:** the limit is enforced only in `start_refund`, not in the gateway. Any new caller has to remember to check it.
+
+I haven't changed anything. If you want, I can move the limit check into `_post_credit` or add it to the nightly job. The nightly job needs a decision first: it should probably flag over-limit items for review instead of failing the whole batch.
+
+----- Session file: 2: incremental trace (after /clear) (6ce13f0e-c4ff-418f-bb6c-0c529b03c839.jsonl) -----
+USER: Trace a refund from the HTTP entry point to the code that moves money, then find every other path to that code. Use Grep to find entry points, Read to follow imports. Don't read files you don't need.
+ASSISTANT: I'll start by finding refund-related entry points.
+TOOL_USE Grep {"pattern": "refund", "-i": true, "output_mode": "count"}
+TOOL_RESULT: tests/test_refunds.py:5
+web/src/components/RefundButton.tsx:2
+web/src/components/RefundButton.test.tsx:3
+app/billing/__init__.py:2
+app/config.py:1
+app/support/macros.py:3
+app/jobs/nightly.py:1
+app/routes/returns.py:3
+app/services/refunds.py:6
+
+Found 26 total occurrences across 9 files.
+TOOL_USE Grep {"pattern": "(route|router|app)\\.(get|post|put|delete|patch)|@(Get|Post|Put|Delete|app\\.route)|urlpatterns|path\\(", "output_mode": "content", "head_limit": 50}
+TOOL_RESULT: No matches found
+TOOL_USE Grep {"pattern": "refund", "-i": true, "output_mode": "content", "glob": "!tests/**"}
+TOOL_RESULT: web/src/components/RefundButton.tsx:3:export function RefundButton({ amount, onClick }: { amount: number; onClick: () => void }) {
+web/src/components/RefundButton.tsx:4:  return <button onClick={onClick}>Refund {formatUsd(amount)}</button>;
+web/src/components/RefundButton.test.tsx:2:import { RefundButton } from "./RefundButton";
+web/src/components/RefundButton.test.tsx:5:  render(<RefundButton amount={20} onClick={() => {}} />);
+web/src/components/RefundButton.test.tsx:6:  expect(screen.getByText("Refund USD 20.00")).toBeTruthy();
+app/billing/__init__.py:7:refund_customer = issue_credit   # name used by the 2020 support macros
+app/billing/__init__.py:10:__all__ = ["issue_credit", "refund_customer", "credit_back"]
+app/services/refunds.py:1:"""Refund rules. Calls billing to move money."""
+app/services/refunds.py:10:def start_refund(order_id: str, amount: float, channel: str, today: date = date(2026, 10, 12)) -> dict:
+app/services/refunds.py:14:    if today > delivered + timedelta(days=POLICIES["refund"]["window_days"]):
+app/services/refunds.py:15:        return {"status": 422, "error": "Refund window expired"}
+app/services/refunds.py:16:    if amount > POLICIES["refund"]["limit"]:
+app/services/refunds.py:17:        return {"status": 202, "error": "Refund needs human approval"}
+app/routes/returns.py:2:from app.services.refunds import start_refund
+app/routes/returns.py:6:    """Route handler for POST /returns. Validates the body, then hands off to the refund service."""
+app/routes/returns.py:11:    return start_refund(order_id, amount, channel="web")
+app/jobs/nightly.py:1:"""Nightly reconciliation: re-credits refunds the processor dropped."""
+app/support/macros.py:2:from app.billing import refund_customer
+app/support/macros.py:5:def goodwill_refund(order_id: str) -> str:
+app/support/macros.py:7:    return refund_customer(order_id, 20.0)
+app/config.py:4:    "refund": {
+TOOL_USE Read {"file_path": "/private/tmp/cc2/legacy-returns/app/routes/returns.py"}
+TOOL_RESULT: 1	"""HTTP entry point: POST /returns lands here."""
+2	from app.services.refunds import start_refund
+3	
+4	
+5	def handle_return_request(payload: dict) -> dict:
+6	    """Route handler for POST /returns. Validates the body, then hands off to the refund service."""
+7	    order_id = str(payload.get("order_id", "")).strip()
+8	    amount = float(payload.get("amount", 0))
+9	    if not order_id:
+10	        return {"status": 400, "error": "order_id is required"}
+11	    return start_refund(order_id, amount, channel="web")
+12	
+TOOL_USE Read {"file_path": "/private/tmp/cc2/legacy-returns/app/services/refunds.py"}
+TOOL_RESULT: 1	"""Refund rules. Calls billing to move money."""
+2	from datetime import date, timedelta
+3	
+4	from app.billing import issue_credit
+5	from app.config import POLICIES
+6	
+7	ORDERS = {"12345": date(2026, 5, 15), "60210": date(2026, 9, 28)}
+8	
+9	
+10	def start_refund(order_id: str, amount: float, channel: str, today: date = date(2026, 10, 12)) -> dict:
+11	    delivered = ORDERS.get(order_id)
+12	    if delivered is None:
+13	        return {"status": 404, "error": "Unknown order"}
+14	    if today > delivered + timedelta(days=POLICIES["refund"]["window_days"]):
+15	        return {"status": 422, "error": "Refund window expired"}
+16	    if amount > POLICIES["refund"]["limit"]:
+17	        return {"status": 202, "error": "Refund needs human approval"}
+18	    receipt = issue_credit(order_id, amount)
+19	    return {"status": 200, "receipt": receipt, "channel": channel}
+20	
+TOOL_USE Read {"file_path": "/private/tmp/cc2/legacy-returns/app/billing/__init__.py"}
+TOOL_RESULT: 1	"""Billing facade. Older modules import the money function under the names they grew up with.
+2	
+3	All three public names below are the SAME function.
+4	"""
+5	from ._gateway import _post_credit as issue_credit
+6	
+7	refund_customer = issue_credit   # name used by the 2020 support macros
+8	credit_back = issue_credit       # name used by the nightly reconciliation job
+9	
+10	__all__ = ["issue_credit", "refund_customer", "credit_back"]
+11	
+ASSISTANT: The money-moving function is `_post_credit` in `_gateway`, exposed under three aliases. I'll search for every caller of those names and of the gateway.
+TOOL_USE Grep {"pattern": "_post_credit|_gateway|issue_credit|refund_customer|credit_back", "output_mode": "content", "glob": "!tests/**"}
+TOOL_RESULT: app/billing/__init__.py:5:from ._gateway import _post_credit as issue_credit
+app/billing/__init__.py:7:refund_customer = issue_credit   # name used by the 2020 support macros
+app/billing/__init__.py:8:credit_back = issue_credit       # name used by the nightly reconciliation job
+app/billing/__init__.py:10:__all__ = ["issue_credit", "refund_customer", "credit_back"]
+app/billing/_gateway.py:4:def _post_credit(order_id: str, amount: float) -> str:
+app/services/refunds.py:4:from app.billing import issue_credit
+app/services/refunds.py:18:    receipt = issue_credit(order_id, amount)
+app/jobs/nightly.py:6:    return [billing.credit_back(order_id, amount) for order_id, amount in dropped]
+app/support/macros.py:2:from app.billing import refund_customer
+app/support/macros.py:7:    return refund_customer(order_id, 20.0)
+TOOL_USE Read {"file_path": "/private/tmp/cc2/legacy-returns/app/billing/_gateway.py"}
+TOOL_RESULT: 1	"""The only code that moves money: posts a credit to the payment processor (stubbed)."""
+2	
+3	
+4	def _post_credit(order_id: str, amount: float) -> str:
+5	    if amount <= 0:
+6	        raise ValueError("amount must be positive")
+7	    return f"CR-{order_id}-{int(amount * 100)}"
+8	
+TOOL_USE Read {"file_path": "/private/tmp/cc2/legacy-returns/app/jobs/nightly.py"}
+TOOL_RESULT: 1	"""Nightly reconciliation: re-credits refunds the processor dropped."""
+2	from app import billing
+3	
+4	
+5	def recredit_dropped(dropped: list[tuple[str, float]]) -> list[str]:
+6	    return [billing.credit_back(order_id, amount) for order_id, amount in dropped]
+7	
+TOOL_USE Read {"file_path": "/private/tmp/cc2/legacy-returns/app/support/macros.py"}
+TOOL_RESULT: 1	"""Canned actions for the support desk."""
+2	from app.billing import refund_customer
+3	
+4	
+5	def goodwill_refund(order_id: str) -> str:
+6	    """Macro 'Goodwill USD 20': credits the customer USD 20 for the order."""
+7	    return refund_customer(order_id, 20.0)
+8	
+ASSISTANT: ## Main path (HTTP to money)
+
+1. `app/routes/returns.py:5` `handle_return_request` handles `POST /returns`. It requires `order_id` and parses `amount`, then calls `start_refund(..., channel="web")`.
+2. `app/services/refunds.py:10` `start_refund` applies the policy checks:
+   - It returns 404 for an unknown order.
+   - It returns 422 if the refund window has expired.
+   - It returns 202 if the amount is over the limit, which means human approval is needed.
+3. `app/services/refunds.py:18` calls `issue_credit(order_id, amount)`.
+4. `app/billing/__init__.py:5` aliases `issue_credit` to `_post_credit`.
+5. `app/billing/_gateway.py:4` `_post_credit` is the only code that moves money. It is a stub that rejects `amount <= 0` and returns a receipt string.
+
+## Other paths to `_post_credit`
+
+`app/billing/__init__.py` says all three public names are the same function. Besides the HTTP path, there are two other callers:
+
+| Path | Alias | Policy checks |
+|---|---|---|
+| `app/support/macros.py:7` `goodwill_refund(order_id)` credits a fixed USD 20 | `refund_customer` | None. It skips the order lookup, the window check and the limit check. |
+| `app/jobs/nightly.py:6` `recredit_dropped(dropped)` re-credits refunds the processor dropped | `credit_back` | None. It also skips the policy checks, and it takes amounts from its caller. |
+
+## Notes
+
+- I found no callers of `goodwill_refund` or `recredit_dropped` in non-test code. I didn't look for a scheduler or support-desk integration outside `app/`, so they may be wired up elsewhere.
+- The only guard shared by all three paths is the `amount > 0` check in `_gateway.py`. The window and limit rules live only in `start_refund`.
+- The grep for route decorators found nothing. `POST /returns` is tied to `handle_return_request` only by its docstring, and I didn't find the actual router.
+- I skipped the tests and the `web/` `RefundButton`. It is a UI component and has no path to the backend in the files I searched.

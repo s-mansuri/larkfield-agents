@@ -1,0 +1,837 @@
+# Lesson 61, slide refine (re-capture on the current build; the 2.1.280 capture is kept beside this file as .v2.1.280)
+# Captured 2026-10-15 18:12-18:16 UTC (22:12-22:16 Dubai) by capture agent cc3, hidden pseudo-terminal (pty + pyte, 120x70), ANSI stripped.
+# Claude Code 2.1.300 (claude --version). claude --permission-mode acceptEdits --model claude-sonnet-5-5 --setting-sources project,local
+# Setup: branch demo/5.10 from main; demos/ removed from the tree and that removal committed (copy kept at ~/demos-held);
+#   demos/5.10/stub_migrate_customers.py copied over storefront/larkfield_shop/migrate_customers.py;
+#   storefront/tests/test_migrate_customers.py moved OUT of the repo (~/hold).
+# Session 1: 1-prose-only.txt pasted. Then the test file restored and run (-k "e164 or missing_phone", then all).
+# Session 2: 2-with-examples.txt pasted, then 3-share-failures.txt. 4 Bash prompts approved in all.
+# Observed: prose alone got the phone rules and DD/MM right, but took the timestamps as UTC (not Dubai, UTC+4) and kept the
+#   earliest duplicate: 4 of 17 failed. In session 1 Claude also noticed the test file was missing from git status and ran
+#   "git stash -q && python -m pytest ...; git stash pop -q" to compare (approved; the working tree came back unchanged).
+#   With the examples it changed nothing, because the phone rule was already right. The failures loop went green on its
+#   second run (17 passed). No test file was edited.
+# Cost (from /usage): session 1 $0.0619, session 2 $0.0901.
+
+===== SCREEN: setup (18:12:58Z) =====
+larkfield-agents $ cp ~/demos-held/5.10/stub_migrate_customers.py storefront/larkfield_shop/migrate_customers.py
+larkfield-agents $ mv storefront/tests/test_migrate_customers.py ~/hold/
+larkfield-agents $
+
+===== SCREEN: permission prompt 1 (18:13:24Z) =====
+      25 +        digits = digits[2:]
+      26 +    elif digits.startswith("0"):
+      27 +        digits = DEFAULT_COUNTRY_CODE + digits[1:]
+      28 +    elif not digits.startswith(DEFAULT_COUNTRY_CODE):
+      29 +        digits = DEFAULT_COUNTRY_CODE + digits
+      30 +    if not 8 <= len(digits) <= 15:
+      31 +        return None
+      32 +    return "+" + digits
+      33
+      34
+      35  def to_iso(raw):
+      14 -    raise NotImplementedError
+      36 +    """Parse a legacy timestamp (assumed UTC) and return ISO 8601 with a Z suffix, or None if blank."""
+      37 +    if raw is None or not raw.strip():
+      38 +        return None
+      39 +    parsed = datetime.strptime(raw.strip(), LEGACY_DATE_FORMAT).replace(tzinfo=timezone.utc)
+      40 +    return parsed.strftime("%Y-%m-%dT%H:%M:%SZ")
+      41
+      42
+      43  def migrate(rows):
+      18 -    raise NotImplementedError
+      44 +    """Normalise rows and de-duplicate by case-insensitive email.
+      45 +
+      46 +    The earliest created_at wins for a duplicate; a missing phone is filled from a later duplicate.
+      47 +    Rows with a blank email are skipped. Order of first appearance is kept.
+      48 +    """
+      49 +    customers = {}
+      50 +    for row in rows:
+      51 +        email = (row.get("email") or "").strip().lower()
+      52 +        if not email:
+      53 +            continue
+      54 +        phone = normalise_phone(row.get("phone"))
+      55 +        created_at = to_iso(row.get("created_at"))
+      56 +        existing = customers.get(email)
+      57 +        if existing is None:
+      58 +            customers[email] = {"email": email, "phone": phone, "created_at": created_at}
+      59 +            continue
+      60 +        if existing["phone"] is None:
+      61 +            existing["phone"] = phone
+      62 +        if created_at is not None and (existing["created_at"] is None or created_at < existing["created
+         +_at"]):
+      63 +            existing["created_at"] = created_at
+      64 +    return list(customers.values())
+
+  Running cd /private/tmp/cc3/h-m5/larkfield-agents/storefr…
+  ⎿  $ cd /private/tmp/cc3/h-m5/larkfield-agents/storefront && python -c "
+     from larkfield_shop.migrate_customers import *
+     print(migrate([{'email':'Mariam.Haddad@example.com','phone':'050 123 4567','created_at':'05/03/2026
+     09:00'},{'email':'mariam.haddad@example.com ','phone':'+971 55 765 4321','created_…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+ Run shell command
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ │ cd /private/tmp/cc3/h-m5/larkfield-agents/storefront && python -c "
+ │ from larkfield_shop.migrate_customers import *
+ │ print(migrate([{'email':'Mariam.Haddad@example.com','phone':'050 123 4567','created_at':'05/03/2026
+ │ 09:00'},{'email':'mariam.haddad@example.com ','phone':'+971 55 765 4321','created_at':'15/05/2026
+ │ 14:30'},{'email':'d.okafor@example.com','phone':None,'created_at':None}]))" && python -m pytest -q 2>&1 | tail -3
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ This command requires approval
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for python -c ' and python -m pytest -q commands in
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: permission prompt 2 (18:13:26Z) =====
+      18 +    raw = raw.strip()
+      19 +    if not raw:
+      20 +        return None
+      21 +    digits = re.sub(r"\D", "", raw)
+      22 +    if raw.startswith("+"):
+      23 +        pass
+      24 +    elif digits.startswith("00"):
+      25 +        digits = digits[2:]
+      26 +    elif digits.startswith("0"):
+      27 +        digits = DEFAULT_COUNTRY_CODE + digits[1:]
+      28 +    elif not digits.startswith(DEFAULT_COUNTRY_CODE):
+      29 +        digits = DEFAULT_COUNTRY_CODE + digits
+      30 +    if not 8 <= len(digits) <= 15:
+      31 +        return None
+      32 +    return "+" + digits
+      33
+      34
+      35  def to_iso(raw):
+      14 -    raise NotImplementedError
+      36 +    """Parse a legacy timestamp (assumed UTC) and return ISO 8601 with a Z suffix, or None if blank."""
+      37 +    if raw is None or not raw.strip():
+      38 +        return None
+      39 +    parsed = datetime.strptime(raw.strip(), LEGACY_DATE_FORMAT).replace(tzinfo=timezone.utc)
+      40 +    return parsed.strftime("%Y-%m-%dT%H:%M:%SZ")
+      41
+      42
+      43  def migrate(rows):
+      18 -    raise NotImplementedError
+      44 +    """Normalise rows and de-duplicate by case-insensitive email.
+      45 +
+      46 +    The earliest created_at wins for a duplicate; a missing phone is filled from a later duplicate.
+      47 +    Rows with a blank email are skipped. Order of first appearance is kept.
+      48 +    """
+      49 +    customers = {}
+      50 +    for row in rows:
+      51 +        email = (row.get("email") or "").strip().lower()
+      52 +        if not email:
+      53 +            continue
+      54 +        phone = normalise_phone(row.get("phone"))
+      55 +        created_at = to_iso(row.get("created_at"))
+      56 +        existing = customers.get(email)
+      57 +        if existing is None:
+      58 +            customers[email] = {"email": email, "phone": phone, "created_at": created_at}
+      59 +            continue
+      60 +        if existing["phone"] is None:
+      61 +            existing["phone"] = phone
+      62 +        if created_at is not None and (existing["created_at"] is None or created_at < existing["created
+         +_at"]):
+      63 +            existing["created_at"] = created_at
+      64 +    return list(customers.values())
+
+  Running cd /private/tmp/cc3/h-m5/larkfield-agents/storefr…
+  ⎿  $ git stash -q && python -m pytest -q 2>&1 | tail -2; git stash pop -q && git status --short
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+ Run shell command
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ │ git stash -q && python -m pytest -q 2>&1 | tail -2; git stash pop -q && git status --short
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ This command requires approval
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for git stash and python -m pytest -q commands in /private/tmp/cc3/h-m5/larkfield-agents
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: session 1 (prose only): result (18:13:37Z) =====
+      33
+      34
+      35  def to_iso(raw):
+      14 -    raise NotImplementedError
+      36 +    """Parse a legacy timestamp (assumed UTC) and return ISO 8601 with a Z suffix, or None if blank."""
+      37 +    if raw is None or not raw.strip():
+      38 +        return None
+      39 +    parsed = datetime.strptime(raw.strip(), LEGACY_DATE_FORMAT).replace(tzinfo=timezone.utc)
+      40 +    return parsed.strftime("%Y-%m-%dT%H:%M:%SZ")
+      41
+      42
+      43  def migrate(rows):
+      18 -    raise NotImplementedError
+      44 +    """Normalise rows and de-duplicate by case-insensitive email.
+      45 +
+      46 +    The earliest created_at wins for a duplicate; a missing phone is filled from a later duplicate.
+      47 +    Rows with a blank email are skipped. Order of first appearance is kept.
+      48 +    """
+      49 +    customers = {}
+      50 +    for row in rows:
+      51 +        email = (row.get("email") or "").strip().lower()
+      52 +        if not email:
+      53 +            continue
+      54 +        phone = normalise_phone(row.get("phone"))
+      55 +        created_at = to_iso(row.get("created_at"))
+      56 +        existing = customers.get(email)
+      57 +        if existing is None:
+      58 +            customers[email] = {"email": email, "phone": phone, "created_at": created_at}
+      59 +            continue
+      60 +        if existing["phone"] is None:
+      61 +            existing["phone"] = phone
+      62 +        if created_at is not None and (existing["created_at"] is None or created_at < existing["created
+         +_at"]):
+      63 +            existing["created_at"] = created_at
+      64 +    return list(customers.values())
+
+  Ran 2 shell commands
+
+⏺ I implemented normalise_phone, to_iso and migrate in storefront/larkfield_shop/migrate_customers.py. The fixture rows
+  migrate correctly, but the full test suite has 7 failures that I haven't traced.
+
+  On the legacy_rows fixture, the two Mariam rows merge into one customer with +971501234567 and 2026-03-05T09:00:00Z.
+  The d.okafor row keeps None for phone and date.
+
+  - Phone: the result is +<digits>, or None if the number is blank or has fewer than 8 or more than 15 digits. Numbers
+    with a leading 0 get +971, and 00… becomes +….
+  - Date: created_at is parsed as day-first (%d/%m/%Y %H:%M) and written as an aware UTC timestamp with the Z suffix. A
+    None or blank value gives None.
+  - De-duplication: the email is trimmed and lowercased to form the key. The earliest created_at is kept, and a missing
+    phone is filled in from a later duplicate. Rows with a blank email are skipped.
+
+  Assumptions to confirm:
+  - Country code: I assumed UAE (+971) for local numbers, based on the fixture data.
+  - Time zone: I treated legacy timestamps as UTC. If the CRM stored Gulf local time (UTC+4), to_iso needs a conversion.
+  - Unusable values: an unparseable phone becomes None. A malformed date raises ValueError, so bad data fails loudly
+    instead of being silently dropped.
+
+  Test results: the suite shows 7 failed and 6 passed. The failures I saw were deprecation errors in
+  test_time_handling.py. I didn't look at the other failures, and I haven't confirmed whether any come from my change.
+  With my change stashed, the suite showed 22 failed and 8 passed, because the stub raised NotImplementedError.
+
+  storefront/tests/test_migrate_customers.py is still deleted in your working tree, as it was before I started. I didn't
+  write new tests or restore it.
+
+✻ Baked for 21s · done 22:13
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ add tests for migrate_customers using the legacy_rows fixture
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: /usage (session 1) (18:13:50Z) =====
+
+✻ Baked for 21s · done 22:13
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0619
+   Total duration (API):  23s
+   Total duration (wall): 45s
+   Total code changes:    50 lines added, 4 lines removed
+   Usage by model:
+       claude-haiku-5-5:  1.2k input, 29 output, 0 cache read, 0 cache write ($0.0001)
+      claude-sonnet-5-5:  514 input, 2.7k output, 110.5k cache read, 9.2k cache write ($0.0618)
+   Prompt cache (main):   4 requests · 91% of input tokens from cache · no misses · warm (5m TTL, last activity 16s
+   ago)
+
+   Esc to cancel
+
+===== SCREEN: phone cases after the prose-only run (18:14:10Z) =====
+larkfield-agents $ cd storefront && python -m pytest -q tests/test_migrate_customers.py -k "e164 or missing_phone"; cd .
+.
+..........                                                                                                       [100%]
+10 passed, 7 deselected in 0.01s
+larkfield-agents $
+
+===== SCREEN: all migration tests after the prose-only run (18:14:21Z) =====
+larkfield-agents $ cd storefront && python -m pytest -q tests/test_migrate_customers.py -k "e164 or missing_phone"; cd .
+.
+..........                                                                                                       [100%]
+10 passed, 7 deselected in 0.01s
+larkfield-agents $ cd storefront && python -m pytest -q tests/test_migrate_customers.py | tail -3; cd ..
+FAILED tests/test_migrate_customers.py::test_created_at_to_utc_iso[01/01/2026 02:00-2025-12-31T22:00:00Z]
+FAILED tests/test_migrate_customers.py::test_dedupe_keeps_most_recent_row_and_folds_email_case
+4 failed, 13 passed in 0.06s
+larkfield-agents $
+
+===== SCREEN: permission prompt 1 (18:14:47Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ The phone normalisation in storefront/larkfield_shop/migrate_customers.py is being read
+  differently from what we need. Here is the transformation as input -> output pairs:
+
+    "050 123 4567"   -> "+971501234567"   (UAE local mobile: drop the leading 0, add +971)
+    "00971501234567" -> "+971501234567"   (00 is the international prefix, not part of the number)
+    None or ""       -> None              (missing stays missing; never "+971" on its own)
+
+  Numbers that already start with + keep their own country code; only spaces and dashes go.
+  Change normalise_phone only, then run: python -m pytest -q tests/test_migrate_customers.py -k "e164 or missing_phone"
+
+⏺ Running cd /private/tmp/cc3/h-m5/larkfield-agents/storefr…
+  ⎿  $ cd /private/tmp/cc3/h-m5/larkfield-agents/storefront && git diff --stat; python -m pytest -q
+     tests/test_migrate_customers.py -k "e164 or missing_phone" 2>&1 | tail -30
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+ Run shell command
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ │ cd /private/tmp/cc3/h-m5/larkfield-agents/storefront && git diff --stat; python -m pytest -q
+ │ tests/test_migrate_customers.py -k "e164 or missing_phone" 2>&1 | tail -30
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ │ This command changes directory before running a version-control command, which can pick up untrusted hooks or
+ │ repository configuration from the target directory. Approve only if you trust it.
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and switch to auto mode · auto mode handles these prompts for you
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: permission prompt 2 (18:14:49Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ The phone normalisation in storefront/larkfield_shop/migrate_customers.py is being read
+  differently from what we need. Here is the transformation as input -> output pairs:
+
+    "050 123 4567"   -> "+971501234567"   (UAE local mobile: drop the leading 0, add +971)
+    "00971501234567" -> "+971501234567"   (00 is the international prefix, not part of the number)
+    None or ""       -> None              (missing stays missing; never "+971" on its own)
+
+  Numbers that already start with + keep their own country code; only spaces and dashes go.
+  Change normalise_phone only, then run: python -m pytest -q tests/test_migrate_customers.py -k "e164 or missing_phone"
+
+⏺ Running cd /private/tmp/cc3/h-m5/larkfield-agents/storefr…
+  ⎿  $ python -c "
+     from larkfield_shop.migrate_customers import normalise_phone as n
+     for x in ['050 123 4567','00971501234567',None,'','+44 20-7946 0958',' ']: print(repr(x), n(x))"; git diff -U0 |
+     grep -n 'normalise_phone'
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+ Run shell command
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ │ python -c "
+ │ from larkfield_shop.migrate_customers import normalise_phone as n
+ │ for x in ['050 123 4567','00971501234567',None,'','+44 20-7946 0958','   ']: print(repr(x), n(x))"; git diff -U0 |
+ │ grep -n 'normalise_phone'
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ This command requires approval
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for python -c ' and git diff commands in /private/tmp/cc3/h-m5/larkfield-agents
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: session 2: with examples (18:14:57Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ The phone normalisation in storefront/larkfield_shop/migrate_customers.py is being read
+  differently from what we need. Here is the transformation as input -> output pairs:
+
+    "050 123 4567"   -> "+971501234567"   (UAE local mobile: drop the leading 0, add +971)
+    "00971501234567" -> "+971501234567"   (00 is the international prefix, not part of the number)
+    None or ""       -> None              (missing stays missing; never "+971" on its own)
+
+  Numbers that already start with + keep their own country code; only spaces and dashes go.
+  Change normalise_phone only, then run: python -m pytest -q tests/test_migrate_customers.py -k "e164 or missing_phone"
+
+  Read 1 file, ran 2 shell commands
+
+⏺ I didn't change anything. normalise_phone already does what you described, so there was nothing to fix.
+
+  - Tests: pytest -k "e164 or missing_phone" gives 10 passed.
+  - Your three examples: "050 123 4567" and "00971501234567" both give "+971501234567". None and "" give None.
+  - Other inputs: "+44 20-7946 0958" gives "+442079460958", so numbers starting with + keep their own country code. A
+    whitespace-only string gives None.
+
+  The file already has uncommitted changes from before this session, and they touch normalise_phone. If you were seeing
+  different output, you may have been running an older version, or the problem is in another code path. One difference I
+  noticed is in migrate(): the diff shows it now calls normalise_phone(row.get("phone")) where it used to call
+  row["phone"]. If you have a specific input that comes out wrong, send it and I'll look.
+
+✻ Baked for 13s · done 22:14
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ Show me the git diff for migrate_customers.py
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: permission prompt 1 (18:15:01Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ The phone normalisation in storefront/larkfield_shop/migrate_customers.py is being read
+  differently from what we need. Here is the transformation as input -> output pairs:
+
+    "050 123 4567"   -> "+971501234567"   (UAE local mobile: drop the leading 0, add +971)
+    "00971501234567" -> "+971501234567"   (00 is the international prefix, not part of the number)
+    None or ""       -> None              (missing stays missing; never "+971" on its own)
+
+  Numbers that already start with + keep their own country code; only spaces and dashes go.
+  Change normalise_phone only, then run: python -m pytest -q tests/test_migrate_customers.py -k "e164 or missing_phone"
+
+  Read 1 file, ran 2 shell commands
+
+⏺ I didn't change anything. normalise_phone already does what you described, so there was nothing to fix.
+
+  - Tests: pytest -k "e164 or missing_phone" gives 10 passed.
+  - Your three examples: "050 123 4567" and "00971501234567" both give "+971501234567". None and "" give None.
+  - Other inputs: "+44 20-7946 0958" gives "+442079460958", so numbers starting with + keep their own country code. A
+    whitespace-only string gives None.
+
+  The file already has uncommitted changes from before this session, and they touch normalise_phone. If you were seeing
+  different output, you may have been running an older version, or the problem is in another code path. One difference I
+  noticed is in migrate(): the diff shows it now calls normalise_phone(row.get("phone")) where it used to call
+  row["phone"]. If you have a specific input that comes out wrong, send it and I'll look.
+
+✻ Baked for 13s · done 22:14
+
+❯ tests/test_migrate_customers.py was written before this code and defines the behaviour. Do not
+  edit the tests. Run python -m pytest -q tests/test_migrate_customers.py, read every failure, and
+  fix migrate_customers.py until the suite passes, including the performance test. After each run,
+  tell me which failures remain and why.
+
+⏺ Running python -m pytest -q tests/test_migrate_customers.…
+  ⎿  $ python -m pytest -q tests/test_migrate_customers.py 2>&1 | tail -60
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+ Run shell command
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ python -m pytest -q tests/test_migrate_customers.py 2>&1 | tail -60
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ This command requires approval
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don’t ask again for: python -m pytest -q tests/test_migrate_customers.py
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: permission prompt 2 (18:15:12Z) =====
+
+✻ Baked for 13s · done 22:14
+
+❯ tests/test_migrate_customers.py was written before this code and defines the behaviour. Do not
+  edit the tests. Run python -m pytest -q tests/test_migrate_customers.py, read every failure, and
+  fix migrate_customers.py until the suite passes, including the performance test. After each run,
+  tell me which failures remain and why.
+
+  Read 1 file, ran 2 shell commands
+  ⎿  Loaded ../.claude/rules/testing.md
+
+⏺ Found 4 failures: to_iso mishandles the legacy timestamp as UTC instead of Dubai time (UTC+4), and migrate's dedupe
+  keeps the earliest row instead of the most recent. Fixing both now. · summary
+
+⏺ Running python - <<'EOF' p='larkfield_shop/migrate_custome…
+  ⎿  $ python - <<'EOF'
+     p='larkfield_shop/migrate_customers.py'
+     s=open(p).read()
+     s=s.replace("from datetime import datetime, timezone\n","from datetime import datetime, timedelta, timezone\n")
+     s=s.replace('''LEGACY_DATE_FORMAT = "%d/%m/%Y %H:%M" # day first, e.g. "15/05/2026 14:30"
+     ''','''LEGACY_DATE_FO…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+ Run shell command
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ │ python - <<'EOF'
+ │ p='larkfield_shop/migrate_customers.py'
+ │ s=open(p).read()
+ │ s=s.replace("from datetime import datetime, timezone\n","from datetime import datetime, timedelta, timezone\n")
+ │ s=s.replace('''LEGACY_DATE_FORMAT = "%d/%m/%Y %H:%M"  # day first, e.g. "15/05/2026 14:30"
+ │ ''','''LEGACY_DATE_FORMAT = "%d/%m/%Y %H:%M"  # day first, e.g. "15/05/2026 14:30"
+ │ LEGACY_TZ = timezone(timedelta(hours=4))  # legacy CRM stamps Dubai local time (UTC+4, no DST)
+ │ ''')
+ │ s=s.replace('''    """Parse a legacy timestamp (assumed UTC) and return ISO 8601 with a Z suffix, or None if
+ │ blank."""''','''    """Parse a legacy timestamp (Dubai local, UTC+4) and return it as UTC ISO 8601 with a Z suffix,
+ │ or None if blank."""''')
+ │ s=s.replace('''.replace(tzinfo=timezone.utc)
+ │     return parsed.strftime''','''.replace(tzinfo=LEGACY_TZ)
+ │     return parsed.astimezone(timezone.utc).strftime''')
+ │ s=s.replace('''    The earliest created_at wins for a duplicate; a missing phone is filled from a later
+ │ duplicate.''','''    The most recent created_at wins for a duplicate; a missing phone is filled from the other
+ │ duplicate.''')
+ │ s=s.replace('''        if existing["phone"] is None:
+ │             existing["phone"] = phone
+ │         if created_at is not None and (existing["created_at"] is None or created_at < existing["created_at"]):
+ │             existing["created_at"] = created_at
+ │ ''','''        if created_at is not None and (existing["created_at"] is None or created_at >
+ │ existing["created_at"]):
+ │             existing["created_at"] = created_at
+ │             existing["phone"] = phone or existing["phone"]
+ │         elif existing["phone"] is None:
+ │             existing["phone"] = phone
+ │ ''')
+ │ open(p,'w').write(s)
+ │ EOF
+ │ sed -n 35,45p larkfield_shop/migrate_customers.py; python -m pytest -q tests/test_migrate_customers.py 2>&1 | tail
+ │ -8
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ This command requires approval
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for python - and python -m pytest -q tests/test_migrate_customers.py commands in
+      /private/tmp/cc3/h-m5/larkfield-agents
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: session 2: failures loop (18:15:21Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ The phone normalisation in storefront/larkfield_shop/migrate_customers.py is being read
+  differently from what we need. Here is the transformation as input -> output pairs:
+
+    "050 123 4567"   -> "+971501234567"   (UAE local mobile: drop the leading 0, add +971)
+    "00971501234567" -> "+971501234567"   (00 is the international prefix, not part of the number)
+    None or ""       -> None              (missing stays missing; never "+971" on its own)
+
+  Numbers that already start with + keep their own country code; only spaces and dashes go.
+  Change normalise_phone only, then run: python -m pytest -q tests/test_migrate_customers.py -k "e164 or missing_phone"
+
+  Read 1 file, ran 2 shell commands
+
+⏺ I didn't change anything. normalise_phone already does what you described, so there was nothing to fix.
+
+  - Tests: pytest -k "e164 or missing_phone" gives 10 passed.
+  - Your three examples: "050 123 4567" and "00971501234567" both give "+971501234567". None and "" give None.
+  - Other inputs: "+44 20-7946 0958" gives "+442079460958", so numbers starting with + keep their own country code. A
+    whitespace-only string gives None.
+
+  The file already has uncommitted changes from before this session, and they touch normalise_phone. If you were seeing
+  different output, you may have been running an older version, or the problem is in another code path. One difference I
+  noticed is in migrate(): the diff shows it now calls normalise_phone(row.get("phone")) where it used to call
+  row["phone"]. If you have a specific input that comes out wrong, send it and I'll look.
+
+✻ Baked for 13s · done 22:14
+
+❯ tests/test_migrate_customers.py was written before this code and defines the behaviour. Do not
+  edit the tests. Run python -m pytest -q tests/test_migrate_customers.py, read every failure, and
+  fix migrate_customers.py until the suite passes, including the performance test. After each run,
+  tell me which failures remain and why.
+
+  Read 1 file, ran 2 shell commands
+  ⎿  Loaded ../.claude/rules/testing.md
+
+⏺ Found 4 failures: to_iso mishandles the legacy timestamp as UTC instead of Dubai time (UTC+4), and migrate's dedupe
+  keeps the earliest row instead of the most recent. Fixing both now. · summary
+
+  Ran 1 shell command
+
+⏺ Run 2: all 17 pass, including the performance test, and no failures remain. I didn't edit the tests. I only changed
+  storefront/larkfield_shop/migrate_customers.py.
+
+  Run 1: 4 failed, 13 passed
+  - to_iso (3 failures): it treated the legacy timestamp as UTC. The tests define it as Dubai local time (UTC+4). I now
+    parse it with a fixed UTC+4 zone and convert to UTC. For example, 15/05/2026 14:30 becomes 2026-05-15T10:30:00Z, and
+    01/01/2026 02:00 becomes 2025-12-31T22:00:00Z.
+  - migrate dedupe (1 failure): the old code kept the earliest created_at and only filled in a missing phone. The test
+    wants the most recent row to win, phone included, which gives +971557654321 and 10:30Z. A newer row now replaces
+    created_at and phone. If the newer row has no phone, the earlier phone is kept. Otherwise a missing phone is still
+    filled from the other duplicate.
+
+  Run 2: 17 passed
+  - Performance test: it was already passing in run 1.
+
+  Conflict to check: the old migrate docstring and code said "earliest wins". The test file says "most recent wins", and
+  I followed the tests and updated the docstring. If anything downstream relied on earliest-wins, it will now behave
+  differently.
+
+✻ Sautéed for 16s · done 22:15
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ commit this
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: /usage (session 2) (18:15:33Z) =====
+
+✻ Sautéed for 16s · done 22:15
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0901
+   Total duration (API):  32s
+   Total duration (wall): 59s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+       claude-haiku-5-5:  1.4k input, 22 output, 0 cache read, 0 cache write ($0.0002)
+      claude-sonnet-5-5:  1.0k input, 3.0k output, 241.1k cache read, 13.6k cache write ($0.0899)
+   Prompt cache (main):   8 requests · 94% of input tokens from cache · no misses · warm (5m TTL, last activity 15s
+   ago)
+
+   Esc to cancel
+
+===== SCREEN: git diff --stat storefront/tests (18:15:42Z) =====
+larkfield-agents $
+
+===== SESSION LOG (tool calls and messages from Claude Code's own session JSONL; tool results trimmed) =====
+--- session log e3f421a6-ab00-42ad-80b2-0e0cae69f158.jsonl
+USER In storefront/larkfield_shop/migrate_customers.py, normalise phone numbers to international
+format, convert created_at to ISO, and de-duplicate customers by email.
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/migrate_customers.py"}
+TOOL_RESULT 1	"""Legacy CRM -> new customer store.
+      2	
+      3	One-off import of the legacy CRM customer export into the new customer store.
+      4	Not implemented yet.
+      5	Each legacy row: {"email": str, "phone": str | None, "created_at": str | None}, e.g. "05/03/2026 09:00".
+      6	"""
+      7	
+      8	
+      9	def normalise_phone(raw):
+      10	    raise NotImplementedError
+      11	
+      12	
+      13	def to_iso(raw):
+      14	    raise NotImplementedError
+      15	
+      16	
+      17	def mig
+TOOL_USE Bash {"command": "git diff --stat && ls storefront/tests && sed -n 1,80p storefront/tests/conftest.py"}
+TOOL_RESULT  storefront/larkfield_shop/migrate_customers.py | 36 +++----------
+       storefront/tests/test_migrate_customers.py     | 71 --------------------------
+       2 files changed, 6 insertions(+), 101 deletions(-)
+      __init__.py
+      conftest.py
+      test_inventory.py
+      test_pricing.py
+      test_time_handling.py
+      """Shared fixtures. CLAUDE.md lists these so generated tests reuse them instead of inventing new ones."""
+      
+      from decimal import Decimal
+      
+      import pytest
+TOOL_USE Write {"file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/migrate_customers.py", "content": "\"\"\"Legacy CRM -> new customer store.\n\nOne-off import of the legacy CRM customer export into the new customer store.\nEach legacy row: {\"email\": str, \"phone\": str | None, \"created_at\": str | None}, e.g. \"05/03/2026 09:00\".\n\"\"\"\n\nimport re\nfrom datetime import datetime, timezone\n\nDEFAULT_COUNTRY_CODE = \"971\"  # legacy CRM is UAE-only; local numbers start with a trunk 0\nLEGACY_DATE_FORMAT = \"%d/%m/%Y %H:%M\"  # day first, e.g. \"15/05/2026 14:30\"\n\n\ndef no
+TOOL_RESULT The file /private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/migrate_customers.py has been updated successfully. (file state is current in your context — no need to Read it back)
+TOOL_USE Bash {"command": "cd /private/tmp/cc3/h-m5/larkfield-agents/storefront && python -c \"\nfrom larkfield_shop.migrate_customers import *\nprint(migrate([{'email':'Mariam.Haddad@example.com','phone':'050 123 4567','created_at':'05/03/2026 09:00'},{'email':'mariam.haddad@example.com ','phone':'+971 55 765 4321','created_at':'15/05/2026 14:30'},{'email':'d.okafor@example.com','phone':None,'created_at':None}]))\" && python -m pytest -q 2>&1 | tail -3"}
+TOOL_RESULT [{'email': 'mariam.haddad@example.com', 'phone': '+971501234567', 'created_at': '2026-03-05T09:00:00Z'}, {'email': 'd.okafor@example.com', 'phone': None, 'created_at': None}]
+      FAILED tests/test_time_handling.py::test_invoice_due_in_thirty_days - Depreca...
+      FAILED tests/test_time_handling.py::test_restock_records_time_and_quantity - ...
+      7 failed, 6 passed in 0.02s
+TOOL_USE Bash {"command": "git stash -q && python -m pytest -q 2>&1 | tail -2; git stash pop -q && git status --short"}
+TOOL_RESULT FAILED tests/test_time_handling.py::test_restock_records_time_and_quantity - ...
+      22 failed, 8 passed in 0.07s
+       M larkfield_shop/migrate_customers.py
+       D tests/test_migrate_customers.py
+ASSISTANT I implemented `normalise_phone`, `to_iso` and `migrate` in `storefront/larkfield_shop/migrate_customers.py`. The fixture rows migrate correctly, but the full test suite has 7 failures that I haven't traced.
+
+On the `legacy_rows` fixture, the two Mariam rows merge into one customer with `+971501234567` and `2026-03-05T09:00:00Z`. The `d.okafor` row keeps `None` for phone and date.
+
+- **Phone:** the result is `+<digits>`, or `None` if the number is blank or has fewer than 8 or more than 15 digits. Numbers with a leading `0` get `+971`, and `00…` becomes `+…`.
+- **Date:** `created_at` is parsed as day-first (`%d/%m/%Y %H:%M`) and written as an aware UTC timestamp with the `Z` suffix. A `None` or blank value gives `None`.
+- **De-duplication:** the email is trimmed and lowercased to form the key. The earliest `created_at` is kept, and a missing phone is filled in from a later duplicate. Rows with a blank email are skipped.
+
+**Assumptions to confirm:**
+- **Country code:** I assumed UAE (`+971`) for local numbers, based on the fixture data.
+- **Time zone:** I treated legacy timestamps as UTC. If the CRM stored Gulf local time (UTC+4), `to_iso` needs a conversion.
+- **Unusable values:** an unparseable phone becomes `None`. A malformed date raises `ValueError`, so bad data fails loudly instead of being silently dropped.
+
+**Test results:** the suite shows 7 failed and 6 passed. The failures I saw were deprecation errors in `test_time_handling.py`. I didn't look at the other failures, and I haven't confirmed whether any come from my change. With my change stashed, the suite showed 22 failed and 8 passed, because the stub raised `NotImplementedError`.
+
+`storefront/tests/test_migrate_customers.py` is still deleted in your working tree, as it was before I started. I didn't write new tests or restore it.
+--- session log 6a3aa37a-cc5d-46aa-9fb6-082ef62cdac0.jsonl
+USER 
+
+<pasted_content id="1eac">
+The phone normalisation in storefront/larkfield_shop/migrate_customers.py is being read
+differently from what we need. Here is the transformation as input -> output pairs:
+
+  "050 123 4567"   -> "+971501234567"   (UAE local mobile: drop the leading 0, add +971)
+  "00971501234567" -> "+971501234567"   (00 is the international prefix, not part of the number)
+  None or ""       -> None              (missing stays missing; never "+971" on its own)
+
+Numbers that already start with + keep their own country code; only spaces and dashes go.
+Change normalise_phone only, then run: python -m pytest -q tests/test_migrate_customers.py -k "e164 or missing_phone"
+</pasted_content id="1eac">
+
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/migrate_customers.py"}
+TOOL_RESULT 1	"""Legacy CRM -> new customer store.
+      2	
+      3	One-off import of the legacy CRM customer export into the new customer store.
+      4	Each legacy row: {"email": str, "phone": str | None, "created_at": str | None}, e.g. "05/03/2026 09:00".
+      5	"""
+      6	
+      7	import re
+      8	from datetime import datetime, timezone
+      9	
+      10	DEFAULT_COUNTRY_CODE = "971"  # legacy CRM is UAE-only; local numbers start with a trunk 0
+      11	LEGACY_DATE_FORMAT = "%d/%m/%Y %H:%M"  # day fir
+TOOL_USE Bash {"command": "cd /private/tmp/cc3/h-m5/larkfield-agents/storefront && git diff --stat; python -m pytest -q tests/test_migrate_customers.py -k \"e164 or missing_phone\" 2>&1 | tail -30"}
+TOOL_RESULT  storefront/larkfield_shop/migrate_customers.py | 76 +++++++++++++++++---------
+       1 file changed, 49 insertions(+), 27 deletions(-)
+      ..........                                                               [100%]
+      10 passed, 7 deselected in 0.01s
+TOOL_USE Bash {"command": "python -c \"\nfrom larkfield_shop.migrate_customers import normalise_phone as n\nfor x in ['050 123 4567','00971501234567',None,'','+44 20-7946 0958','   ']: print(repr(x), n(x))\"; git diff -U0 | grep -n 'normalise_phone' "}
+TOOL_RESULT '050 123 4567' +971501234567
+      '00971501234567' +971501234567
+      None None
+      '' None
+      '+44 20-7946 0958' +442079460958
+      '   ' None
+      27:@@ -21,4 +15,18 @@ def normalise_phone(raw):
+      71:+        phone = normalise_phone(row.get("phone"))
+      79:-            "phone": normalise_phone(row["phone"]),
+ASSISTANT I didn't change anything. `normalise_phone` already does what you described, so there was nothing to fix.
+
+- **Tests:** `pytest -k "e164 or missing_phone"` gives 10 passed.
+- **Your three examples:** `"050 123 4567"` and `"00971501234567"` both give `"+971501234567"`. `None` and `""` give `None`.
+- **Other inputs:** `"+44 20-7946 0958"` gives `"+442079460958"`, so numbers starting with `+` keep their own country code. A whitespace-only string gives `None`.
+
+The file already has uncommitted changes from before this session, and they touch `normalise_phone`. If you were seeing different output, you may have been running an older version, or the problem is in another code path. One difference I noticed is in `migrate()`: the diff shows it now calls `normalise_phone(row.get("phone"))` where it used to call `row["phone"]`. If you have a specific input that comes out wrong, send it and I'll look.
+USER 
+
+<pasted_content id="1eac">
+tests/test_migrate_customers.py was written before this code and defines the behaviour. Do not
+edit the tests. Run python -m pytest -q tests/test_migrate_customers.py, read every failure, and
+fix migrate_customers.py until the suite passes, including the performance test. After each run,
+tell me which failures remain and why.
+</pasted_content id="1eac">
+
+TOOL_USE Bash {"command": "python -m pytest -q tests/test_migrate_customers.py 2>&1 | tail -60"}
+TOOL_RESULT     @pytest.mark.parametrize(
+              "raw, expected",
+              [
+                  ("05/03/2026 09:00", "2026-03-05T05:00:00Z"),  # DD/MM, Dubai local (UTC+4) -> UTC
+                  ("15/05/2026 14:30", "2026-05-15T10:30:00Z"),
+                  ("01/01/2026 02:00", "2025-12-31T22:00:00Z"),  # crosses the year boundary in UTC
+              ],
+          )
+          def test_created_at_to_utc_iso(raw, expected):
+      >       assert to_iso(raw) == expected
+      E       AssertionErro
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/tests/test_migrate_customers.py"}
+TOOL_RESULT 1	"""Expected behaviour of the legacy CRM import: phone and date formats, edge cases and a performance
+      2	budget. These define the contract; change the migration, not these tests, when they disagree."""
+      3	
+      4	import time
+      5	
+      6	import pytest
+      7	
+      8	from larkfield_shop.migrate_customers import migrate, normalise_phone, to_iso
+      9	
+      10	
+      11	@pytest.mark.parametrize(
+      12	    "raw, expected",
+      13	    [
+      14	        ("050 123 4567", "+97
+TOOL_USE Bash {"command": "cat tests/conftest.py | head -40"}
+TOOL_RESULT """Shared fixtures. CLAUDE.md lists these so generated tests reuse them instead of inventing new ones."""
+      
+      from decimal import Decimal
+      
+      import pytest
+      
+      
+      @pytest.fixture
+      def legacy_rows():
+          """Three legacy CRM rows: one duplicate email in a different case, one with null phone/date."""
+          return [
+              {"email": "Mariam.Haddad@example.com", "phone": "050 123 4567", "created_at": "05/03/2026 09:00"},
+              {"email": "ma
+TOOL_USE Bash {"command": "python - <<'EOF'\np='larkfield_shop/migrate_customers.py'\ns=open(p).read()\ns=s.replace(\"from datetime import datetime, timezone\\n\",\"from datetime import datetime, timedelta, timezone\\n\")\ns=s.replace('''LEGACY_DATE_FORMAT = \"%d/%m/%Y %H:%M\"  # day first, e.g. \"15/05/2026 14:30\"\n''','''LEGACY_DATE_FORMAT = \"%d/%m/%Y %H:%M\"  # day first, e.g. \"15/05/2026 14:30\"\nLEGACY_TZ = timezone(timedelta(hours=4))  # legacy CRM stamps Dubai local time (UTC+4, no DST)\n''')\ns=s.replace('''    \"\"\"Parse a legacy timestamp (assumed UTC) and return ISO 8601 with a Z suffix, or N
+TOOL_RESULT def to_iso(raw):
+          """Parse a legacy timestamp (Dubai local, UTC+4) and return it as UTC ISO 8601 with a Z suffix, or None if blank."""
+          if raw is None or not raw.strip():
+              return None
+          parsed = datetime.strptime(raw.strip(), LEGACY_DATE_FORMAT).replace(tzinfo=LEGACY_TZ)
+          return parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+      
+      
+      def migrate(rows):
+          """Normalise rows and de-duplicate by case-insensitive email
+ASSISTANT Run 2: all 17 pass, including the performance test, and no failures remain. I didn't edit the tests. I only changed `storefront/larkfield_shop/migrate_customers.py`.
+
+**Run 1: 4 failed, 13 passed**
+- **`to_iso` (3 failures):** it treated the legacy timestamp as UTC. The tests define it as Dubai local time (UTC+4). I now parse it with a fixed `UTC+4` zone and convert to UTC. For example, `15/05/2026 14:30` becomes `2026-05-15T10:30:00Z`, and `01/01/2026 02:00` becomes `2025-12-31T22:00:00Z`.
+- **`migrate` dedupe (1 failure):** the old code kept the earliest `created_at` and only filled in a missing phone. The test wants the most recent row to win, phone included, which gives `+971557654321` and `10:30Z`. A newer row now replaces `created_at` and phone. If the newer row has no phone, the earlier phone is kept. Otherwise a missing phone is still filled from the other duplicate.
+
+**Run 2: 17 passed**
+- **Performance test:** it was already passing in run 1.
+
+**Conflict to check:** the old `migrate` docstring and code said "earliest wins". The test file says "most recent wins", and I followed the tests and updated the docstring. If anything downstream relied on earliest-wins, it will now behave differently.

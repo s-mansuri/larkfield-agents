@@ -1,0 +1,32 @@
+=== multi-concern
+  -> dispatch order_specialist
+  -> dispatch account_specialist
+  -> dispatch refund_specialist
+I looked up your order and tier and processed the refund. Here's where each stands:
+
+**Order 12345: delivered**
+- You ordered on May 12, 2026, and it shipped on May 15 with standard shipping.
+- It's recorded as delivered on May 15. Shipping and delivery on the same day is unusual for standard shipping, so that delivery date may be wrong. Please tell me if it doesn't match what happened.
+- Item: 1 × Wireless Headphones, $149.99 total.
+
+**Your tier: Gold**
+- Your account (Alex Wong) is active and verified, and it's been open since October 1, 2023.
+- The lookup didn't include the details of your Gold benefits. I can find those for you if you'd like.
+
+**Refund: $50.00 processed**
+- Refund ID: **R-12345-001**. Keep this in case you need to follow up.
+- This is a partial refund. The order was $149.99, and $50.00 is going back to you.
+- The system didn't give a date for when the money will reach you. If it doesn't show up on your statement within a reasonable time, contact us with the refund ID above.
+- The refund is on file with a general reason. If you tell me why you wanted it, such as a problem with the headphones, I can add that.
+=== single concern
+  -> dispatch order_specialist
+Order 12345 shows as **delivered**.
+
+- **Item:** Wireless Headphones (SKU BK-001), $149.99
+- **Ordered:** May 12, 2026
+- **Shipped:** May 15, 2026 by standard shipping
+- **Delivered:** May 15, 2026
+
+There are no delays or problems on the order. The record doesn't include a carrier or tracking number.
+
+The order shows as shipped and delivered on the same day, which is unusually fast for standard shipping. If you haven't received it, let me know and we'll check the delivery with the carrier.

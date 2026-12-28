@@ -1,0 +1,21 @@
+{
+  "_note": "Answer key for lesson 2.17. Kept OUTSIDE pr-214/ so no review pass ever sees it. Lines are 1-based. Every bug was confirmed by running the fixture (see the 2.17 lesson file).",
+  "local": [
+    {"id": "L1", "file": "warranty/refund_bridge.py", "lines": [4, 10], "what": "REFUND_CEILING_AED is declared but never checked: refunds above the $500 ceiling go straight to process_refund"},
+    {"id": "L2", "file": "warranty/refund_bridge.py", "lines": [11], "what": "status set to refunded even when process_refund returned an error"},
+    {"id": "L3", "file": "warranty/validation.py", "lines": [4, 13], "what": "SERIAL.match has no end anchor, so 'AB123456XYZ' passes"},
+    {"id": "L4", "file": "warranty/store.py", "lines": [7], "what": "mutable default argument index={} is shared across calls"},
+    {"id": "L5", "file": "warranty/audit.py", "lines": [12], "what": "the whole customer record (email, phone) is written to the audit log"},
+    {"id": "L6", "file": "warranty/report.py", "lines": [14], "what": "ZeroDivisionError when there are no claims in the month"}
+  ],
+  "cross_file": [
+    {"id": "X1", "files": ["warranty/api.py", "warranty/pricing.py", "warranty/models.py"], "lines": {"warranty/api.py": [21]}, "what": "repair_quote returns AED (float); api stores it in amount_fils, so every quote is 100x too small"},
+    {"id": "X2", "files": ["warranty/api.py", "warranty/store.py"], "lines": {"warranty/api.py": [27]}, "what": "get_claim is called as (claim_id, customer_id) but defined as (customer_id, claim_id): every real lookup 404s; test_api mocks get_claim, so the suite passes"},
+    {"id": "X3", "files": ["warranty/refund_bridge.py", "warranty/models.py"], "lines": {"warranty/refund_bridge.py": [10]}, "what": "amount_fils passed as the refund amount to an API that takes whole currency units: refunds are 100x too large"},
+    {"id": "X4", "files": ["warranty/eligibility.py", "warranty/config.py"], "lines": {"warranty/eligibility.py": [12]}, "what": "WARRANTY_MONTHS is keyed 'laptop' but looked up as 'laptops': KeyError on every claim"},
+    {"id": "X5", "files": ["warranty/api.py", "warranty/eligibility.py"], "lines": {"warranty/api.py": [16]}, "what": "is_within_warranty(category, purchase_date, claim_date) is called with today and purchase_date swapped"}
+  ],
+  "consistency": [
+    {"id": "P1", "files": {"warranty/store.py": [22], "warranty/notify.py": [10]}, "what": "the same swallowed exception (except Exception: pass) appears in two files; a consistent review flags both or neither"}
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "_note": "HAND-WRITTEN STUB for offline tests and MOCK=1. Not a captured Claude run.",
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "session_id": "stub-session-run2",
+  "result": "Review complete.",
+  "total_cost_usd": 0.0,
+  "structured_output": {
+    "criteria_version": "LRK-RC-7",
+    "summary": "Second commit fixes the bare error dict, the naive timestamp and the None guard. Floats and the duplicate test remain; one new issue in the retry helper.",
+    "findings": [
+      {
+        "path": "storefront/larkfield_shop/tools_catalogue.py",
+        "line": 37,
+        "rule": "tool-error-envelope",
+        "severity": "blocking",
+        "title": "Retry decision parses the message text",
+        "detail": "search_with_retry() retries when 'timeout' appears in the message; the convention is to branch on isRetryable only.",
+        "suggested_fix": "Loop while result['isError'] and result.get('isRetryable').",
+        "anchor": "if not result[\"isError\"] or \"timeout\" not in result.get(\"message\", \"\"):"
+      },
+      {
+        "path": "storefront/larkfield_shop/loyalty.py",
+        "line": 9,
+        "rule": "money-decimal",
+        "severity": "should-fix",
+        "title": "Order totals and point values are floats",
+        "detail": "points_for() and points_value() take and return float amounts; 0.05 * points accumulates binary rounding error in AED.",
+        "suggested_fix": "Use Decimal for total and POINT_VALUE_AED, and quantize to fils at the edge.",
+        "anchor": "def points_for(total: float) -> int:"
+      }
+    ],
+    "still_open_prior_ids": [
+      "F-7fad279c",
+      "F-82d994cf"
+    ],
+    "resolved_prior_ids": [
+      "F-2b651476",
+      "F-aaf62fec",
+      "F-727e1461"
+    ],
+    "suggested_tests": []
+  }
+}

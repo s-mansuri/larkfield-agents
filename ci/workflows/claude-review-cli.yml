@@ -1,0 +1,68 @@
+# Lesson 5.13, raw CLI route. Copy to .github/workflows/ in the course repository.
+# One independent `claude -p` session reviews each PR; ci/review_pr.py does everything that must be
+# deterministic (flag checks, the CLAUDE.md canary, diff-line validation, de-duplication, posting).
+name: Claude PR review (CLI)
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true   # a newer commit supersedes a review still running
+
+permissions:
+  contents: read
+  pull-requests: write       # to post the review; nothing else
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0     # the diff needs the merge base
+
+      # The PR under review must not be able to rewrite its own review criteria or the review
+      # script. Restore them from the base branch (the official Action does the same for
+      # CLAUDE.md and .claude/).
+      - name: Use review criteria and tooling from the base branch
+        run: git checkout "$BASE_SHA" -- CLAUDE.md .claude ci
+
+      - name: Install Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash -s stable
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare diff, prior findings and existing tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/review_pr.py prepare --base "$BASE_SHA" --head "$HEAD_SHA" --repo "$REPO" --pr "$PR_NUMBER"
+
+      # No --bare (it would skip CLAUDE.md, the review criteria) and no --resume/--continue (the
+      # reviewer must not be the session that wrote the code). review_pr.py refuses both.
+      - name: Review in a fresh, independent claude -p session
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 ci/review_pr.py review --repo "$REPO" --pr "$PR_NUMBER"
+
+      - name: Post inline comments and gate on blocking findings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/review_pr.py post --repo "$REPO" --pr "$PR_NUMBER" --head-sha "$HEAD_SHA" --fail-on-blocking
+
+      - name: Keep the review record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: claude-review-${{ github.event.pull_request.number }}-${{ github.run_attempt }}
+          path: .review/
+          if-no-files-found: ignore

@@ -1,0 +1,291 @@
+# Lesson 53, slide same-prompt (re-capture on the current build; the 2.1.280 capture is kept beside this file as .v2.1.280)
+# Captured 2026-10-15 17:45-17:50 UTC (21:45-21:50 Dubai) by capture agent cc3, two hidden pseudo-terminals (pty + pyte, 120x70), ANSI stripped.
+# Claude Code 2.1.300 (claude --version). Model: claude-sonnet-5-5 in both sessions. API-key billing, fresh config dirs, default setting sources.
+# Setup: SIM_DIR=~/lrk-5.2 scripts/newhire_sim.sh setup (thin project CLAUDE.md; Tomás's user CLAUDE.md holds the team conventions);
+#   both config dirs pre-seeded off camera (onboarding done, folder trusted); then log_instructions.py --clear.
+#   Tomás:      cd ~/lrk-5.2/larkfield-agents && CLAUDE_CONFIG_DIR=~/lrk-5.2/tomas-home/.claude claude --model claude-sonnet-5-5
+#   New hire:   cd ~/lrk-5.2/larkfield-agents && CLAUDE_CONFIG_DIR=~/lrk-5.2/newhire-home/.claude claude --model claude-sonnet-5-5
+# Both sessions ran in 2.1.300's default AUTO permission mode (no tool call needed a prompt: each read orders.py once).
+# Prompt in both: Add loyalty_expiry(order) to storefront/larkfield_shop/orders.py: the date a reward expires, 365 days after the order. Show the code; do not write the file.
+# The greyed prompt suggestion Claude Code shows in the input box afterwards is not typed input.
+# Cost (from /usage): Tomás $0.0327, new hire $0.0302.
+
+===== SCREEN: setup (off camera) (17:45:34Z) =====
+larkfield-agents $ scripts/newhire_sim.sh setup
+
+===== SCREEN: Tomás: answer (17:48:46Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/lrk-5.2/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ Add loyalty_expiry(order) to storefront/larkfield_shop/orders.py: the date a reward expires, 365 days after the
+  order. Show the code; do not write the file.
+
+  Read 1 file
+
+⏺ Here's the addition. I haven't written it to the file.
+
+  from datetime import date, datetime, timedelta
+
+  LOYALTY_EXPIRY_DAYS = 365
+
+
+  def loyalty_expiry(order: Order) -> date:
+      """Date the order's loyalty reward expires: 365 days after the order."""
+      return (order.created_at + timedelta(days=LOYALTY_EXPIRY_DAYS)).date()
+
+  The import line replaces the current from datetime import datetime.
+
+  - Date, not datetime: you asked for "the date", so it returns a date. Time of day is dropped.
+  - Naive timestamps: Order.created_at defaults to the naive datetime.utcnow() (line 13). That conflicts with your
+    UTC-aware convention. Naive values are UTC by construction, so .date() gives the right UTC date either way. Aware
+    UTC values would work too, but a non-UTC aware value would give the date in its own zone.
+  - Existing utcnow() calls: I left lines 13 and 18 alone because they're outside this request. Moving them to
+    datetime.now(timezone.utc) would be a separate change.
+  - Expiry window: the 365 days is a named constant so it's easy to change.
+
+  Want me to write it to the file, and add a test under storefront/?
+
+✻ Sautéed for 37s · done 21:48
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ Yes, write it and add a test
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: /usage (Tomás) (17:49:55Z) =====
+
+✻ Sautéed for 37s · done 21:48
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0327
+   Total duration (API):  20s
+   Total duration (wall): 3m 36s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+       claude-haiku-5-5:  1.2k input, 161 output, 0 cache read, 0 cache write ($0.0002)
+      claude-sonnet-5-5:  510 input, 716 output, 57.6k cache read, 7.4k cache write ($0.0324)
+   Prompt cache (main):   2 requests · 84% of input tokens from cache · no misses · warm (5m TTL, last activity 1m
+   27s ago)
+
+   Esc to cancel
+
+===== SCREEN: log --show after the same prompt (17:50:22Z) =====
+time (UTC)           scope    reason           file  [trigger]
+2026-10-15T17:47:03Z User     session_start    ~/lrk-5.2/tomas-home/.claude/CLAUDE.md
+2026-10-15T17:47:04Z Project  session_start    ./CLAUDE.md
+2026-10-15T17:47:16Z Project  session_start    ./CLAUDE.md
+larkfield-agents $
+
+===== SESSION LOG (tool calls and messages from Claude Code's own session JSONL; tool results trimmed) =====
+--- session log 05d313c4-5554-4c76-9a4c-d11925968abe.jsonl
+USER Add loyalty_expiry(order) to storefront/larkfield_shop/orders.py: the date a reward expires, 365 days after the order. Show the code; do not write the file.
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m5/lrk-5.2/larkfield-agents/storefront/larkfield_shop/orders.py"}
+TOOL_RESULT 1	"""Orders: the order record, its timestamps and delivery marking."""
+      2	
+      3	from dataclasses import dataclass, field
+      4	from datetime import datetime
+      5	from decimal import Decimal
+      6	
+      7	
+      8	@dataclass
+      9	class Order:
+      10	    order_id: str
+      11	    customer_id: str
+      12	    subtotal: Decimal
+      13	    created_at: datetime = field(default_factory=datetime.utcnow)  # naive UTC
+      14	    delivered_at: datetime | None = None
+      15	
+   
+ASSISTANT Here's the addition. I haven't written it to the file.
+
+```python
+from datetime import date, datetime, timedelta
+
+LOYALTY_EXPIRY_DAYS = 365
+
+
+def loyalty_expiry(order: Order) -> date:
+    """Date the order's loyalty reward expires: 365 days after the order."""
+    return (order.created_at + timedelta(days=LOYALTY_EXPIRY_DAYS)).date()
+```
+
+The import line replaces the current `from datetime import datetime`.
+
+- **Date, not datetime:** you asked for "the date", so it returns a `date`. Time of day is dropped.
+- **Naive timestamps:** `Order.created_at` defaults to the naive `datetime.utcnow()` (line 13). That conflicts with your UTC-aware convention. Naive values are UTC by construction, so `.date()` gives the right UTC date either way. Aware UTC values would work too, but a non-UTC aware value would give the date in its own zone.
+- **Existing `utcnow()` calls:** I left lines 13 and 18 alone because they're outside this request. Moving them to `datetime.now(timezone.utc)` would be a separate change.
+- **Expiry window:** the 365 days is a named constant so it's easy to change.
+
+Want me to write it to the file, and add a test under `storefront/`?
+
+===== SCREEN: New engineer: answer (17:48:53Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/lrk-5.2/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ Add loyalty_expiry(order) to storefront/larkfield_shop/orders.py: the date a reward expires, 365 days after the
+  order. Show the code; do not write the file.
+
+  Read 1 file
+
+⏺ Here's the code, not written to disk. It goes in storefront/larkfield_shop/orders.py.
+
+  Change the import:
+
+  from datetime import date, datetime, timedelta
+
+  Add this at the end of the file:
+
+  LOYALTY_EXPIRY_DAYS = 365
+
+
+  def loyalty_expiry(order: Order) -> date:
+      return (order.created_at + timedelta(days=LOYALTY_EXPIRY_DAYS)).date()
+
+  - Anchor date: I used created_at, since "after the order" most naturally means the order date. If rewards should start
+    counting at delivery, use delivered_at instead. That field can be None, so you'd need to handle that case.
+  - Fixed 365 days: This is a plain 365-day offset, not "same date next year". An order placed before 29 Feb in a leap
+    year therefore expires on the same calendar date, one day earlier than a calendar-year rule would give.
+  - Return type: It returns a date, not a datetime, because you asked for "the date". created_at is naive UTC, so the
+    date is the UTC date.
+
+  I haven't added a test or run anything. Do you want me to write the file and a test in storefront/?
+
+✻ Cogitated for 31s · done 21:48
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ write the file and a test
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: /usage (new engineer) (17:50:00Z) =====
+
+✻ Cogitated for 31s · done 21:48
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0302
+   Total duration (API):  21s
+   Total duration (wall): 3m 31s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+       claude-haiku-5-5:  1.2k input, 234 output, 0 cache read, 0 cache write ($0.0002)
+      claude-sonnet-5-5:  510 input, 563 output, 57.2k cache read, 7.0k cache write ($0.0300)
+   Prompt cache (main):   2 requests · 84% of input tokens from cache · no misses · warm (5m TTL, last activity 1m
+   22s ago)
+
+   Esc to cancel
+
+===== SESSION LOG (tool calls and messages from Claude Code's own session JSONL; tool results trimmed) =====
+--- session log 51b6e896-88f9-4712-865d-bedc30a47df9.jsonl
+USER Add loyalty_expiry(order) to storefront/larkfield_shop/orders.py: the date a reward expires, 365 days after the order. Show the code; do not write the file.
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m5/lrk-5.2/larkfield-agents/storefront/larkfield_shop/orders.py"}
+TOOL_RESULT 1	"""Orders: the order record, its timestamps and delivery marking."""
+      2	
+      3	from dataclasses import dataclass, field
+      4	from datetime import datetime
+      5	from decimal import Decimal
+      6	
+      7	
+      8	@dataclass
+      9	class Order:
+      10	    order_id: str
+      11	    customer_id: str
+      12	    subtotal: Decimal
+      13	    created_at: datetime = field(default_factory=datetime.utcnow)  # naive UTC
+      14	    delivered_at: datetime | None = None
+      15	
+   
+ASSISTANT Here's the code, not written to disk. It goes in `storefront/larkfield_shop/orders.py`.
+
+Change the import:
+
+```python
+from datetime import date, datetime, timedelta
+```
+
+Add this at the end of the file:
+
+```python
+LOYALTY_EXPIRY_DAYS = 365
+
+
+def loyalty_expiry(order: Order) -> date:
+    return (order.created_at + timedelta(days=LOYALTY_EXPIRY_DAYS)).date()
+```
+
+- **Anchor date:** I used `created_at`, since "after the order" most naturally means the order date. If rewards should start counting at delivery, use `delivered_at` instead. That field can be `None`, so you'd need to handle that case.
+- **Fixed 365 days:** This is a plain 365-day offset, not "same date next year". An order placed before 29 Feb in a leap year therefore expires on the same calendar date, one day earlier than a calendar-year rule would give.
+- **Return type:** It returns a `date`, not a `datetime`, because you asked for "the date". `created_at` is naive UTC, so the date is the UTC date.
+
+I haven't added a test or run anything. Do you want me to write the file and a test in `storefront/`?

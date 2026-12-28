@@ -1,0 +1,274 @@
+# Lesson 53, slide reverify (was reverify-recording-pending)
+# Captured 2026-10-12 (UTC) by capture agent cc1, headless pseudo-terminal (pexpect + pyte, 120x40), ANSI stripped.
+# 2.1.280 (Claude Code). Model: claude-sonnet-5-5 in both sessions. Continues from cc-053-same-prompt.txt.
+# Steps: SIM_DIR=~/lrk-5.2 scripts/newhire_sim.sh fix; cat Tomás's user file; log --clear; both sessions restarted,
+#   same prompt as before, then /context; then log --show. A second pair of sessions (no prompt) ran /context all,
+#   because plain /context only counts memory files; that pair is shown last.
+# Cost (from /cost): Tomás $0.1066, new hire $0.1031; /context all sessions $0.00.
+
+===== scripts/newhire_sim.sh fix =====
+AFTER: team conventions now in ~/lrk-5.2/larkfield-agents/CLAUDE.md; Tomás keeps only personal ones.
+
+===== cat ~/lrk-5.2/tomas-home/.claude/CLAUDE.md =====
+# Tomás's personal instructions (~/.claude/CLAUDE.md) - lesson 5.2 AFTER state
+- Explain a plan in three bullets before a large edit.
+- I use uv, not pip, on my machine.
+
+===== TOMÁS: same prompt =====
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/lrk-5.2/larkfield-agents
+
+
+❯ Add loyalty_expiry(order) to storefront/larkfield_shop/orders.py: the date a reward expires, 365 days after the
+  order. Show the code; do not write the file.
+
+⏺ I'll read the existing module first so the new function matches its conventions.
+
+  Read 1 file
+
+⏺ Here's the code. I haven't written it to the file.
+
+  from datetime import datetime, timedelta, timezone
+
+  LOYALTY_VALIDITY = timedelta(days=365)
+
+
+  def loyalty_expiry(order: Order) -> datetime:
+      created = order.created_at
+      if created.tzinfo is None:
+          created = created.replace(tzinfo=timezone.utc)
+      return created.astimezone(timezone.utc) + LOYALTY_VALIDITY
+
+  - Return type: It returns a timezone-aware UTC datetime, per the project's time conventions. If you want a plain date,
+    append .date().
+  - Naive timestamps: Order.created_at currently defaults to a naive datetime.utcnow(), commented "naive UTC". The
+    function labels a naive value as UTC rather than stripping offsets, so it works with existing orders and with aware
+    ones.
+  - Start date: The 365 days count from created_at, not delivered_at. If rewards should start at delivery, say so and
+    I'll switch it.
+  - Existing violations: orders.py already breaks utc-aware-datetime in created_at's default and in mark_delivered. I
+    left those alone since they're out of scope, but they're worth fixing separately.
+
+✻ Baked for 9s · done 22:45
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ write it to the file
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== TOMÁS: /context =====
+    ones.
+  - Start date: The 365 days count from created_at, not delivered_at. If rewards should start at delivery, say so and
+    I'll switch it.
+  - Existing violations: orders.py already breaks utc-aware-datetime in created_at's default and in mark_delivered. I
+    left those alone since they're out of scope, but they're worth fixing separately.
+
+✻ Baked for 9s · done 22:45
+
+❯ /context
+  ⎿  Context Usage
+     ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁   claude-sonnet-5-5
+     ⛁ ⛁ ⛀ ⛀ ⛁ ⛁ ⛁ ⛀ ⛶ ⛶   33.5k/200k tokens (17%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   Estimated usage by category
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System prompt: 8.8k tokens (4.4%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System tools: 17k tokens (8.5%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Custom agents: 36 tokens (0.0%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Memory files: 929 tokens (0.5%)
+     ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Skills: 1.9k tokens (1.0%)
+     ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Messages: 5.2k tokens (2.6%)
+                           ⛶ Free space: 133.1k (66.6%)
+                           ⛝ Autocompact buffer: 33k tokens (16.5%)
+
+     Auto-compact window: 200k tokens (default for an unrecognized model)
+
+     Custom agents · .claude/agents/
+     └ 1 agent · 36 tokens
+
+     Memory files · /memory
+     └ 2 files · 929 tokens
+
+     Skills · /skills
+     └ 14 skills · 1.9k tokens
+
+     /context all to expand
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== NEW ENGINEER: same prompt =====
+
+❯ Add loyalty_expiry(order) to storefront/larkfield_shop/orders.py: the date a reward expires, 365 days after the
+  order. Show the code; do not write the file.
+
+⏺ I'll read the existing orders module first so the code fits its conventions.
+
+  Read 1 file, listed 1 directory, ran 1 shell command
+
+⏺ Here's the addition. I haven't written it to the file.
+
+  from datetime import datetime, timedelta, timezone
+
+  LOYALTY_WINDOW = timedelta(days=365)
+
+
+  def loyalty_expiry(order: Order) -> datetime:
+      created = order.created_at
+      if created.tzinfo is None:
+          created = created.replace(tzinfo=timezone.utc)
+      return created + LOYALTY_WINDOW
+
+  - Timezone-aware result: Order.created_at still defaults to naive datetime.utcnow() (orders.py:13). The function
+    treats a naive value as UTC and attaches tzinfo, so the result is always an aware UTC datetime. It never strips an
+    offset. If created_at is already aware, it is used as is.
+  - Outbound format: Anything that serialises the result should use the Z suffix, per CLAUDE.md.
+  - Datetime, not date: I returned a datetime so the expiry keeps its time of day and no timezone boundary is lost. If
+    you want a calendar date, wrap the return in .date().
+  - 365 days: This is a fixed 365 days, so an order on 2027-03-01 expires on 2028-02-29 in a leap year, not on its
+    anniversary.
+  - Not changed: Order.created_at and mark_delivered still use utcnow(), which breaks the UTC-aware convention. I left
+    them alone as out of scope, and can fix them separately.
+  - Tests: If you want tests, I'd put a parametrised case in tests/test_time_handling.py. It would cover a naive input,
+    an aware input, and a leap-year boundary. I haven't checked that file for existing coverage.
+
+✻ Crunched for 9s · done 22:46
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ Write it to orders.py
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== NEW ENGINEER: /context =====
+    anniversary.
+  - Not changed: Order.created_at and mark_delivered still use utcnow(), which breaks the UTC-aware convention. I left
+    them alone as out of scope, and can fix them separately.
+  - Tests: If you want tests, I'd put a parametrised case in tests/test_time_handling.py. It would cover a naive input,
+    an aware input, and a leap-year boundary. I haven't checked that file for existing coverage.
+
+✻ Crunched for 9s · done 22:46
+
+❯ /context
+  ⎿  Context Usage
+     ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁   claude-sonnet-5-5
+     ⛁ ⛁ ⛀ ⛀ ⛁ ⛁ ⛁ ⛁ ⛶ ⛶   33.5k/200k tokens (17%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   Estimated usage by category
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System prompt: 8.8k tokens (4.4%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System tools: 17k tokens (8.5%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Custom agents: 36 tokens (0.0%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Memory files: 845 tokens (0.4%)
+     ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Skills: 1.9k tokens (1.0%)
+     ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Messages: 5.4k tokens (2.7%)
+                           ⛶ Free space: 133k (66.5%)
+                           ⛝ Autocompact buffer: 33k tokens (16.5%)
+
+     Auto-compact window: 200k tokens (default for an unrecognized model)
+
+     Custom agents · .claude/agents/
+     └ 1 agent · 36 tokens
+
+     Memory files · /memory
+     └ 1 file · 845 tokens
+
+     Skills · /skills
+     └ 14 skills · 1.9k tokens
+
+     /context all to expand
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== python3 .claude/hooks/log_instructions.py --show =====
+time (UTC)           scope    reason           file  [trigger]
+2026-10-12T18:44:57Z Project  session_start    ./CLAUDE.md
+2026-10-12T18:44:57Z User     session_start    ~/lrk-5.2/tomas-home/.claude/CLAUDE.md
+2026-10-12T18:45:42Z Project  session_start    ./CLAUDE.md
+
+
+===== TOMÁS: /context all (fresh session, no prompt) =====
+     ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Skills: 1.9k tokens (1.0%)
+     ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Messages: 10 tokens (0.0%)
+                           ⛶ Free space: 138.3k (69.2%)
+                           ⛝ Autocompact buffer: 33k tokens (16.5%)
+
+     Auto-compact window: 200k tokens (default for an unrecognized model)
+
+     Custom agents · .claude/agents/
+
+     Project
+     └ auditor: 36 tokens
+
+     Memory files · /memory
+     ├ ~/lrk-5.2/tomas-home/.claude/CLAUDE.md: 84 tokens
+     └ CLAUDE.md: 845 tokens
+
+     Skills · /skills
+
+     Project
+     ├ tool-audit: ~50 tokens
+     └ team-review: ~30 tokens
+
+     Built-in
+     ├ dataviz: ~480 tokens
+     ├ claude-api: ~360 tokens
+     ├ update-config: ~240 tokens
+     ├ code-review: ~170 tokens
+     ├ run: ~120 tokens
+     ├ loop: ~120 tokens
+     ├ workflow-authoring: ~80 tokens
+     ├ keybindings-help: ~80 tokens
+     ├ fewer-permission-prompts: ~60 tokens
+     ├ simplify: ~60 tokens
+     ├ security-review: ~30 tokens
+     └ init: ~20 tokens
+                                                                                                      ● high · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== NEW ENGINEER: /context all (fresh session, no prompt) =====
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Memory files: 845 tokens (0.4%)
+     ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Skills: 1.9k tokens (1.0%)
+     ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Messages: 10 tokens (0.0%)
+                           ⛶ Free space: 138.4k (69.2%)
+                           ⛝ Autocompact buffer: 33k tokens (16.5%)
+
+     Auto-compact window: 200k tokens (default for an unrecognized model)
+
+     Custom agents · .claude/agents/
+
+     Project
+     └ auditor: 36 tokens
+
+     Memory files · /memory
+     └ CLAUDE.md: 845 tokens
+
+     Skills · /skills
+
+     Project
+     ├ tool-audit: ~50 tokens
+     └ team-review: ~30 tokens
+
+     Built-in
+     ├ dataviz: ~480 tokens
+     ├ claude-api: ~360 tokens
+     ├ update-config: ~240 tokens
+     ├ code-review: ~170 tokens
+     ├ run: ~120 tokens
+     ├ loop: ~120 tokens
+     ├ workflow-authoring: ~80 tokens
+     ├ keybindings-help: ~80 tokens
+     ├ fewer-permission-prompts: ~60 tokens
+     ├ simplify: ~60 tokens
+     ├ security-review: ~30 tokens
+     └ init: ~20 tokens
+                                                                                                      ● high · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents

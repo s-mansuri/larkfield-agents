@@ -1,0 +1,16 @@
+GATHERED: {"findings": 2, "coverage_gaps": [{"source": "src_paywall", "missing": "market size and growth of the AI agent platform market", "note": "retry, or proceed on the reachable sources"}], "empty_sources": ["src_northwind"]}
+
+SYNTHESIS:
+**AI agent platform market: size and growth**
+
+Two sources estimate the 2023 market size and growth rate, and their figures differ:
+
+- **Meridian Research (published 15 March 2024):** The market was USD 4.2 billion in 2023, with a 38% CAGR through 2028.
+- **Aperture Analytics (published 2 June 2025):** A "revised" 2023 figure of USD 5.1 billion, with a 44% CAGR.
+
+The sources are about 14 months apart, so Aperture's figures are best read as a likely revision of Meridian's earlier estimates, not a direct contradiction. The findings don't say what drove the revision, whether the two firms define the market the same way, or what forecast end-year Aperture's CAGR covers (Meridian's runs through 2028). I haven't reconciled or averaged the two.
+
+**Coverage gaps**
+- One source, `src_paywall`, could not be accessed. The retrieval note suggests a retry, and this answer proceeds on the two reachable sources.
+- Another source, `src_northwind`, returned no findings.
+- No findings cover figures after 2023, so there are no current-year market size estimates or forecasts of future market size in dollars.

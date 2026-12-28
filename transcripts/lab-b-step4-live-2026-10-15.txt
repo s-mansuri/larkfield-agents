@@ -1,0 +1,36 @@
+
+== BEFORE: the shared 18-tool set: 18 tools offered
+  tool calls: ['list_documents', 'get_document', 'get_document', 'search_internal_wiki']
+  out-of-role calls: ['search_internal_wiki']
+  brief:
+**Brief: UAE small-appliance demand**
+
+1. Smart kettles grew 41% year on year, the fastest of any UAE appliance category (DOC-9, UAE Retail Pulse Q2 2026).
+2. The GCC small-appliance market was worth USD 3.2bn in 2025 (DOC-7, GCC Appliance Market Report 2026).
+3. DOC-7 projects the GCC market will grow at a 6.1% CAGR from 2025 to 2030, so smart kettles are growing far faster than the regional market as a whole.
+4. The UAE figure covers one category and the USD 3.2bn figure covers the whole GCC, so the two numbers should not be set against each other directly.
+5. I could not confirm Larkfield's 7% UAE market share, because neither DOC-7 nor DOC-9 mentions it and the internal wiki search returned nothing, so I have left it out until someone supplies a sourced figure.
+
+**Check results**
+- **Verified:** smart kettles grew 41% year on year (DOC-9).
+- **Verified:** the GCC small-appliance market was USD 3.2bn in 2025 (DOC-7).
+- **Not verified:** Larkfield's 7% UAE share. Neither document supports it, and I did not try to derive it from sales data, since that would also need a sourced UAE market total.
+
+== AFTER: role-scoped 5 tools with verify_fact: 5 tools offered
+  tool calls: ['list_documents', 'verify_fact', 'verify_fact', 'verify_fact', 'get_document', 'get_document']
+  out-of-role calls: none
+  brief:
+**Brief for Kenji Mori: UAE small-appliance demand**
+
+1. The GCC small-appliance market was worth USD 3.2bn in 2025 (DOC-7, 2026-06-30).
+2. DOC-7 projects a 6.1% CAGR for 2025–2030, which implies steady regional growth.
+3. In the UAE, smart kettles grew 41% year on year, the fastest of any appliance category (DOC-9, 2026-07-15).
+4. Smart kettles are therefore growing far faster than the regional market average. The two figures measure different things: one is a UAE category's year-on-year growth, the other a GCC-wide five-year forecast.
+5. Larkfield's 7% UAE market share is not in either source, so I have left it out. I'm flagging it to the coordinator as a gap that needs research. I also found no UAE-only market size in the gathered documents.
+
+**Fact-check results:**
+- Smart kettles grew 41% year on year: supported (DOC-9).
+- GCC market was USD 3.2bn in 2025: supported (DOC-7).
+- Larkfield UAE share of 7%: not supported by the gathered sources, so it needs research.
+
+{"after_toolset": ["list_documents", "get_document", "compute_statistics", "verify_fact", "store_note"]}

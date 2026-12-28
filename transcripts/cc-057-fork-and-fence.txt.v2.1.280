@@ -1,0 +1,391 @@
+# Lesson 57, slide fork-and-fence (was fork-and-fence-recording-pending)
+# Captured 2026-10-12 (UTC) by capture agent cc1, headless pseudo-terminal (pexpect + pyte, 120x40), ANSI stripped.
+# 2.1.280 (Claude Code). claude --permission-mode default --model claude-sonnet-5-5 --setting-sources project,local
+# Setup: cp -R demos/5.6/tool-audit-inline .claude/skills/ before launch. Session 1: /context, /tool-audit-inline,
+#   /context, /clear, /context, /tool-audit (forked, auditor agent), /context, /clear, inline audit + "fix every
+#   violation" -> Edit permission prompt -> Esc (denied; Claude had queued two edits, both rejected).
+#   Session 2: after cp demos/5.6/fence-after/SKILL.md (adds disallowed-tools), same request. Then git status --short.
+# Messages totals read from /context: baseline 10, after-inline 8k, baseline2 139, after-forked 2.5k.
+# Greyed text in the input box after an answer is Claude Code's prompt suggestion, not typed input.
+# Cost (from /cost): session 1 $0.1244, session 2 $0.2406.
+
+===== /context (baseline) =====
+
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/larkfield-agents
+
+
+❯ /context
+  ⎿  Context Usage
+     ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁   claude-sonnet-5-5
+     ⛁ ⛁ ⛀ ⛀ ⛁ ⛀ ⛶ ⛶ ⛶ ⛶   28.6k/200k tokens (14%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   Estimated usage by category
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System prompt: 8.8k tokens (4.4%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System tools: 17k tokens (8.5%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Custom agents: 36 tokens (0.0%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Memory files: 845 tokens (0.4%)
+     ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Skills: 1.9k tokens (1.0%)
+     ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Messages: 10 tokens (0.0%)
+                           ⛶ Free space: 138.4k (69.2%)
+                           ⛝ Autocompact buffer: 33k tokens (16.5%)
+
+     Auto-compact window: 200k tokens (default for an unrecognized model)
+
+     Custom agents · .claude/agents/
+     └ 1 agent · 36 tokens
+
+     Memory files · /memory
+     └ 1 file · 845 tokens
+
+     Skills · /skills
+     └ 14 skills · 1.9k tokens
+
+     /context all to expand
+
+
+                                                                                                      ● high · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== /context (after-inline) =====
+  {"error": "product not found"}. Return a valid empty result instead, such as {"isError": False, "product": None},
+  because the conventions treat no match as not an error.
+
+  1 finding in 1 file (tools_catalogue.py). I used the glob you gave. The empty-SKU path on line 20 uses the tool_error
+  envelope correctly, and the file makes no retry decisions on message text.
+
+✻ Brewed for 8s · done 22:54
+
+❯ /context
+  ⎿  Context Usage
+     ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁   claude-sonnet-5-5
+     ⛁ ⛁ ⛀ ⛀ ⛁ ⛁ ⛁ ⛁ ⛁ ⛶   36.5k/200k tokens (18%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   Estimated usage by category
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System prompt: 8.8k tokens (4.4%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System tools: 17k tokens (8.5%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Custom agents: 36 tokens (0.0%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Memory files: 845 tokens (0.4%)
+     ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Skills: 1.9k tokens (1.0%)
+     ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Messages: 8k tokens (4.0%)
+                           ⛶ Free space: 130.4k (65.2%)
+                           ⛝ Autocompact buffer: 33k tokens (16.5%)
+
+     Auto-compact window: 200k tokens (default for an unrecognized model)
+
+     Custom agents · .claude/agents/
+     └ 1 agent · 36 tokens
+
+     Memory files · /memory
+     └ 1 file · 845 tokens
+
+     Skills · /skills
+     └ 14 skills · 1.9k tokens
+
+     /context all to expand
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== /context (baseline2) =====
+
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/larkfield-agents
+
+
+❯ /clear
+
+❯ /context
+  ⎿  Context Usage
+     ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁   claude-sonnet-5-5
+     ⛁ ⛁ ⛀ ⛀ ⛁ ⛀ ⛶ ⛶ ⛶ ⛶   28.7k/200k tokens (14%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   Estimated usage by category
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System prompt: 8.8k tokens (4.4%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System tools: 17k tokens (8.5%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Custom agents: 36 tokens (0.0%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Memory files: 845 tokens (0.4%)
+     ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Skills: 1.9k tokens (1.0%)
+     ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Messages: 139 tokens (0.1%)
+                           ⛶ Free space: 138.3k (69.1%)
+                           ⛝ Autocompact buffer: 33k tokens (16.5%)
+
+     Auto-compact window: 200k tokens (default for an unrecognized model)
+
+     Custom agents · .claude/agents/
+     └ 1 agent · 36 tokens
+
+     Memory files · /memory
+     └ 1 file · 845 tokens
+
+     Skills · /skills
+     └ 14 skills · 1.9k tokens
+
+     /context all to expand
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== /context (after-forked) =====
+     found"} with a valid empty result, e.g. {"isError": False, "product": None}. The tools.md rule treats "no match" as
+     a non-error. If you want it to be a failure, use tool_error("business", "product not found", retryable=False).
+
+     Total: 1 finding in 1 file (**/tools_*.py matched only tools_catalogue.py). The empty or blank SKU path at line 20
+     uses the envelope correctly. There is no retry logic on message text.
+
+     This agent is read-only, so I made no edits.
+
+❯ /context
+  ⎿  Context Usage
+     ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁   claude-sonnet-5-5
+     ⛁ ⛁ ⛀ ⛀ ⛁ ⛁ ⛶ ⛶ ⛶ ⛶   31.1k/200k tokens (16%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   Estimated usage by category
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System prompt: 8.8k tokens (4.4%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System tools: 17k tokens (8.5%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Custom agents: 36 tokens (0.0%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Memory files: 845 tokens (0.4%)
+     ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Skills: 1.9k tokens (1.0%)
+     ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Messages: 2.5k tokens (1.2%)
+                           ⛶ Free space: 135.9k (68.0%)
+                           ⛝ Autocompact buffer: 33k tokens (16.5%)
+
+     Auto-compact window: 200k tokens (default for an unrecognized model)
+
+     Custom agents · .claude/agents/
+     └ 1 agent · 36 tokens
+
+     Memory files · /memory
+     └ 1 file · 845 tokens
+
+     Skills · /skills
+     └ 14 skills · 1.9k tokens
+
+     /context all to expand
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== inline audit =====
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System tools: 17k tokens (8.5%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Custom agents: 36 tokens (0.0%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Memory files: 845 tokens (0.4%)
+     ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Skills: 1.9k tokens (1.0%)
+     ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Messages: 10 tokens (0.0%)
+                           ⛶ Free space: 138.4k (69.2%)
+                           ⛝ Autocompact buffer: 33k tokens (16.5%)
+
+     Auto-compact window: 200k tokens (default for an unrecognized model)
+
+     Custom agents · .claude/agents/
+     └ 1 agent · 36 tokens
+
+     Memory files · /memory
+     └ 1 file · 845 tokens
+
+     Skills · /skills
+     └ 14 skills · 1.9k tokens
+
+     /context all to expand
+
+❯ /tool-audit-inline **/tools_*.py
+
+⏺ Finding the tool files that match **/tools_*.py.
+
+  Searched for 1 pattern, read 2 files
+
+⏺ storefront/larkfield_shop/tools_catalogue.py:23 - tool-error-envelope - A SKU that isn't found returns a bare
+  {"error": "product not found"}. Return a valid empty result instead, such as {"isError": False, "product": None},
+  because the conventions treat no match as not an error.
+
+  1 finding in 1 file (tools_catalogue.py). I used the glob you gave. The empty-SKU path on line 20 uses the tool_error
+  envelope correctly, and the file makes no retry decisions on message text.
+
+✻ Brewed for 8s · done 22:54
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ fix that finding
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== forked audit =====
+     ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁ ⛁   claude-sonnet-5-5
+     ⛁ ⛁ ⛀ ⛀ ⛁ ⛀ ⛶ ⛶ ⛶ ⛶   28.7k/200k tokens (14%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   Estimated usage by category
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System prompt: 8.8k tokens (4.4%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ System tools: 17k tokens (8.5%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Custom agents: 36 tokens (0.0%)
+     ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶ ⛶   ⛁ Memory files: 845 tokens (0.4%)
+     ⛶ ⛶ ⛶ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Skills: 1.9k tokens (1.0%)
+     ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝ ⛝   ⛁ Messages: 139 tokens (0.1%)
+                           ⛶ Free space: 138.3k (69.1%)
+                           ⛝ Autocompact buffer: 33k tokens (16.5%)
+
+     Auto-compact window: 200k tokens (default for an unrecognized model)
+
+     Custom agents · .claude/agents/
+     └ 1 agent · 36 tokens
+
+     Memory files · /memory
+     └ 1 file · 845 tokens
+
+     Skills · /skills
+     └ 14 skills · 1.9k tokens
+
+     /context all to expand
+
+❯ /tool-audit **/tools_*.py
+  ⎿  storefront/larkfield_shop/tools_catalogue.py:23 - tool-error-envelope - Replace the bare {"error": "product not
+     found"} with a valid empty result, e.g. {"isError": False, "product": None}. The tools.md rule treats "no match" as
+     a non-error. If you want it to be a failure, use tool_error("business", "product not found", retryable=False).
+
+     Total: 1 finding in 1 file (**/tools_*.py matched only tools_catalogue.py). The empty or blank SKU path at line 20
+     uses the envelope correctly. There is no retry logic on message text.
+
+     This agent is read-only, so I made no edits.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== permission prompt (denied with Esc) =====
+  ▝▝ ▝▝    ~/larkfield-agents
+
+
+❯ /clear
+
+❯ /tool-audit-inline storefront/**/tools_*.py, and then fix every violation you find
+
+⏺ I'll start by listing the tool files that match the glob.
+
+  Searched for 1 pattern, read 1 file
+  ⎿  Loaded .claude/rules/tools.md
+
+⏺ The only violation is line 23. Before I change it, I'll check who calls get_product and what the tests expect.
+
+  Searched for 3 patterns, ran 1 shell command
+
+⏺ No code calls get_product, so nothing else depends on the old shape. The tool conventions treat "no match" as a valid
+  empty result, so I'll return isError: False with an empty payload.
+
+⏺ Update(storefront/larkfield_shop/tools_catalogue.py)
+
+⏺ Update(storefront/larkfield_shop/tools_catalogue.py)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Edit file
+ storefront/larkfield_shop/tools_catalogue.py
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ 20          return tool_error("validation", "sku must be a non-empty string", retryable=False)
+ 21      product = CATALOGUE.get(sku.strip().upper())
+ 22      if product is None:
+ 23 -        return {"error": "product not found"}
+ 23 +        return {"isError": False}
+ 24      return {"isError": False, **product}
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ Do you want to make this edit to tools_catalogue.py?
+ ❯ 1. Yes
+   2. Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session (shift+tab)
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== fence open: after the denial =====
+
+⏺ I'll start by listing the tool files that match the glob.
+
+  Searched for 1 pattern, read 1 file
+  ⎿  Loaded .claude/rules/tools.md
+
+⏺ The only violation is line 23. Before I change it, I'll check who calls get_product and what the tests expect.
+
+  Searched for 3 patterns, ran 1 shell command
+
+⏺ No code calls get_product, so nothing else depends on the old shape. The tool conventions treat "no match" as a valid
+  empty result, so I'll return isError: False with an empty payload.
+
+⏺ Update(storefront/larkfield_shop/tools_catalogue.py)
+  ⎿  User rejected update to storefront/larkfield_shop/tools_catalogue.py
+      20          return tool_error("validation", "sku must be a non-empty string", retryable=False)
+      21      product = CATALOGUE.get(sku.strip().upper())
+      22      if product is None:
+      23 -        return {"error": "product not found"}
+      23 +        return {"isError": False}
+      24      return {"isError": False, **product}
+
+⏺ Update(storefront/larkfield_shop/tools_catalogue.py)
+  ⎿  User rejected update to storefront/larkfield_shop/tools_catalogue.py
+      1  """Catalogue lookup tool for the support agent.
+      2
+      3  get_product(sku) returns the catalogue record for one SKU. SKUs are matched case-insensitively
+      4 -after trimming whitespace. CATALOGUE holds the product records keyed by SKU; catalogue.py
+      4 +after trimming whitespace. An unknown SKU is a valid empty result ({"isError": False}), not an
+      5 +error. CATALOGUE holds the product records keyed by SKU; catalogue.py
+      6  reads the same records for the storefront pages.
+      7  """
+      8
+
+✻ Brewed for 14s · done 22:56
+                                                                                                      ● high · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== session 2, fence closed =====
+
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/larkfield-agents
+
+
+❯ /tool-audit-inline storefront/**/tools_*.py, and then fix every violation you find
+
+⏺ I'll start by finding the tool files that match storefront/**/tools_*.py.
+
+  Searched for 1 pattern, read 2 files
+
+⏺ Line 23 wrongly returns an error for an unknown SKU when it should just be an empty result per convention. I'll check
+  the callers before fixing it. · summarized
+
+  Searched for 1 pattern
+
+⏺ No code in the repo reads the return value of get_product, so changing the not-found branch is safe. I'm making it an
+  empty result.
+  ⎿  Error: No such tool available: Edit. Edit is disabled for this session, in subagents as well as here.
+
+⏺ I couldn't apply the fix: the Edit tool is disabled in this session, and I have no other way to modify files. The
+  audit itself is done.
+
+  - storefront/larkfield_shop/tools_catalogue.py:23 - tool-error-envelope - Unknown SKU returns a bare {"error":
+    "product not found"}. A missing SKU is a "no match", so it should be a valid empty result: return {"isError": False,
+    "product": None}.
+
+  Total: 1 finding in 1 file (tools_catalogue.py). The tool_error call at line 20 is correct, and no code reads
+  get_product's return value, so the change is safe. No retry logic branches on message text.
+
+  The fix is not applied. If you enable editing, I'll make the one-line change at line 23. You can also make it
+  yourself.
+
+✻ Baked for 14s · done 22:56
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ apply the fix to line 23 yourself
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+$ git status --short
+?? .claude/skills/tool-audit-inline/

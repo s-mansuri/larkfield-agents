@@ -1,0 +1,100 @@
+
+============================================================
+QUERY 1
+============================================================
+
+--- V1 (minimal) ---
+Query: Hi, I want to check on my order 12345 please.
+stop_reason: tool_use
+  -> chose tool: lookup_order
+  -> with input: {'identifier': '12345'}
+
+--- V2 (proper) ---
+Query: Hi, I want to check on my order 12345 please.
+stop_reason: tool_use
+  -> chose tool: lookup_order
+  -> with input: {'identifier': '12345'}
+
+============================================================
+QUERY 2
+============================================================
+
+--- V1 (minimal) ---
+Query: Hi, can you look into 12345 for me?
+stop_reason: tool_use
+  -> chose tool: get_customer
+  -> with input: {'identifier': '12345'}
+  -> chose tool: lookup_order
+  -> with input: {'identifier': '12345'}
+
+--- V2 (proper) ---
+Query: Hi, can you look into 12345 for me?
+stop_reason: tool_use
+  -> chose tool: lookup_order
+  -> with input: {'identifier': '12345'}
+
+============================================================
+QUERY 3
+============================================================
+
+--- V1 (minimal) ---
+Query: Can you check what's happening with C-9912? I'm worried.
+stop_reason: tool_use
+  -> chose tool: get_customer
+  -> with input: {'identifier': 'C-9912'}
+
+--- V2 (proper) ---
+Query: Can you check what's happening with C-9912? I'm worried.
+stop_reason: tool_use
+  -> chose tool: get_customer
+  -> with input: {'identifier': 'C-9912'}
+
+============================================================
+QUERY 4
+============================================================
+
+--- V1 (minimal) ---
+Query: 9912 again. Same problem as last time.
+stop_reason: tool_use
+  -> chose tool: lookup_order
+  -> with input: {'identifier': '9912'}
+
+--- V2 (proper) ---
+Query: 9912 again. Same problem as last time.
+stop_reason: tool_use
+  -> chose tool: get_customer
+  -> with input: {'identifier': 'C-9912'}
+  -> chose tool: lookup_order
+  -> with input: {'identifier': '9912'}
+
+============================================================
+QUERY 5
+============================================================
+
+--- V1 (minimal) ---
+Query: alex.wong@example.com - where's the thing I bought?
+stop_reason: tool_use
+  -> chose tool: get_customer
+  -> with input: {'identifier': 'alex.wong@example.com'}
+
+--- V2 (proper) ---
+Query: alex.wong@example.com - where's the thing I bought?
+stop_reason: tool_use
+  -> chose tool: get_customer
+  -> with input: {'identifier': 'alex.wong@example.com'}
+
+============================================================
+QUERY 6
+============================================================
+
+--- V1 (minimal) ---
+Query: Please refund 55501, it arrived broken.
+stop_reason: tool_use
+  -> chose tool: lookup_order
+  -> with input: {'identifier': '55501'}
+
+--- V2 (proper) ---
+Query: Please refund 55501, it arrived broken.
+stop_reason: tool_use
+  -> chose tool: lookup_order
+  -> with input: {'identifier': '55501'}

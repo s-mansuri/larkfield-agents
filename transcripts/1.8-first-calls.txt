@@ -1,0 +1,22 @@
+
+--- 1. plain request ---
+model=claude-sonnet-5-5 stop_reason=end_turn usage: in=39 out=127
+  [thinking] (0 chars)
+  [text] I don't have any information about Larkfield Home's support agent or its refund policy, so I can't say what it verifies before refunding an order. If you share the policy or the agent's instructions, I'll summarize the requirement in one sentence.
+
+--- 2a. request with tools ---
+model=claude-sonnet-5-5 stop_reason=tool_use usage: in=605 out=53
+  [tool_use] id=toolu_01Uh2zbAuRkZY6nZjnKqTrwM name=get_customer input={"identifier": "C-9912"}
+  ran get_customer -> {"customer_id": "C-9912", "name": "Alex Wong", "email": "alex.wong@example.com", "account_status": "active", "tier": "gold", "created_at": 1696118400, "verified": true}
+
+--- 2b. after the tool_result ---
+model=claude-sonnet-5-5 stop_reason=end_turn usage: in=734 out=41
+  [text] Customer C-9912 (Alex Wong) is on the **Gold** loyalty tier. The account is active and verified.
+
+--- 3. max_tokens=12 ---
+model=claude-sonnet-5-5 stop_reason=max_tokens usage: in=30 out=12
+  [thinking] (0 chars)
+
+--- 4a. temperature=0 --- 400: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': '`temperature` is deprecated for this model.'}, 'request_id': 'req_011CfxPHcEPwsL3J2FVK9fBT'}
+
+--- 4b. assistant prefill '{' --- 400: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'This model does not support assistant message prefill. The conversation must end with a user message.'}, 'request_id': 'req_011CfxPHdeV3Er1BXSqwN5cW'}

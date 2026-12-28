@@ -1,0 +1,82 @@
+=== BEFORE: one prompt, one uniform list ===
+# Report
+
+The 2025 size of the UAE smart-home device market is contested: Gulf Retail Insights (published 2026-02-10) puts 2025 retail revenue at AED 2.9bn, based on a survey of 140 electronics retailers measuring sell-out revenue excluding VAT, while Meridian Consumer Tech (published 2026-04-02) sizes the 2025 market at AED 3.4bn using a shipment-based model that also includes installer and developer channel sales. The two figures cover different scopes, so neither should be read as the single correct value. On a like-for-like basis, Gulf Retail Insights reports growth from AED 2.4bn in 2024 (published 2025-02-14, survey of 130 retailers) to AED 2.9bn in 2025, and the two forecasts for 2025-2030 are also separate estimates: 18% a year from Meridian Consumer Tech (2026-04-02, shipment-based base case) and 18.4% a year from Gulf Retail Insights (2026-02-10, forward-looking retailer panel estimate). The Emirates Digital Living Survey (2025-11-30, online panel of 2,100 households) found that 41% of Dubai households owned at least one smart-home device in 2025, and Larkfield's internal category review (2026-06-01) shows Matter support on 3 of the 5 best-selling hubs and Thread border-router capability on 2 of the 5. Coverage gap: Arabian Smart Living Quarterly was paywalled, so its 2025 market sizing (query: 'UAE smart-home market size 2025') could not be checked and no figures from it are included.
+
+- UAE smart-home device retail revenue was AED 2.9bn in 2025.
+- The UAE smart-home device market was worth AED 3.4bn in 2025.
+- UAE smart-home device retail revenue was AED 2.4bn in 2024.
+- The market is forecast to grow at 18% a year from 2025 to 2030.
+- Retail revenue is expected to compound at 18.4% a year to 2030.
+- 41% of Dubai households owned at least one smart-home device in 2025.
+- A large Dubai developer now ships every new villa with a pre-installed smart-home hub.
+- Two regional telecom operators launched bundled smart-home subscriptions.
+- Matter support appears on 3 of the 5 best-selling hubs in the UAE.
+- Thread border-router capability ships on 2 of the 5 best-selling hubs.
+
+[check] figures in the prose that no source contains: []
+
+=== AFTER: coordinator reconciles, model writes prose only, renderer formats by type ===
+  contested         UAE smart-home device retail revenue (2025): [2.9, 3.4]
+  single_source     UAE smart-home device retail revenue (2024): [2.4]
+  well_established  Forecast CAGR, UAE smart-home devices (2025-2030): [18.0, 18.4]
+  single_source     Dubai households with at least one smart-home device (2025): [41.0]
+
+# How big is the UAE smart-home device market, how fast is it growing, and what is driving it?
+
+## Summary
+
+Estimates of UAE smart-home device retail revenue for 2025 are contested: Gulf Retail Insights (published 10 Feb 2026) puts it at AED 2.9bn, based on a survey of 140 electronics retailers measuring sell-out revenue excluding VAT. Meridian Consumer Tech (published 2 Apr 2026) puts it at AED 3.4bn, using a shipment-based model that includes installer and developer channel sales. Gulf Retail Insights' own series shows revenue rising over time from AED 2.4bn in 2024 (published 14 Feb 2025, survey of 130 retailers, sell-out revenue, VAT excluded) to AED 2.9bn in 2025; this is a change over time, not a disagreement between sources. The 2025-2030 growth outlook is well established, with Meridian Consumer Tech forecasting an 18.0% CAGR (base case, shipment-based model, 2 Apr 2026) and Gulf Retail Insights 18.4% (retailer-survey panel estimate, 10 Feb 2026), while a single source, the Emirates Digital Living Survey (30 Nov 2025, online panel of 2,100 households), finds 41% of Dubai households owned at least one smart-home device in 2025. Coverage gap: Arabian Smart Living Quarterly could not be accessed because it is paywalled, so its 2025 market sizing could not be checked.
+
+## Well-established findings
+
+Two or more independent sources agree (values within 5%).
+
+| Metric | Period | Value | Source (published) | Method |
+|---|---|---|---|---|
+| Forecast CAGR, UAE smart-home devices | 2025-2030 | 18% | Meridian Consumer Tech (2026-04-02) | Shipment-based model, base case |
+| Forecast CAGR, UAE smart-home devices | 2025-2030 | 18.4% | Gulf Retail Insights (2026-02-10) | Retailer survey, forward-looking panel estimate |
+
+## Contested findings
+
+Credible sources disagree. Every value is shown with its source, date and method; none has been chosen or averaged.
+
+### UAE smart-home device retail revenue, 2025
+
+| Metric | Period | Value | Source (published) | Method |
+|---|---|---|---|---|
+| UAE smart-home device retail revenue | 2025 | AED 2.9bn | Gulf Retail Insights (2026-02-10) | Survey of 140 electronics retailers; sell-out revenue, VAT excluded |
+| UAE smart-home device retail revenue | 2025 | AED 3.4bn | Meridian Consumer Tech (2026-04-02) | Shipment-based model; includes installer and developer channel sales |
+
+## Single-source findings
+
+| Metric | Period | Value | Source (published) | Method |
+|---|---|---|---|---|
+| UAE smart-home device retail revenue | 2024 | AED 2.4bn | Gulf Retail Insights (2025-02-14) | Survey of 130 electronics retailers; sell-out revenue, VAT excluded |
+| Dubai households with at least one smart-home device | 2025 | 41% | Emirates Digital Living Survey (2025-11-30) | Online panel, n=2,100 households |
+
+## Changes over time
+
+- UAE smart-home device retail revenue: figures exist for 2024, 2025. Read these as a series, not as a conflict.
+
+## Demand drivers
+
+Recent news points to new channels pushing smart-home devices into UAE homes without relying on individual retail purchases. Gulf Property Daily reported on 18 May 2026 that a large Dubai developer now ships every new villa with a pre-installed smart-home hub, with all handovers from June including a hub and three connected devices as standard. Separately, Telecom Review ME reported on 7 Mar 2026 that two regional telecom operators have launched bundled smart-home subscriptions, letting subscribers add a camera, hub and sensors for a monthly fee. Both developer pre-installation and operator bundles fall outside a pure retail sell-out view of the market. That helps explain why channel scope matters in comparing revenue estimates, such as Meridian Consumer Tech's inclusion of installer and developer sales.
+
+Sources: Gulf Property Daily (2026-05-18); Telecom Review ME (2026-03-07)
+
+## Technical findings
+
+- **Matter support appears on 3 of the 5 best-selling hubs in the UAE.**
+  - Source: Larkfield category review (internal) (2026-06-01)
+  - Method: Spec-sheet review of top-5 hubs by Larkfield unit sales
+  - Evidence: "Hubs A, B and D list Matter 1.3; C and E do not."
+- **Thread border-router capability ships on 2 of the 5 best-selling hubs.**
+  - Source: Larkfield category review (internal) (2026-06-01)
+  - Method: Spec-sheet review of top-5 hubs by Larkfield unit sales
+  - Evidence: "Only A and D act as Thread border routers."
+
+## Coverage gaps
+
+- Arabian Smart Living Quarterly: access_failed on "UAE smart-home market size 2025". Paywalled; the 2025 sizing there could not be checked.
+

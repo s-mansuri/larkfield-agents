@@ -1,0 +1,15 @@
+Oasis Kitchenware Supplies
+Invoice number: OKS-3390   |   Issued: 29-Sep-2026   |   PO number: LH-PO-55201
+Currency: AED   |   Terms: Net 60
+
+Item: Non-stick frying pan, 28 cm
+  Qty: 48
+  Rate: 39.00
+  Line: 1,872.00
+
+Item: Knife block set, 6 pieces
+  Qty: 24
+  Rate: 115.00
+  Line: 2,760.00
+
+Goods: 4,632.00   VAT: 231.60   Payable: 4,863.60

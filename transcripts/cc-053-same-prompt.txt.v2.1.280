@@ -1,0 +1,101 @@
+# Lesson 53, slide same-prompt (was same-prompt-recording-pending)
+# Captured 2026-10-12 (UTC) by capture agent cc1, headless pseudo-terminal (pexpect + pyte, 120x40), ANSI stripped.
+# 2.1.280 (Claude Code). Model: claude-sonnet-5-5 in both sessions. API-key billing, fresh config dirs.
+# Setup: SIM_DIR=~/lrk-5.2 scripts/newhire_sim.sh setup (thin project CLAUDE.md; Tomás's user CLAUDE.md holds the team conventions)
+#   Tomás:      cd ~/lrk-5.2/larkfield-agents && CLAUDE_CONFIG_DIR=~/lrk-5.2/tomas-home/.claude claude --model claude-sonnet-5-5
+#   New hire:   cd ~/lrk-5.2/larkfield-agents && CLAUDE_CONFIG_DIR=~/lrk-5.2/newhire-home/.claude claude --model claude-sonnet-5-5
+# Prompt in both: Add loyalty_expiry(order) to storefront/larkfield_shop/orders.py: the date a reward expires, 365 days after the order. Show the code; do not write the file.
+# The greyed prompt suggestion Claude Code shows in the input box afterwards is not typed input.
+# Cost (from /cost): Tomás $0.0782, new hire $0.0752.
+
+===== TOMÁS (user CLAUDE.md with team conventions) =====
+"claude-sonnet-5-5" isn't described by this version's model catalog; update Claude Code, or map it with behavesAs on a m
+odelPicker row (or modelOverrides, if it is a provider id of a model this version knows). Until then auto-compact keeps
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/lrk-5.2/larkfield-agents
+
+
+❯ Add loyalty_expiry(order) to storefront/larkfield_shop/orders.py: the date a reward expires, 365 days after the
+  order. Show the code; do not write the file.
+
+⏺ I'll look at the existing orders module so the snippet matches its conventions.
+
+  Listed 1 directory (ctrl+o to expand)
+
+⏺ Here's the function to append to storefront/larkfield_shop/orders.py. I haven't written it to the file.
+
+  from datetime import date, datetime, timedelta
+
+  REWARD_VALIDITY = timedelta(days=365)
+
+
+  def loyalty_expiry(order: Order) -> date:
+      return (order.created_at + REWARD_VALIDITY).date()
+
+  The existing import line would change to from datetime import date, datetime, timedelta, so the snippet above is the
+  combined result.
+
+  - Return type: it returns a date, since you asked for the date a reward expires. If you'd rather have the full
+    timestamp, drop .date().
+  - Naive timestamps: Order.created_at and mark_delivered still use naive datetime.utcnow(), which breaks the
+    timezone-aware UTC convention. loyalty_expiry never calls utcnow() itself. It works with naive or aware values, and
+    the date comes out the same. I left that existing code alone since it's outside this request.
+  - Expiry basis: it counts 365 days from created_at, not from delivered_at. Say so if rewards should start at delivery.
+
+✻ Brewed for 6s · done 22:43
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== NEW ENGINEER (empty config dir) =====
+"claude-sonnet-5-5" isn't described by this version's model catalog; update Claude Code, or map it with behavesAs on a m
+odelPicker row (or modelOverrides, if it is a provider id of a model this version knows). Until then auto-compact keeps
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/lrk-5.2/larkfield-agents
+
+
+❯ Add loyalty_expiry(order) to storefront/larkfield_shop/orders.py: the date a reward expires, 365 days after the
+  order. Show the code; do not write the file.
+
+⏺ I'll read the existing file first so the function matches its conventions.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Here's the addition. I haven't written it to the file.
+
+  from datetime import date, datetime, timedelta
+
+  (This replaces the existing from datetime import datetime import.)
+
+  def loyalty_expiry(order: Order) -> date:
+      return order.created_at.date() + timedelta(days=365)
+
+  - Anchor: I used created_at, since "after the order" most naturally means the order date. If rewards should instead
+    start when the order arrives, swap in delivered_at. It can be None, so that version would need a guard.
+  - Timezone: created_at is naive UTC, so the expiry date is the UTC calendar date.
+  - Leap years: timedelta(days=365) is exactly 365 days. An order placed on 2027-03-01 expires on 2028-02-29, one day
+    short of the same calendar date next year. Use dateutil.relativedelta(years=1) if you want same-date-next-year
+    behavior.
+
+  Tell me if you'd like me to write it to the file, and I can add a test in storefront/ too.
+
+✻ Crunched for 5s · done 22:44
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== python3 .claude/hooks/log_instructions.py --show =====
+time (UTC)           scope    reason           file  [trigger]
+2026-10-12T18:43:32Z User     session_start    ~/lrk-5.2/tomas-home/.claude/CLAUDE.md
+2026-10-12T18:43:32Z Project  session_start    ./CLAUDE.md
+2026-10-12T18:44:06Z Project  session_start    ./CLAUDE.md

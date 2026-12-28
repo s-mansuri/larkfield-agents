@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "larkfield-agents/research-system/rates_4_9.py", line 51, in <module>
+    main()
+    ~~~~^^
+  File "larkfield-agents/research-system/rates_4_9.py", line 40, in main
+    res = list(pool.map(fn, range(runs)))
+  File "~/.local/share/uv/python/cpython-3.14.6-macos-aarch64-none/lib/python3.14/concurrent/futures/_base.py", line 645, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.14.6-macos-aarch64-none/lib/python3.14/concurrent/futures/_base.py", line 312, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.14.6-macos-aarch64-none/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "~/.local/share/uv/python/cpython-3.14.6-macos-aarch64-none/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "~/.local/share/uv/python/cpython-3.14.6-macos-aarch64-none/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "~/.local/share/uv/python/cpython-3.14.6-macos-aarch64-none/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "larkfield-agents/research-system/rates_4_9.py", line 23, in before
+    p = write_prose(client, {"findings": FINDINGS}, COVERAGE_GAPS)
+  File "larkfield-agents/research-system/report.py", line 125, in write_prose
+    raise RuntimeError(f"prose step stopped early: stop_reason={resp.stop_reason}")
+RuntimeError: prose step stopped early: stop_reason=max_tokens

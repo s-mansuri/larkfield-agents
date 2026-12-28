@@ -1,0 +1,22 @@
+**larkfield_billing/orders_db.py:6** · critical · security
+customer_email is put straight into the SQL string with an f-string, so an email such as `' OR '1'='1` returns every order, and other crafted input can run arbitrary SQL.
+Fix: Use a placeholder: conn.execute("SELECT id, status, total_fils FROM orders WHERE email = ?", (customer_email,)).fetchall() 
+
+**larkfield_billing/checkout.py:14** · critical · correctness
+order_total_aed adds up amounts in fils (line totals, VAT and shipping are all in fils) but its docstring and the module say it returns AED. The card is charged 100x the correct amount.
+Fix: Convert before returning, e.g. `return Decimal(total) / 100`. Or rename it to order_total_fils and make the charge call take minor units. 
+
+**larkfield_billing/customers.py:19** · major · correctness
+find_customer returns None for guest checkouts, as its own docstring says. loyalty_discount then indexes row['tier'] without checking, so it raises TypeError for every guest.
+Fix: Add `if row is None: return 0.0` before reading LOYALTY_DISCOUNT[row['tier']]. 
+
+**larkfield_billing/shipping.py:12** · major · correctness
+The docstring says unlisted countries get 0, but SHIPPING_RATES_FILS[country_code] raises KeyError for any country outside AE/SA/OM (for example KW or BH), so checkout crashes.
+Fix: return SHIPPING_RATES_FILS.get(country_code, 0) to match the docstring. Or reject unsupported countries explicitly and fix the docstring. 
+
+**larkfield_billing/export.py:7** · minor · resource
+The file opened for the export is never closed. If writing fails partway, the handle leaks and buffered rows may never be flushed.
+Fix: Use `with open(path, "w", newline="") as handle:` around the writer code. 
+
+precision 1.00  recall 0.83  false positives []  actionable 1.00
+missed: P4

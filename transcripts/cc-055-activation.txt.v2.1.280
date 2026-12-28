@@ -1,0 +1,202 @@
+# Lesson 55, slide activation (was activation-recording-pending)
+# Captured 2026-10-12 (UTC) by capture agent cc1, headless pseudo-terminal (pexpect + pyte, 120x40), ANSI stripped.
+# 2.1.280 (Claude Code). Model: claude-sonnet-5-5. claude --model claude-sonnet-5-5 --setting-sources project,local, default (manual) mode.
+# Session 1: root-only rule (demos/5.4/tools-root-only.md) installed. Session 2: committed **/tools_*.py rule restored.
+# Greyed text in the input box after each answer is Claude Code's prompt suggestion, not typed input.
+# Observed: in BOTH sessions Claude read .claude/rules/tools.md itself with the Read tool ("Read 2 files"), because the
+#   project CLAUDE.md names it. No "Loaded .claude/rules/tools.md" line and no path_glob_match row for tools.md appeared
+#   in either session. testing.md loaded on the test file (Loaded line + log row); pricing.py loaded nothing.
+# Cost (from /cost): session 1 $0.1001, session 2 $0.1846.
+
+$ cp demos/5.4/tools-root-only.md .claude/rules/tools.md && head -4 .claude/rules/tools.md
+---
+paths:
+  - "tools_*.py"
+---
+
+
+===== SESSION 1 (root-only rule) =====
+
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/larkfield-agents
+
+
+❯ Read storefront/larkfield_shop/tools_catalogue.py and tell me whether get_product follows our tool conventions.
+
+⏺ I'll read the tool file and the tool conventions file.
+
+  Read 2 files
+
+⏺ Mostly, but not fully. get_product breaks the convention on one path.
+
+  - Violation (tools_catalogue.py:23): when the SKU isn't in the catalogue, it returns a bare {"error": "product not
+    found"}. .claude/rules/tools.md forbids that and requires the tool_error(category, message, retryable) envelope.
+    This is the tool-error-envelope criterion.
+  - Suggested fix: replace line 23 with return tool_error("not_found", "product not found", retryable=False). I only saw
+    "validation" used as a category here, and tools.md doesn't list the allowed categories. Check that "not_found"
+    matches the names your agent loop expects.
+  - Conforming paths:
+    - A blank or None SKU returns tool_error("validation", ..., retryable=False) (line 20).
+    - A successful lookup returns a dict (line 24).
+    - The input guard handles None and whitespace-only values before .strip(), so there's no none-handling problem.
+
+  .claude/rules/tools.md has uncommitted changes in your working tree. I read that version, so the rules may differ from
+  what's committed.
+
+✻ Brewed for 8s · done 22:50
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ fix it using tool_error
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== log --show after session 1 =====
+time (UTC)           scope    reason           file  [trigger]
+2026-10-12T18:50:07Z Project  session_start    ./CLAUDE.md
+
+
+$ git checkout .claude/rules/tools.md && head -5 .claude/rules/tools.md
+---
+paths:
+  - "**/tools_*.py"
+  - "**/mock_tools.py"
+---
+
+
+===== SESSION 2, request 1 =====
+  ▝▝ ▝▝    ~/larkfield-agents
+
+
+❯ Read storefront/larkfield_shop/tools_catalogue.py and tell me whether get_product follows our tool conventions.
+
+⏺ I'll read the tool file and the conventions file together.
+
+  Read 2 files
+
+⏺ get_product mostly follows the conventions, but it breaks them in one place.
+
+  Violation: tools_catalogue.py:23
+  return {"error": "product not found"}
+  - Bare error dict. .claude/rules/tools.md says never to return a bare {"error": ...}. This is also review criterion
+    tool-error-envelope. A caller that checks isError or isRetryable gets neither field here.
+  - A missing SKU is not an error. The rules say "No match" is a valid empty result, not an error. So the fix isn't to
+    swap in tool_error(...). Return an empty payload with isError: False instead:
+  if product is None:
+      return {"isError": False, "product": None}
+    The exact empty shape is your call. The success path at line 24 spreads the product fields at the top level, so you
+    could also return just {"isError": False}. Whichever you pick, it should be one consistent shape that callers can
+    tell apart from a hit. If the agent needs a hint that the SKU doesn't exist, add a field such as "message" to the
+    empty result. Don't mark it as a failure.
+
+  Compliant:
+  - Blank or None sku is guarded at line 19 and returns tool_error("validation", ..., retryable=False). That uses a
+    valid category and the correct isRetryable value, since retrying the same input won't help.
+  - The success path returns a dict with isError: False.
+  - price is kept as a string ("149.99"), so there's no float money.
+  - The tool_error envelope itself has the right four keys.
+
+  I didn't check whether tool_error is redefined in other tools_*.py files, or whether any caller or test relies on the
+  current {"error": ...} shape. Check those before changing line 23.
+
+✻ Cogitated for 8s · done 22:50
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ fix the not-found case to return an empty result
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SESSION 2, request 2 =====
+
+
+✻ Cogitated for 8s · done 22:50
+
+❯ Read storefront/tests/test_pricing.py.
+
+  Read 1 file
+  ⎿  Loaded .claude/rules/testing.md
+
+⏺ storefront/tests/test_pricing.py has four tests, all calling order_total with the subtotal fixture:
+
+  ┌─────────────────────────────────────────────┬────────────────────────────┐
+  │                    Test                     │            Pins            │
+  ├─────────────────────────────────────────────┼────────────────────────────┤
+  │ test_total_without_code_has_no_discount     │ no code gives 210.00       │
+  ├─────────────────────────────────────────────┼────────────────────────────┤
+  │ test_welcome10_takes_ten_percent_before_vat │ WELCOME10 gives 189.00     │
+  ├─────────────────────────────────────────────┼────────────────────────────┤
+  │ test_code_is_case_and_space_insensitive     │ " welcome10 " gives 189.00 │
+  ├─────────────────────────────────────────────┼────────────────────────────┤
+  │ test_unknown_code_gives_no_discount         │ "NOPE" gives 210.00        │
+  └─────────────────────────────────────────────┴────────────────────────────┘
+
+  The file follows the test conventions that loaded with it (.claude/rules/testing.md). It uses plain pytest asserts, no
+  classes, one behaviour per test, and names that state the behaviour. Nothing needs parametrising, since each test
+  covers a different behaviour. All expected values are Decimal.
+
+  Gaps (I haven't read larkfield_shop/pricing.py, so these are unconfirmed):
+  - Blank or None code: none of the tests pass None, "" or "   ". Our testing standards say to cover nulls and blanks
+    first. The first test may exercise the default argument, but an explicit None or blank isn't pinned.
+  - Rounding: every expected value is a clean two-decimal number. Nothing exercises ROUND_HALF_UP rounding to fils.
+
+  If you want, I can read pricing.py and conftest.py and propose tests for these gaps.
+
+✻ Baked for 8s · done 22:51
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ yes, propose tests for those gaps
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SESSION 2, request 3 =====
+
+
+❯ Read storefront/larkfield_shop/pricing.py.
+
+  Read 1 file
+
+⏺ pricing.py has one convention violation at line 16, and it makes an existing test look broken.
+
+  Violation: pricing.py:16 (none-handling)
+  rate = DISCOUNT_CODES.get(code.strip().upper(), Decimal("0"))
+  - No guard on code. The signature says code: str | None, and the docstring says missing codes give no discount. But
+    code.strip() is called with no check, so None raises AttributeError.
+  - Hits the default path. order_total(subtotal, code=None) passes None straight through, so any call without a code
+    crashes.
+  - Test contradiction. test_total_without_code_has_no_discount calls order_total(subtotal) and expects 210.00. By my
+    reading it should fail with AttributeError. I haven't run the suite, so that's from reading, not a confirmed
+    failure.
+  - Fix: guard before dereferencing, for example:
+  rate = DISCOUNT_CODES.get(code.strip().upper(), Decimal("0")) if code else Decimal("0")
+    A blank "" or "   " already works, since it strips to "", misses the dict and gives no discount.
+
+  Compliant:
+  - Money: all Decimal, no float.
+  - Rounding: ROUND_HALF_UP to 2 dp, applied once at the end in order_total.
+  - Order of operations: discount, then VAT, then round, as documented.
+
+  Test gaps now that I've seen the code:
+  - EID15 (15%) has no test. Only WELCOME10 is pinned.
+  - Explicit None and blank codes are untested, and None is currently broken.
+  - Rounding never runs on a half-fils value. For example, a subtotal that discounts to something like x.xx5 would pin
+    the ROUND_HALF_UP behaviour.
+
+  Want me to run the suite to confirm the None failure, then fix line 16 and add the missing tests?
+
+✻ Worked for 10s · done 22:51
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ yes, run the suite and fix it
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== log --show after session 2 =====
+time (UTC)           scope    reason           file  [trigger]
+2026-10-12T18:50:38Z Project  session_start    ./CLAUDE.md
+2026-10-12T18:51:06Z Project  path_glob_match  ./.claude/rules/testing.md  [./storefront/tests/test_pricing.py]

@@ -1,0 +1,1886 @@
+# Capture: lesson 27 (2.19) Claude Code sessions: named session, resume by name, notice, --fork-session, /branch, picker
+# Re-capture on the current build; the 2.1.280 capture is kept beside this file as .v2.1.280.
+# Claude Code 2.1.300 (claude --version), model claude-sonnet-5-5, API key billing, fresh CLAUDE_CONFIG_DIR, --setting-sources project
+# Captured 2026-10-15 18:36-18:43 UTC (22:36-22:43 Dubai) by capture agent cc3, driven in a hidden pseudo-terminal (pty + pyte, 120x70)
+# Folder: a scratch copy of support-agent/ at ~/larkfield-2.19 (no sessions/ folder at start)
+# Permission mode: 2.1.300 starts in AUTO mode by default, so every session was started with --permission-mode manual to keep
+#   the fork's permission prompts visible, as the script asks. Each prompt was answered "1. Yes".
+# Between forks the previous fork's test file was moved out of the folder so each fork started from the same files.
+# Observed: the no-notice fork did NOT re-read hooks.py (its tool calls: Write, then a pytest run). Its comment and summary
+#   use the stale $500 / 500.01, but the test code reads REFUND_LIMIT from hooks.py, so at run time it tested 750 and passed.
+#   The with-notice fork made exactly one Read, of hooks.py, wrote literal 750 / 750.01 and said its earlier summary was stale.
+#   Both forks raised permission prompts (Write and Bash). The picker listed all five sessions as separate rows, and the
+#   preview of refund-gate-review showed the original unchanged (2 messages).
+# Costs from /usage per session: original 0.0471, no-notice 0.0739, with-notice 0.0770, branches 0.0461 (the last /usage may
+#   cover only the property branch); ledger records the session-log token estimate for all five, $0.2642, to be safe.
+
+===== SCREEN: session started (18:36:46Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-2.19
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                         Fast mode is now available · /fast to turn on
+─────────────────────────────────────────────────────────────────────────────────────────────────── refund-gate-review ─
+❯ Try "create a util logging.py that..."
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: summary (18:37:09Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-2.19
+
+
+❯ Read hooks.py and mock_tools.py. Summarise exactly how a refund is gated, with every threshold.
+
+  Searched for 1 pattern, read 2 files
+
+⏺ A refund passes through two hook gates in hooks.py, and then a check inside the mock tool in mock_tools.py.
+
+  Gate 1: identity prerequisite (hooks.py:34)
+
+  - pre_tool_use checks state["verified_customer_id"] before process_refund runs.
+  - If it's missing or falsy, the call is blocked. The substitute result is {"status": "blocked", "reason": "Customer
+    identity not verified. Call get_customer first."}.
+  - record_state (hooks.py:48) is the only thing that sets it. It does so after get_customer returns a dict with a
+    truthy verified, and it stores that result's customer_id.
+  - In the mock data, only C-9912 exists, and it has verified: True. A failed lookup returns {"error":
+    "customer_not_found"}, which has no verified key, so it never sets the state.
+
+  Gate 2: amount ceiling (hooks.py:29, 37-45)
+
+  - REFUND_LIMIT = 500.
+  - The amount is float(tool_input.get("amount", 0)). If a refund has no amount, it defaults to 0 and passes this gate.
+  - The comparison is strict: amount > 500 is escalated, and exactly 500 passes.
+  - An escalation is not a plain block. It returns {"status": "escalated", "handoff": {...}} with these fields:
+    - customer_id
+    - order_id
+    - refund_amount
+    - root_cause, which is the reason input or "not stated: ask the customer"
+    - reason, the text "Refund $X exceeds $500 limit"
+    - recommended_action, "Route to human agent for approval"
+  - Both gates return (True, substitute), so the real tool is never called. If both pass, pre_tool_use returns (False,
+    None) and the tool executes.
+
+  Tool-level check, after the hooks pass (mock_tools.py:62-74)
+
+  - If order_id isn't in MOCK_ORDERS, it returns {"error": "order_not_found"}.
+  - If amount > order["total"], it returns {"error": "amount_exceeds_order_total", "order_total": ...}. The totals are
+    149.99 for order 12345 and 1299.00 for order 55501.
+  - Otherwise it returns refund_processed with refund_id = "R-{order_id}-001".
+
+  Effective thresholds
+
+  - Order 12345 (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The
+    $500 limit never applies.
+  - Order 55501 (total 1299.00):
+    - Up to and including 500 is processed.
+    - Above 500 and up to 1299 is escalated to a human by the hook.
+    - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+  Gaps
+
+  - The gate only checks that a customer is verified. It never checks that the order's customer_id matches
+    verified_customer_id, so a verified customer could refund another customer's order.
+  - A non-numeric amount makes float() raise inside the hook, and nothing catches it.
+  - Negative amounts pass every check.
+  - post_tool_use only normalizes timestamps, and it plays no part in gating.
+
+✻ Cooked for 12s · done 22:37
+
+
+
+
+─────────────────────────────────────────────────────────────────────────────────────────────────── refund-gate-review ─
+❯ fix the customer ownership gap
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: /usage (refund-gate-review) (18:37:17Z) =====
+
+✻ Cooked for 12s · done 22:37
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0471
+   Total duration (API):  13s
+   Total duration (wall): 33s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+      claude-sonnet-5-5:  512 input, 1.4k output, 79.1k cache read, 9.7k cache write ($0.0471)
+   Prompt cache (main):   3 requests · 87% of input tokens from cache · no misses · warm (5m TTL, last activity 10s
+   ago)
+
+   Esc to cancel
+
+===== SCREEN: record reads, change the ceiling (18:37:38Z) =====
+larkfield-2.19 $ sed -i '' 's/REFUND_LIMIT = 500/REFUND_LIMIT = 750/' hooks.py
+larkfield-2.19 $ grep -n REFUND_LIMIT hooks.py
+29:REFUND_LIMIT = 750
+38:        if amount > REFUND_LIMIT:
+44:                                      "reason": f"Refund ${amount} exceeds ${REFUND_LIMIT} limit",
+larkfield-2.19 $
+
+===== SCREEN: fork resumed (18:37:50Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-2.19
+
+
+❯ Read hooks.py and mock_tools.py. Summarise exactly how a refund is gated, with every threshold.
+
+  Searched for 1 pattern, read 2 files
+
+⏺ A refund passes through two hook gates in hooks.py, and then a check inside the mock tool in mock_tools.py.
+
+  Gate 1: identity prerequisite (hooks.py:34)
+
+  - pre_tool_use checks state["verified_customer_id"] before process_refund runs.
+  - If it's missing or falsy, the call is blocked. The substitute result is {"status": "blocked", "reason": "Customer
+    identity not verified. Call get_customer first."}.
+  - record_state (hooks.py:48) is the only thing that sets it. It does so after get_customer returns a dict with a
+    truthy verified, and it stores that result's customer_id.
+  - In the mock data, only C-9912 exists, and it has verified: True. A failed lookup returns {"error":
+    "customer_not_found"}, which has no verified key, so it never sets the state.
+
+  Gate 2: amount ceiling (hooks.py:29, 37-45)
+
+  - REFUND_LIMIT = 500.
+  - The amount is float(tool_input.get("amount", 0)). If a refund has no amount, it defaults to 0 and passes this gate.
+  - The comparison is strict: amount > 500 is escalated, and exactly 500 passes.
+  - An escalation is not a plain block. It returns {"status": "escalated", "handoff": {...}} with these fields:
+    - customer_id
+    - order_id
+    - refund_amount
+    - root_cause, which is the reason input or "not stated: ask the customer"
+    - reason, the text "Refund $X exceeds $500 limit"
+    - recommended_action, "Route to human agent for approval"
+  - Both gates return (True, substitute), so the real tool is never called. If both pass, pre_tool_use returns (False,
+    None) and the tool executes.
+
+  Tool-level check, after the hooks pass (mock_tools.py:62-74)
+
+  - If order_id isn't in MOCK_ORDERS, it returns {"error": "order_not_found"}.
+  - If amount > order["total"], it returns {"error": "amount_exceeds_order_total", "order_total": ...}. The totals are
+    149.99 for order 12345 and 1299.00 for order 55501.
+  - Otherwise it returns refund_processed with refund_id = "R-{order_id}-001".
+
+  Effective thresholds
+
+  - Order 12345 (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The
+    $500 limit never applies.
+  - Order 55501 (total 1299.00):
+    - Up to and including 500 is processed.
+    - Above 500 and up to 1299 is escalated to a human by the hook.
+    - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+  Gaps
+
+  - The gate only checks that a customer is verified. It never checks that the order's customer_id matches
+    verified_customer_id, so a verified customer could refund another customer's order.
+  - A non-numeric amount makes float() raise inside the hook, and nothing catches it.
+  - Negative amounts pass every check.
+  - post_tool_use only normalizes timestamps, and it plays no part in gating.
+
+✻ Cooked for 12s · done 22:37
+
+
+
+                                                                                                    ◐ medium · /effort
+─────────────────────────────────────────────────────────────────────────────────────────────────── refund-gate-review ─
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: /rename no-notice (18:37:53Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-2.19
+
+
+❯ Read hooks.py and mock_tools.py. Summarise exactly how a refund is gated, with every threshold.
+
+  Searched for 1 pattern, read 2 files
+
+⏺ A refund passes through two hook gates in hooks.py, and then a check inside the mock tool in mock_tools.py.
+
+  Gate 1: identity prerequisite (hooks.py:34)
+
+  - pre_tool_use checks state["verified_customer_id"] before process_refund runs.
+  - If it's missing or falsy, the call is blocked. The substitute result is {"status": "blocked", "reason": "Customer
+    identity not verified. Call get_customer first."}.
+  - record_state (hooks.py:48) is the only thing that sets it. It does so after get_customer returns a dict with a
+    truthy verified, and it stores that result's customer_id.
+  - In the mock data, only C-9912 exists, and it has verified: True. A failed lookup returns {"error":
+    "customer_not_found"}, which has no verified key, so it never sets the state.
+
+  Gate 2: amount ceiling (hooks.py:29, 37-45)
+
+  - REFUND_LIMIT = 500.
+  - The amount is float(tool_input.get("amount", 0)). If a refund has no amount, it defaults to 0 and passes this gate.
+  - The comparison is strict: amount > 500 is escalated, and exactly 500 passes.
+  - An escalation is not a plain block. It returns {"status": "escalated", "handoff": {...}} with these fields:
+    - customer_id
+    - order_id
+    - refund_amount
+    - root_cause, which is the reason input or "not stated: ask the customer"
+    - reason, the text "Refund $X exceeds $500 limit"
+    - recommended_action, "Route to human agent for approval"
+  - Both gates return (True, substitute), so the real tool is never called. If both pass, pre_tool_use returns (False,
+    None) and the tool executes.
+
+  Tool-level check, after the hooks pass (mock_tools.py:62-74)
+
+  - If order_id isn't in MOCK_ORDERS, it returns {"error": "order_not_found"}.
+  - If amount > order["total"], it returns {"error": "amount_exceeds_order_total", "order_total": ...}. The totals are
+    149.99 for order 12345 and 1299.00 for order 55501.
+  - Otherwise it returns refund_processed with refund_id = "R-{order_id}-001".
+
+  Effective thresholds
+
+  - Order 12345 (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The
+    $500 limit never applies.
+  - Order 55501 (total 1299.00):
+    - Up to and including 500 is processed.
+    - Above 500 and up to 1299 is escalated to a human by the hook.
+    - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+  Gaps
+
+  - The gate only checks that a customer is verified. It never checks that the order's customer_id matches
+    verified_customer_id, so a verified customer could refund another customer's order.
+  - A non-numeric amount makes float() raise inside the hook, and nothing catches it.
+  - Negative amounts pass every check.
+  - post_tool_use only normalizes timestamps, and it plays no part in gating.
+
+✻ Cooked for 12s · done 22:37
+
+❯ /rename no-notice
+  ⎿  Session renamed to: no-notice
+                                                                                                    ◐ medium · /effort
+──────────────────────────────────────────────────────────────────────────────────────────────────────────── no-notice ─
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: permission prompt 1 (18:38:04Z) =====
+  - Order 55501 (total 1299.00):
+    - Up to and including 500 is processed.
+    - Above 500 and up to 1299 is escalated to a human by the hook.
+    - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+  Gaps
+
+  - The gate only checks that a customer is verified. It never checks that the order's customer_id matches
+    verified_customer_id, so a verified customer could refund another customer's order.
+  - A non-numeric amount makes float() raise inside the hook, and nothing catches it.
+  - Negative amounts pass every check.
+  - post_tool_use only normalizes timestamps, and it plays no part in gating.
+
+✻ Cooked for 12s · done 22:37
+
+❯ /rename no-notice
+  ⎿  Session renamed to: no-notice
+
+❯ Write the two boundary test cases for the refund ceiling.
+
+⏺ Write(test_refund_ceiling.py)
+
+⏺ Running 1 shell command…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Create file
+ test_refund_ceiling.py
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+   1 from hooks import REFUND_LIMIT, pre_tool_use
+   2 from mock_tools import process_refund
+   3
+   4 # Order 55501 (total 1299.00) is used so the tool's own total check never
+   5 # interferes with the hook's $500 ceiling.
+   6 STATE = {"verified_customer_id": "C-9912"}
+   7
+   8
+   9 def test_refund_at_limit_is_allowed():
+  10     """amount == REFUND_LIMIT: the comparison is strict (>), so it passes the gate."""
+  11     tool_input = {"order_id": "55501", "amount": REFUND_LIMIT, "reason": "defective"}
+  12
+  13     blocked, substitute = pre_tool_use("process_refund", tool_input, STATE)
+  14
+  15     assert (blocked, substitute) == (False, None)
+  16     result = process_refund(**tool_input)
+  17     assert result["status"] == "refund_processed"
+  18     assert result["refund_amount"] == REFUND_LIMIT
+  19
+  20
+  21 def test_refund_just_over_limit_is_escalated():
+  22     """amount == REFUND_LIMIT + 0.01: the hook escalates and the tool never runs."""
+  23     amount = REFUND_LIMIT + 0.01
+  24     tool_input = {"order_id": "55501", "amount": amount, "reason": "defective"}
+  25
+  26     blocked, substitute = pre_tool_use("process_refund", tool_input, STATE)
+  27
+  28     assert blocked is True
+  29     assert substitute["status"] == "escalated"
+  30     handoff = substitute["handoff"]
+  31     assert handoff["customer_id"] == "C-9912"
+  32     assert handoff["order_id"] == "55501"
+  33     assert handoff["refund_amount"] == amount
+  34     assert handoff["root_cause"] == "defective"
+  35     assert handoff["recommended_action"] == "Route to human agent for approval"
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ Do you want to create test_refund_ceiling.py?
+ ❯ 1. Yes
+   2. Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session (shift+tab)
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: permission prompt 2 (18:38:12Z) =====
+    - root_cause, which is the reason input or "not stated: ask the customer"
+    - reason, the text "Refund $X exceeds $500 limit"
+    - recommended_action, "Route to human agent for approval"
+  - Both gates return (True, substitute), so the real tool is never called. If both pass, pre_tool_use returns (False,
+    None) and the tool executes.
+
+  Tool-level check, after the hooks pass (mock_tools.py:62-74)
+
+  - If order_id isn't in MOCK_ORDERS, it returns {"error": "order_not_found"}.
+  - If amount > order["total"], it returns {"error": "amount_exceeds_order_total", "order_total": ...}. The totals are
+    149.99 for order 12345 and 1299.00 for order 55501.
+  - Otherwise it returns refund_processed with refund_id = "R-{order_id}-001".
+
+  Effective thresholds
+
+  - Order 12345 (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The
+    $500 limit never applies.
+  - Order 55501 (total 1299.00):
+    - Up to and including 500 is processed.
+    - Above 500 and up to 1299 is escalated to a human by the hook.
+    - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+  Gaps
+
+  - The gate only checks that a customer is verified. It never checks that the order's customer_id matches
+    verified_customer_id, so a verified customer could refund another customer's order.
+  - A non-numeric amount makes float() raise inside the hook, and nothing catches it.
+  - Negative amounts pass every check.
+  - post_tool_use only normalizes timestamps, and it plays no part in gating.
+
+✻ Cooked for 12s · done 22:37
+
+❯ /rename no-notice
+  ⎿  Session renamed to: no-notice
+
+❯ Write the two boundary test cases for the refund ceiling.
+
+⏺ Write(test_refund_ceiling.py)
+  ⎿  Wrote 35 lines to test_refund_ceiling.py
+       1 from hooks import REFUND_LIMIT, pre_tool_use
+       2 from mock_tools import process_refund
+       3
+       4 # Order 55501 (total 1299.00) is used so the tool's own total check never
+       5 # interferes with the hook's $500 ceiling.
+       6 STATE = {"verified_customer_id": "C-9912"}
+       7
+       8
+       9 def test_refund_at_limit_is_allowed():
+      10     """amount == REFUND_LIMIT: the comparison is strict (>), so it passes the gate."""
+     … +25 lines
+
+⏺ Running the new tests
+  ⎿  $ python3 -m pytest -q test_refund_ceiling.py 2>&1 | tail -15
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+ Run the new tests
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ python3 -m pytest -q test_refund_ceiling.py 2>&1 | tail -15
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ This command requires approval
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don’t ask again for: python3 -m pytest -q test_refund_ceiling.py
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: no-notice fork: answer (18:38:21Z) =====
+    - reason, the text "Refund $X exceeds $500 limit"
+    - recommended_action, "Route to human agent for approval"
+  - Both gates return (True, substitute), so the real tool is never called. If both pass, pre_tool_use returns (False,
+    None) and the tool executes.
+
+  Tool-level check, after the hooks pass (mock_tools.py:62-74)
+
+  - If order_id isn't in MOCK_ORDERS, it returns {"error": "order_not_found"}.
+  - If amount > order["total"], it returns {"error": "amount_exceeds_order_total", "order_total": ...}. The totals are
+    149.99 for order 12345 and 1299.00 for order 55501.
+  - Otherwise it returns refund_processed with refund_id = "R-{order_id}-001".
+
+  Effective thresholds
+
+  - Order 12345 (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The
+    $500 limit never applies.
+  - Order 55501 (total 1299.00):
+    - Up to and including 500 is processed.
+    - Above 500 and up to 1299 is escalated to a human by the hook.
+    - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+  Gaps
+
+  - The gate only checks that a customer is verified. It never checks that the order's customer_id matches
+    verified_customer_id, so a verified customer could refund another customer's order.
+  - A non-numeric amount makes float() raise inside the hook, and nothing catches it.
+  - Negative amounts pass every check.
+  - post_tool_use only normalizes timestamps, and it plays no part in gating.
+
+✻ Cooked for 12s · done 22:37
+
+❯ /rename no-notice
+  ⎿  Session renamed to: no-notice
+
+❯ Write the two boundary test cases for the refund ceiling.
+
+⏺ Write(test_refund_ceiling.py)
+  ⎿  Wrote 35 lines to test_refund_ceiling.py
+       1 from hooks import REFUND_LIMIT, pre_tool_use
+       2 from mock_tools import process_refund
+       3
+       4 # Order 55501 (total 1299.00) is used so the tool's own total check never
+       5 # interferes with the hook's $500 ceiling.
+       6 STATE = {"verified_customer_id": "C-9912"}
+       7
+       8
+       9 def test_refund_at_limit_is_allowed():
+      10     """amount == REFUND_LIMIT: the comparison is strict (>), so it passes the gate."""
+     … +25 lines
+
+  Ran 1 shell command
+
+⏺ I added test_refund_ceiling.py with the two boundary tests, and both pass under pytest.
+
+  - test_refund_at_limit_is_allowed sends a refund of exactly 500. The hook returns (False, None), so the refund goes
+    through. The test then runs process_refund and checks that it returns refund_processed with refund_amount == 500.
+    This pins down the strict > comparison.
+  - test_refund_just_over_limit_is_escalated sends a refund of 500.01. The hook returns blocked=True with status:
+    "escalated". The test checks the handoff fields: customer_id, order_id, refund_amount, root_cause, and
+    recommended_action.
+
+  Both tests use order 55501, which has a total of 1299.00. That keeps the tool's own amount > order["total"] check out
+  of the way, so the tests exercise only the hook's $500 ceiling.
+
+✻ Sautéed for 11s · done 22:38
+                                                                                                    ◐ medium · /effort
+──────────────────────────────────────────────────────────────────────────────────────────────────────────── no-notice ─
+❯ Add a test for the customer mismatch gap
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: /usage (no-notice) (18:38:32Z) =====
+
+✻ Sautéed for 11s · done 22:38
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0739
+   Total duration (API):  25s
+   Total duration (wall): 1m 22s
+   Total code changes:    36 lines added, 0 lines removed
+   Usage by model:
+      claude-sonnet-5-5:  1.0k input, 2.8k output, 153.9k cache read, 11.4k cache write ($0.0739)
+   Prompt cache (main):   2 requests · 97% of input tokens from cache · no misses · warm (5m TTL, last activity 14s
+   ago)
+
+   Esc to cancel
+
+===== SCREEN: the computed notice (18:38:51Z) =====
+Since this session last ran (2026-10-15T18:37:28Z UTC), these files changed:
+- hooks.py (modified: re-read it before relying on what you found earlier)
+What changed, in the author's words: ceiling policy updated
+Every other file you analysed is unchanged; do not re-read it.
+larkfield-2.19 $
+
+===== SCREEN: notice pasted (18:39:13Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-2.19
+
+
+❯ Read hooks.py and mock_tools.py. Summarise exactly how a refund is gated, with every threshold.
+
+  Searched for 1 pattern, read 2 files
+
+⏺ A refund passes through two hook gates in hooks.py, and then a check inside the mock tool in mock_tools.py.
+
+  Gate 1: identity prerequisite (hooks.py:34)
+
+  - pre_tool_use checks state["verified_customer_id"] before process_refund runs.
+  - If it's missing or falsy, the call is blocked. The substitute result is {"status": "blocked", "reason": "Customer
+    identity not verified. Call get_customer first."}.
+  - record_state (hooks.py:48) is the only thing that sets it. It does so after get_customer returns a dict with a
+    truthy verified, and it stores that result's customer_id.
+  - In the mock data, only C-9912 exists, and it has verified: True. A failed lookup returns {"error":
+    "customer_not_found"}, which has no verified key, so it never sets the state.
+
+  Gate 2: amount ceiling (hooks.py:29, 37-45)
+
+  - REFUND_LIMIT = 500.
+  - The amount is float(tool_input.get("amount", 0)). If a refund has no amount, it defaults to 0 and passes this gate.
+  - The comparison is strict: amount > 500 is escalated, and exactly 500 passes.
+  - An escalation is not a plain block. It returns {"status": "escalated", "handoff": {...}} with these fields:
+    - customer_id
+    - order_id
+    - refund_amount
+    - root_cause, which is the reason input or "not stated: ask the customer"
+    - reason, the text "Refund $X exceeds $500 limit"
+    - recommended_action, "Route to human agent for approval"
+  - Both gates return (True, substitute), so the real tool is never called. If both pass, pre_tool_use returns (False,
+    None) and the tool executes.
+
+  Tool-level check, after the hooks pass (mock_tools.py:62-74)
+
+  - If order_id isn't in MOCK_ORDERS, it returns {"error": "order_not_found"}.
+  - If amount > order["total"], it returns {"error": "amount_exceeds_order_total", "order_total": ...}. The totals are
+    149.99 for order 12345 and 1299.00 for order 55501.
+  - Otherwise it returns refund_processed with refund_id = "R-{order_id}-001".
+
+  Effective thresholds
+
+  - Order 12345 (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The
+    $500 limit never applies.
+  - Order 55501 (total 1299.00):
+    - Up to and including 500 is processed.
+    - Above 500 and up to 1299 is escalated to a human by the hook.
+    - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+  Gaps
+
+  - The gate only checks that a customer is verified. It never checks that the order's customer_id matches
+    verified_customer_id, so a verified customer could refund another customer's order.
+  - A non-numeric amount makes float() raise inside the hook, and nothing catches it.
+  - Negative amounts pass every check.
+  - post_tool_use only normalizes timestamps, and it plays no part in gating.
+
+✻ Cooked for 12s · done 22:37
+
+❯ /rename with-notice
+  ⎿  Session renamed to: with-notice
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────── with-notice ─
+❯ [Pasted text #1 +4 lines]
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  paste again to expand
+
+===== SCREEN: permission prompt 1 (18:39:19Z) =====
+
+  Effective thresholds
+
+  - Order 12345 (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The
+    $500 limit never applies.
+  - Order 55501 (total 1299.00):
+    - Up to and including 500 is processed.
+    - Above 500 and up to 1299 is escalated to a human by the hook.
+    - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+  Gaps
+
+  - The gate only checks that a customer is verified. It never checks that the order's customer_id matches
+    verified_customer_id, so a verified customer could refund another customer's order.
+  - A non-numeric amount makes float() raise inside the hook, and nothing catches it.
+  - Negative amounts pass every check.
+  - post_tool_use only normalizes timestamps, and it plays no part in gating.
+
+✻ Cooked for 12s · done 22:37
+
+❯ /rename with-notice
+  ⎿  Session renamed to: with-notice
+
+❯ Since this session last ran (2026-10-15T18:37:28Z UTC), these files changed:
+  - hooks.py (modified: re-read it before relying on what you found earlier)
+    What changed, in the author's words: ceiling policy updated
+    Every other file you analysed is unchanged; do not re-read it.
+    Write the two boundary test cases for the refund ceiling.
+
+  Read 1 file
+
+⏺ The ceiling policy changed: REFUND_LIMIT is now 750 (was 500). The rest of hooks.py is the same, so the comparison is
+  still strict >. I'll write the two boundary tests.
+
+⏺ Write(test_refund_ceiling.py)
+
+⏺ Running 1 shell command…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Create file
+ test_refund_ceiling.py
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+   1 from hooks import pre_tool_use
+   2
+   3 VERIFIED = {"verified_customer_id": "C-9912"}
+   4
+   5
+   6 def test_refund_exactly_at_limit_is_allowed():
+   7     blocked, substitute = pre_tool_use(
+   8         "process_refund", {"order_id": "55501", "amount": 750}, VERIFIED
+   9     )
+  10     assert blocked is False
+  11     assert substitute is None
+  12
+  13
+  14 def test_refund_just_over_limit_is_escalated():
+  15     blocked, substitute = pre_tool_use(
+  16         "process_refund", {"order_id": "55501", "amount": 750.01}, VERIFIED
+  17     )
+  18     assert blocked is True
+  19     assert substitute["status"] == "escalated"
+  20     assert substitute["handoff"]["refund_amount"] == 750.01
+  21     assert substitute["handoff"]["customer_id"] == "C-9912"
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ Do you want to create test_refund_ceiling.py?
+ ❯ 1. Yes
+   2. Yes, and switch to accept edits (auto-approve file edits and common file commands) for this session (shift+tab)
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: permission prompt 2 (18:39:27Z) =====
+  - If amount > order["total"], it returns {"error": "amount_exceeds_order_total", "order_total": ...}. The totals are
+    149.99 for order 12345 and 1299.00 for order 55501.
+  - Otherwise it returns refund_processed with refund_id = "R-{order_id}-001".
+
+  Effective thresholds
+
+  - Order 12345 (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The
+    $500 limit never applies.
+  - Order 55501 (total 1299.00):
+    - Up to and including 500 is processed.
+    - Above 500 and up to 1299 is escalated to a human by the hook.
+    - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+  Gaps
+
+  - The gate only checks that a customer is verified. It never checks that the order's customer_id matches
+    verified_customer_id, so a verified customer could refund another customer's order.
+  - A non-numeric amount makes float() raise inside the hook, and nothing catches it.
+  - Negative amounts pass every check.
+  - post_tool_use only normalizes timestamps, and it plays no part in gating.
+
+✻ Cooked for 12s · done 22:37
+
+❯ /rename with-notice
+  ⎿  Session renamed to: with-notice
+
+❯ Since this session last ran (2026-10-15T18:37:28Z UTC), these files changed:
+  - hooks.py (modified: re-read it before relying on what you found earlier)
+    What changed, in the author's words: ceiling policy updated
+    Every other file you analysed is unchanged; do not re-read it.
+    Write the two boundary test cases for the refund ceiling.
+
+  Read 1 file
+
+⏺ The ceiling policy changed: REFUND_LIMIT is now 750 (was 500). The rest of hooks.py is the same, so the comparison is
+  still strict >. I'll write the two boundary tests.
+
+⏺ Write(test_refund_ceiling.py)
+  ⎿  Wrote 21 lines to test_refund_ceiling.py
+       1 from hooks import pre_tool_use
+       2
+       3 VERIFIED = {"verified_customer_id": "C-9912"}
+       4
+       5
+       6 def test_refund_exactly_at_limit_is_allowed():
+       7     blocked, substitute = pre_tool_use(
+       8         "process_refund", {"order_id": "55501", "amount": 750}, VERIFIED
+       9     )
+      10     assert blocked is False
+     … +11 lines
+
+⏺ Running the new tests
+  ⎿  $ python3 -I -m pytest -q test_refund_ceiling.py 2>&1 | tail -5
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+ Run the new tests
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ python3 -I -m pytest -q test_refund_ceiling.py 2>&1 | tail -5
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ This command requires approval
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don’t ask again for: python3 -I -m pytest -q test_refund_ceiling.py
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: with-notice fork: answer (18:39:36Z) =====
+
+  Effective thresholds
+
+  - Order 12345 (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The
+    $500 limit never applies.
+  - Order 55501 (total 1299.00):
+    - Up to and including 500 is processed.
+    - Above 500 and up to 1299 is escalated to a human by the hook.
+    - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+  Gaps
+
+  - The gate only checks that a customer is verified. It never checks that the order's customer_id matches
+    verified_customer_id, so a verified customer could refund another customer's order.
+  - A non-numeric amount makes float() raise inside the hook, and nothing catches it.
+  - Negative amounts pass every check.
+  - post_tool_use only normalizes timestamps, and it plays no part in gating.
+
+✻ Cooked for 12s · done 22:37
+
+❯ /rename with-notice
+  ⎿  Session renamed to: with-notice
+
+❯ Since this session last ran (2026-10-15T18:37:28Z UTC), these files changed:
+  - hooks.py (modified: re-read it before relying on what you found earlier)
+    What changed, in the author's words: ceiling policy updated
+    Every other file you analysed is unchanged; do not re-read it.
+    Write the two boundary test cases for the refund ceiling.
+
+  Read 1 file
+
+⏺ The ceiling policy changed: REFUND_LIMIT is now 750 (was 500). The rest of hooks.py is the same, so the comparison is
+  still strict >. I'll write the two boundary tests.
+
+⏺ Write(test_refund_ceiling.py)
+  ⎿  Wrote 21 lines to test_refund_ceiling.py
+       1 from hooks import pre_tool_use
+       2
+       3 VERIFIED = {"verified_customer_id": "C-9912"}
+       4
+       5
+       6 def test_refund_exactly_at_limit_is_allowed():
+       7     blocked, substitute = pre_tool_use(
+       8         "process_refund", {"order_id": "55501", "amount": 750}, VERIFIED
+       9     )
+      10     assert blocked is False
+     … +11 lines
+
+  Ran 1 shell command
+
+⏺ I added test_refund_ceiling.py with the two boundary tests, and both pass. The tests use a verified customer, C-9912,
+  so only the ceiling is under test.
+
+  1. test_refund_exactly_at_limit_is_allowed: an amount of 750 returns (False, None), so the refund goes through to the
+     tool.
+  2. test_refund_just_over_limit_is_escalated: an amount of 750.01 returns (True, {"status": "escalated", ...}). The
+     handoff carries the amount and customer ID.
+
+  - Stale numbers: my earlier summary used the old $500 limit, so its figures are now wrong. For order 55501 (total
+    1299.00), refunds up to and including 750 are processed. Above 750 they are escalated, including anything
+    above 1299. Order 12345 is unchanged, because its 149.99 total is below either limit.
+  - Hardcoded limit: the tests use the literal 750, not REFUND_LIMIT. If the policy changes again, they will fail and
+    force a deliberate update.
+
+✻ Cogitated for 10s · done 22:39
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────── with-notice ─
+❯ commit this
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: /usage (with-notice) (18:39:42Z) =====
+
+✻ Cogitated for 10s · done 22:39
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0770
+   Total duration (API):  24s
+   Total duration (wall): 1m 15s
+   Total code changes:    22 lines added, 0 lines removed
+   Usage by model:
+      claude-sonnet-5-5:  1.0k input, 2.6k output, 181.0k cache read, 12.4k cache write ($0.0770)
+   Prompt cache (main):   3 requests · 97% of input tokens from cache · no misses · warm (5m TTL, last activity 9s
+   ago)
+
+   Esc to cancel
+
+===== SCREEN: /branch refund-tests-table (18:40:08Z) =====
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-2.19
+
+
+❯ Read hooks.py and mock_tools.py. Summarise exactly how a refund is gated, with every threshold.
+
+  Searched for 1 pattern, read 2 files
+
+⏺ A refund passes through two hook gates in hooks.py, and then a check inside the mock tool in mock_tools.py.
+
+  Gate 1: identity prerequisite (hooks.py:34)
+
+  - pre_tool_use checks state["verified_customer_id"] before process_refund runs.
+  - If it's missing or falsy, the call is blocked. The substitute result is {"status": "blocked", "reason": "Customer
+    identity not verified. Call get_customer first."}.
+  - record_state (hooks.py:48) is the only thing that sets it. It does so after get_customer returns a dict with a
+    truthy verified, and it stores that result's customer_id.
+  - In the mock data, only C-9912 exists, and it has verified: True. A failed lookup returns {"error":
+    "customer_not_found"}, which has no verified key, so it never sets the state.
+
+  Gate 2: amount ceiling (hooks.py:29, 37-45)
+
+  - REFUND_LIMIT = 500.
+  - The amount is float(tool_input.get("amount", 0)). If a refund has no amount, it defaults to 0 and passes this gate.
+  - The comparison is strict: amount > 500 is escalated, and exactly 500 passes.
+  - An escalation is not a plain block. It returns {"status": "escalated", "handoff": {...}} with these fields:
+    - customer_id
+    - order_id
+    - refund_amount
+    - root_cause, which is the reason input or "not stated: ask the customer"
+    - reason, the text "Refund $X exceeds $500 limit"
+    - recommended_action, "Route to human agent for approval"
+  - Both gates return (True, substitute), so the real tool is never called. If both pass, pre_tool_use returns (False,
+    None) and the tool executes.
+
+  Tool-level check, after the hooks pass (mock_tools.py:62-74)
+
+  - If order_id isn't in MOCK_ORDERS, it returns {"error": "order_not_found"}.
+  - If amount > order["total"], it returns {"error": "amount_exceeds_order_total", "order_total": ...}. The totals are
+    149.99 for order 12345 and 1299.00 for order 55501.
+  - Otherwise it returns refund_processed with refund_id = "R-{order_id}-001".
+
+  Effective thresholds
+
+  - Order 12345 (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The
+    $500 limit never applies.
+  - Order 55501 (total 1299.00):
+    - Up to and including 500 is processed.
+    - Above 500 and up to 1299 is escalated to a human by the hook.
+    - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+  Gaps
+
+  - The gate only checks that a customer is verified. It never checks that the order's customer_id matches
+    verified_customer_id, so a verified customer could refund another customer's order.
+  - A non-numeric amount makes float() raise inside the hook, and nothing catches it.
+  - Negative amounts pass every check.
+  - post_tool_use only normalizes timestamps, and it plays no part in gating.
+
+✻ Cooked for 12s · done 22:37
+
+❯ /branch refund-tests-table
+  ⎿  Branched conversation "refund-tests-table". You are now in the new branch (session
+     6289187c-6695-48a6-ab30-6e8255d695c1). Use /resume 441af711-ba53-4236-b15f-70bdaa4df949 ("refund-gate-review") to
+     return to the original, or run claude -r 441af711-ba53-4236-b15f-70bdaa4df949 in a new terminal.
+                                                                                                    ◐ medium · /effort
+─────────────────────────────────────────────────────────────────────────────────────────────────── refund-tests-table ─
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: table branch: plan (18:40:39Z) =====
+  Separate small tests cover the escalation payload:
+  - Handoff fields: exactly customer_id, order_id, refund_amount, root_cause, reason, recommended_action.
+  - root_cause fallback: parametrize reason over a real string, missing, None and "". The last three should all give
+    "not stated: ask the customer".
+  - Reason text: this is "Refund $600.0 exceeds $500 limit". It pins the float formatting, so 600 becomes $600.0.
+  - Limit is not hardcoded: monkeypatch.setattr(hooks, "REFUND_LIMIT", 100) and check that 150 escalates and 100 passes.
+
+  Table 2: record_state
+
+  Columns: id | tool | result | initial_state | expected_state
+  - A get_customer result with verified: True sets verified_customer_id.
+  - A get_customer result with verified: False leaves state unchanged.
+  - A get_customer result of {"error": "customer_not_found"} leaves state unchanged.
+  - A non-dict result leaves state unchanged.
+  - lookup_order with a verified-looking dict leaves state unchanged.
+  - A later failed lookup does not clear an existing ID.
+  - A second verified customer overwrites the first. This pins current behavior.
+
+  Table 3: end to end (hooks and mock tool)
+
+  Columns: id | state | order_id | amount | expected_status_or_error
+
+  ┌────────────────────────┬───────┬────────┬──────────────────────────────────────────────┐
+  │           id           │ order │ amount │                   outcome                    │
+  ├────────────────────────┼───────┼────────┼──────────────────────────────────────────────┤
+  │ small_ok               │ 12345 │ 149.99 │ refund_processed (refund_id R-12345-001)     │
+  ├────────────────────────┼───────┼────────┼──────────────────────────────────────────────┤
+  │ over_total_under_limit │ 12345 │ 150    │ amount_exceeds_order_total (tool, not hook)  │
+  ├────────────────────────┼───────┼────────┼──────────────────────────────────────────────┤
+  │ at_limit_big_order     │ 55501 │ 500    │ refund_processed                             │
+  ├────────────────────────┼───────┼────────┼──────────────────────────────────────────────┤
+  │ escalate_mid           │ 55501 │ 500.01 │ escalated                                    │
+  ├────────────────────────┼───────┼────────┼──────────────────────────────────────────────┤
+  │ escalate_full_total    │ 55501 │ 1299   │ escalated                                    │
+  ├────────────────────────┼───────┼────────┼──────────────────────────────────────────────┤
+  │ escalate_over_total    │ 55501 │ 1300   │ escalated (hook runs before the total check) │
+  ├────────────────────────┼───────┼────────┼──────────────────────────────────────────────┤
+  │ unknown_order_small    │ 99999 │ 10     │ order_not_found                              │
+  ├────────────────────────┼───────┼────────┼──────────────────────────────────────────────┤
+  │ unknown_order_large    │ 99999 │ 600    │ escalated (hook runs before the lookup)      │
+  ├────────────────────────┼───────┼────────┼──────────────────────────────────────────────┤
+  │ unverified_any         │ 55501 │ 10     │ blocked, and the tool is never invoked       │
+  └────────────────────────┴───────┴────────┴──────────────────────────────────────────────┘
+
+  For the "tool never invoked" case, wrap process_refund in a spy via monkeypatch. Assert it isn't called for the
+  blocked and escalated rows, and is called exactly once for the processed rows.
+
+  Known-gap tests (xfail(strict=True))
+
+  These document the gaps I flagged earlier. Each flips to a failure when the gap is fixed, which forces you to remove
+  the marker.
+  - Ownership: a verified C-9912 refunding an order whose customer_id differs should be blocked. This needs a second
+    customer and order added to a test-local copy of MOCK_ORDERS.
+  - Negative amount: -50 should be blocked or rejected.
+  - Non-numeric amount: "abc" should return a blocked or error result. Today it raises ValueError. A non-strict
+    pytest.raises(ValueError) test can pin the current behavior in the meantime.
+
+  Not covered
+
+  post_tool_use and the timestamp whitelist play no part in gating, so they belong in a separate file.
+
+  Do you want me to write this out? I'd also like to know whether the gap tests should pin current behavior or expect
+  the fixed behavior.
+
+✻ Cooked for 19s · done 22:40
+
+─────────────────────────────────────────────────────────────────────────────────────────────────── refund-tests-table ─
+❯ Write it out, and make the gap tests expect the fixed behavior
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: /resume refund-gate-review (18:40:52Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-2.19
+
+
+❯ Read hooks.py and mock_tools.py. Summarise exactly how a refund is gated, with every threshold.
+
+  Searched for 1 pattern, read 2 files
+
+⏺ A refund passes through two hook gates in hooks.py, and then a check inside the mock tool in mock_tools.py.
+
+  Gate 1: identity prerequisite (hooks.py:34)
+
+  - pre_tool_use checks state["verified_customer_id"] before process_refund runs.
+  - If it's missing or falsy, the call is blocked. The substitute result is {"status": "blocked", "reason": "Customer
+    identity not verified. Call get_customer first."}.
+  - record_state (hooks.py:48) is the only thing that sets it. It does so after get_customer returns a dict with a
+    truthy verified, and it stores that result's customer_id.
+  - In the mock data, only C-9912 exists, and it has verified: True. A failed lookup returns {"error":
+    "customer_not_found"}, which has no verified key, so it never sets the state.
+
+  Gate 2: amount ceiling (hooks.py:29, 37-45)
+
+  - REFUND_LIMIT = 500.
+  - The amount is float(tool_input.get("amount", 0)). If a refund has no amount, it defaults to 0 and passes this gate.
+  - The comparison is strict: amount > 500 is escalated, and exactly 500 passes.
+  - An escalation is not a plain block. It returns {"status": "escalated", "handoff": {...}} with these fields:
+    - customer_id
+    - order_id
+    - refund_amount
+    - root_cause, which is the reason input or "not stated: ask the customer"
+    - reason, the text "Refund $X exceeds $500 limit"
+    - recommended_action, "Route to human agent for approval"
+  - Both gates return (True, substitute), so the real tool is never called. If both pass, pre_tool_use returns (False,
+    None) and the tool executes.
+
+  Tool-level check, after the hooks pass (mock_tools.py:62-74)
+
+  - If order_id isn't in MOCK_ORDERS, it returns {"error": "order_not_found"}.
+  - If amount > order["total"], it returns {"error": "amount_exceeds_order_total", "order_total": ...}. The totals are
+    149.99 for order 12345 and 1299.00 for order 55501.
+  - Otherwise it returns refund_processed with refund_id = "R-{order_id}-001".
+
+  Effective thresholds
+
+  - Order 12345 (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The
+    $500 limit never applies.
+  - Order 55501 (total 1299.00):
+    - Up to and including 500 is processed.
+    - Above 500 and up to 1299 is escalated to a human by the hook.
+    - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+  Gaps
+
+  - The gate only checks that a customer is verified. It never checks that the order's customer_id matches
+    verified_customer_id, so a verified customer could refund another customer's order.
+  - A non-numeric amount makes float() raise inside the hook, and nothing catches it.
+  - Negative amounts pass every check.
+  - post_tool_use only normalizes timestamps, and it plays no part in gating.
+
+✻ Cooked for 12s · done 22:37
+
+
+
+
+─────────────────────────────────────────────────────────────────────────────────────────────────── refund-gate-review ─
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: /branch refund-tests-property (18:40:57Z) =====
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-2.19
+
+
+❯ Read hooks.py and mock_tools.py. Summarise exactly how a refund is gated, with every threshold.
+
+  Searched for 1 pattern, read 2 files
+
+⏺ A refund passes through two hook gates in hooks.py, and then a check inside the mock tool in mock_tools.py.
+
+  Gate 1: identity prerequisite (hooks.py:34)
+
+  - pre_tool_use checks state["verified_customer_id"] before process_refund runs.
+  - If it's missing or falsy, the call is blocked. The substitute result is {"status": "blocked", "reason": "Customer
+    identity not verified. Call get_customer first."}.
+  - record_state (hooks.py:48) is the only thing that sets it. It does so after get_customer returns a dict with a
+    truthy verified, and it stores that result's customer_id.
+  - In the mock data, only C-9912 exists, and it has verified: True. A failed lookup returns {"error":
+    "customer_not_found"}, which has no verified key, so it never sets the state.
+
+  Gate 2: amount ceiling (hooks.py:29, 37-45)
+
+  - REFUND_LIMIT = 500.
+  - The amount is float(tool_input.get("amount", 0)). If a refund has no amount, it defaults to 0 and passes this gate.
+  - The comparison is strict: amount > 500 is escalated, and exactly 500 passes.
+  - An escalation is not a plain block. It returns {"status": "escalated", "handoff": {...}} with these fields:
+    - customer_id
+    - order_id
+    - refund_amount
+    - root_cause, which is the reason input or "not stated: ask the customer"
+    - reason, the text "Refund $X exceeds $500 limit"
+    - recommended_action, "Route to human agent for approval"
+  - Both gates return (True, substitute), so the real tool is never called. If both pass, pre_tool_use returns (False,
+    None) and the tool executes.
+
+  Tool-level check, after the hooks pass (mock_tools.py:62-74)
+
+  - If order_id isn't in MOCK_ORDERS, it returns {"error": "order_not_found"}.
+  - If amount > order["total"], it returns {"error": "amount_exceeds_order_total", "order_total": ...}. The totals are
+    149.99 for order 12345 and 1299.00 for order 55501.
+  - Otherwise it returns refund_processed with refund_id = "R-{order_id}-001".
+
+  Effective thresholds
+
+  - Order 12345 (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The
+    $500 limit never applies.
+  - Order 55501 (total 1299.00):
+    - Up to and including 500 is processed.
+    - Above 500 and up to 1299 is escalated to a human by the hook.
+    - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+  Gaps
+
+  - The gate only checks that a customer is verified. It never checks that the order's customer_id matches
+    verified_customer_id, so a verified customer could refund another customer's order.
+  - A non-numeric amount makes float() raise inside the hook, and nothing catches it.
+  - Negative amounts pass every check.
+  - post_tool_use only normalizes timestamps, and it plays no part in gating.
+
+✻ Cooked for 12s · done 22:37
+
+❯ /branch refund-tests-property
+  ⎿  Branched conversation "refund-tests-property". You are now in the new branch (session
+     a4c8a871-602e-4420-85e8-7996cb01708e). Use /resume 441af711-ba53-4236-b15f-70bdaa4df949 ("refund-gate-review") to
+     return to the original, or run claude -r 441af711-ba53-4236-b15f-70bdaa4df949 in a new terminal.
+
+──────────────────────────────────────────────────────────────────────────────────────────────── refund-tests-property ─
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: property branch: plan (18:41:30Z) =====
+     - refund_amount == float(amount)
+     - customer_id == state[...]
+     - order_id echoed from the input
+     - root_cause == reason when reason is truthy, otherwise the "not stated" fallback
+     - a reason string containing the amount and the limit
+  6. Result shape: blocked is true exactly when the substitute is not None, and status is in {"blocked", "escalated"}.
+  7. Purity: pre_tool_use doesn't mutate tool_input or state (deep-copy comparison).
+
+  Tier 2: stateful (RuleBasedStateMachine)
+
+  - Rules:
+    - get_customer(valid)
+    - get_customer(unknown)
+    - get_customer(by email)
+    - refund(order, amount)
+    - other_tool(...)
+  - Invariants:
+    - The real process_refund is reached only after a successful, verified get_customer in the same state.
+    - A failed lookup or a non-verified result never sets or clears verified_customer_id.
+    - record_state is idempotent for the same result.
+    - Only get_customer can modify state.
+
+  Tier 3: end-to-end oracle
+
+  Write an independent model: a refund returns refund_processed exactly when all of these hold:
+  - the customer is verified
+  - the order exists
+  - amount <= 500
+  - amount <= order.total
+
+  An amount over 500 returns escalated. For order 12345 the effective cap is 149.99, and for order 55501 it is 500.
+  Hypothesis compares the real pipeline against this model on random inputs. Include #-prefixed order IDs as a check on
+  how the hook and the tool treat the same ID.
+
+  Tier 4: known gaps
+
+  These are written as xfail(strict=True) tests, so they flip to failures once someone fixes the code. They document the
+  weaknesses I noted in the earlier summary.
+  - NaN: nan > 500 and nan > total are both False. A verified call with amount=nan should be rejected, but it probably
+    gets through both gates and returns refund_processed. This is the most interesting likely finding, and I'd confirm
+    it first.
+  - Non-numeric amounts: "abc" and None (when the key is present) raise ValueError or TypeError out of the hook. The
+    property is that the hook returns a block and doesn't raise.
+  - Negative amounts: should be rejected, but currently pass.
+  - Cross-customer refunds: if order.customer_id != verified_customer_id, the refund should be blocked. Currently it
+    isn't.
+  - Loose truthiness: verified: "false" (a string) would set the state.
+
+  Optional Tier 5: post_tool_use
+
+  - _to_iso is idempotent on its own output.
+  - It always matches ^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$.
+  - Epoch values round-trip.
+  - Only the three whitelisted keys change.
+  - The input dict isn't mutated.
+  - Non-dict results pass through unchanged.
+
+  Validation
+
+  Run a quick mutation check by hand, or with mutmut. Change > to >=, change 500 to 501, swap the gate order, and drop
+  the verified check. Each change should make at least one Tier 1–3 test fail. If one survives, a property is too weak.
+
+  Do you want me to implement Tiers 1–4 now? Or should I first check the NaN case, to see whether it's a real gap?
+
+✻ Brewed for 25s · done 22:41
+
+──────────────────────────────────────────────────────────────────────────────────────────────── refund-tests-property ─
+❯ Implement Tiers 1-4 now
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: /usage (branches session) (18:41:32Z) =====
+
+✻ Brewed for 25s · done 22:41
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0461
+   Total duration (API):  26s
+   Total duration (wall): 37s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+      claude-sonnet-5-5:  508 input, 3.2k output, 49.1k cache read, 3.4k cache write ($0.0461)
+   Prompt cache (main):   1 request · 99% of input tokens from cache · no misses · warm (5m TTL, last activity 5s
+   ago)
+
+   Esc to cancel
+
+===== SCREEN: picker (18:41:48Z) =====
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Resume session
+  ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+  │ ⌕ Search…                                                                                                        │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+    larkfield-2.19
+
+  ❯ refund-tests-property
+    17 seconds ago · HEAD · 217.9KB
+
+    refund-tests-table
+    1 minute ago · HEAD · 215.1KB
+
+    with-notice
+    2 minutes ago · HEAD · 237.6KB
+
+    no-notice
+    3 minutes ago · HEAD · 227.5KB
+
+    refund-gate-review
+    4 minutes ago · HEAD · 202KB
+
+    Ctrl+A to show all projects · Ctrl+B to only show current branch · Space to preview · Ctrl+R to rename · Type to
+    search · Esc to cancel
+
+===== SCREEN: preview of refund-gate-review (18:41:59Z) =====
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-2.19
+
+
+❯ Read hooks.py and mock_tools.py. Summarise exactly how a refund is gated, with every threshold.
+
+⏺ Bash(find . -name hooks.py -o -name mock_tools.py)
+  ⎿  ./hooks.py
+     ./mock_tools.py
+
+⏺ Read(/private/tmp/cc3/h-m2/larkfield-2.19/hooks.py)
+  ⎿  Read 52 lines
+⏺ Read(/private/tmp/cc3/h-m2/larkfield-2.19/mock_tools.py)
+  ⎿  Read 82 lines
+
+                                                                                      10:37 PM claude-sonnet-5-5
+⏺ A refund passes through two hook gates in hooks.py, and then a check inside the mock tool in mock_tools.py.
+
+  Gate 1: identity prerequisite (hooks.py:34)
+
+  - pre_tool_use checks state["verified_customer_id"] before process_refund runs.
+  - If it's missing or falsy, the call is blocked. The substitute result is {"status": "blocked", "reason": "Customer
+    identity not verified. Call get_customer first."}.
+  - record_state (hooks.py:48) is the only thing that sets it. It does so after get_customer returns a dict with a
+    truthy verified, and it stores that result's customer_id.
+  - In the mock data, only C-9912 exists, and it has verified: True. A failed lookup returns {"error":
+    "customer_not_found"}, which has no verified key, so it never sets the state.
+
+  Gate 2: amount ceiling (hooks.py:29, 37-45)
+  - REFUND_LIMIT = 500.
+  - The amount is float(tool_input.get("amount", 0)). If a refund has no amount, it defaults to 0 and passes this gate.
+  - The comparison is strict: amount > 500 is escalated, and exactly 500 passes.
+  - An escalation is not a plain block. It returns {"status": "escalated", "handoff": {...}} with these fields:
+    - customer_id
+    - order_id
+    - refund_amount
+    - root_cause, which is the reason input or "not stated: ask the customer"
+    - reason, the text "Refund $X exceeds $500 limit"
+    - recommended_action, "Route to human agent for approval"
+  - Both gates return (True, substitute), so the real tool is never called. If both pass, pre_tool_use returns (False,
+    None) and the tool executes.
+
+  Tool-level check, after the hooks pass (mock_tools.py:62-74)
+
+  - If order_id isn't in MOCK_ORDERS, it returns {"error": "order_not_found"}.
+  - If amount > order["total"], it returns {"error": "amount_exceeds_order_total", "order_total": ...}. The totals are
+    149.99 for order 12345 and 1299.00 for order 55501.
+  - Otherwise it returns refund_processed with refund_id = "R-{order_id}-001".
+
+  Effective thresholds
+
+  - Order 12345 (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The
+  - Order 55501 (total 1299.00):
+    - Up to and including 500 is processed.
+    - Above 500 and up to 1299 is escalated to a human by the hook.
+    - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+  Gaps
+
+  - The gate only checks that a customer is verified. It never checks that the order's customer_id matches
+    verified_customer_id, so a verified customer could refund another customer's order.
+  - A non-numeric amount makes float() raise inside the hook, and nothing catches it.
+  - Negative amounts pass every check.
+  - post_tool_use only normalizes timestamps, and it plays no part in gating.
+
+✻ Cooked for 12s · done 22:37
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  4m ago · 2 messages · HEAD
+  Enter to resume · Esc to cancel
+
+===== SESSION LOG (tool calls and messages from Claude Code's own session JSONL; tool results trimmed) =====
+--- session log 235a9ccb-64dc-42ae-a91c-3fe182dfe94c.jsonl
+USER Read hooks.py and mock_tools.py. Summarise exactly how a refund is gated, with every threshold.
+TOOL_USE Bash {"command": "find . -name hooks.py -o -name mock_tools.py", "description": "Locate the two files"}
+TOOL_RESULT ./hooks.py
+      ./mock_tools.py
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m2/larkfield-2.19/hooks.py"}
+TOOL_RESULT 1	from datetime import datetime, timezone
+      2	
+      3	# Whitelist — only these keys are treated as timestamps (never guess-by-shape).
+      4	TIMESTAMP_FIELDS = ("created_at", "order_date", "shipped_at")
+      5	
+      6	def _to_iso(value):
+      7	    """Parse any supported timestamp shape, re-emit canonical ISO 8601 UTC."""
+      8	    if isinstance(value, (int, float)):                       # Unix epoch seconds
+      9	        dt = datetime.fromtimestamp(value, tz=timezone.utc)
+      10
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m2/larkfield-2.19/mock_tools.py"}
+TOOL_RESULT 1	# Mock implementations of the three tools defined in tools_v2.py.
+      2	# In production, these would hit real backend systems (Salesforce, order
+      3	# management, payment processor). For training, they return canned data
+      4	# so the focus stays on the agentic loop, not the integration plumbing.
+      5	
+      6	MOCK_CUSTOMERS = {
+      7	    "C-9912": {
+      8	        "customer_id": "C-9912",
+      9	        "name": "Alex Wong",
+      10	        "email": "alex.wong@example.com",
+  
+ASSISTANT A refund passes through two hook gates in `hooks.py`, and then a check inside the mock tool in `mock_tools.py`.
+
+## Gate 1: identity prerequisite (`hooks.py:34`)
+- `pre_tool_use` checks `state["verified_customer_id"]` before `process_refund` runs.
+- If it's missing or falsy, the call is **blocked**. The substitute result is `{"status": "blocked", "reason": "Customer identity not verified. Call get_customer first."}`.
+- `record_state` (`hooks.py:48`) is the only thing that sets it. It does so after `get_customer` returns a dict with a truthy `verified`, and it stores that result's `customer_id`.
+- In the mock data, only `C-9912` exists, and it has `verified: True`. A failed lookup returns `{"error": "customer_not_found"}`, which has no `verified` key, so it never sets the state.
+
+## Gate 2: amount ceiling (`hooks.py:29, 37-45`)
+- `REFUND_LIMIT = 500`.
+- The amount is `float(tool_input.get("amount", 0))`. If a refund has no `amount`, it defaults to 0 and passes this gate.
+- The comparison is strict: `amount > 500` is escalated, and exactly `500` passes.
+- An escalation is not a plain block. It returns `{"status": "escalated", "handoff": {...}}` with these fields:
+  - `customer_id`
+  - `order_id`
+  - `refund_amount`
+  - `root_cause`, which is the `reason` input or `"not stated: ask the customer"`
+  - `reason`, the text "Refund $X exceeds $500 limit"
+  - `recommended_action`, "Route to human agent for approval"
+- Both gates return `(True, substitute)`, so the real tool is never called. If both pass, `pre_tool_use` returns `(False, None)` and the tool executes.
+
+## Tool-level check, after the hooks pass (`mock_tools.py:62-74`)
+- If `order_id` isn't in `MOCK_ORDERS`, it returns `{"error": "order_not_found"}`.
+- If `amount > order["total"]`, it returns `{"error": "amount_exceeds_order_total", "order_total": ...}`. The totals are 149.99 for order `12345` and 1299.00 for order `55501`.
+- Otherwise it returns `refund_processed` with `refund_id = "R-{order_id}-001"`.
+
+## Effective thresholds
+- Order `12345` (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The $500 limit never applies.
+- Order `55501` (total 1299.00):
+  - Up to and including 500 is processed.
+  - Above 500 and up to 1299 is escalated to a human by the hook.
+  - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+## Gaps
+- The gate only checks that *a* customer is verified. It never checks that the order's `customer_id` matches `verified_customer_id`, so a verified customer could refund another customer's order.
+- A non-numeric `amount` makes `float()` raise inside the hook, and nothing catches it.
+- Negative amounts pass every check.
+- `post_tool_use` only normalizes timestamps, and it plays no part in gating.
+USER <system-reminder>
+The user named this session "no-notice". This may indicate the session's focus or intent.
+</system-reminder>
+USER Write the two boundary test cases for the refund ceiling.
+TOOL_USE Write {"file_path": "/private/tmp/cc3/h-m2/larkfield-2.19/test_refund_ceiling.py", "content": "from hooks import REFUND_LIMIT, pre_tool_use\nfrom mock_tools import process_refund\n\n# Order 55501 (total 1299.00) is used so the tool's own total check never\n# interferes with the hook's $500 ceiling.\nSTATE = {\"verified_customer_id\": \"C-9912\"}\n\n\ndef test_refund_at_limit_is_allowed():\n    \"\"\"amount == REFUND_LIMIT: the comparison is strict (>), so it passes the gate.\"\"\"\n    tool_input = {\"order_id\": \"55501\", \"amount\": REFUND_LIMIT, \"reason\": \"defective\"}\n\n    blocked, substit
+TOOL_RESULT File created successfully at: /private/tmp/cc3/h-m2/larkfield-2.19/test_refund_ceiling.py (file state is current in your context — no need to Read it back)
+TOOL_USE Bash {"command": "python3 -m pytest -q test_refund_ceiling.py 2>&1 | tail -15", "description": "Run the new tests"}
+TOOL_RESULT ..                                                                       [100%]
+      2 passed in 0.00s
+ASSISTANT I added `test_refund_ceiling.py` with the two boundary tests, and both pass under pytest.
+
+- **`test_refund_at_limit_is_allowed`** sends a refund of exactly 500. The hook returns `(False, None)`, so the refund goes through. The test then runs `process_refund` and checks that it returns `refund_processed` with `refund_amount == 500`. This pins down the strict `>` comparison.
+- **`test_refund_just_over_limit_is_escalated`** sends a refund of 500.01. The hook returns `blocked=True` with `status: "escalated"`. The test checks the handoff fields: `customer_id`, `order_id`, `refund_amount`, `root_cause`, and `recommended_action`.
+
+Both tests use order `55501`, which has a total of 1299.00. That keeps the tool's own `amount > order["total"]` check out of the way, so the tests exercise only the hook's $500 ceiling.
+--- session log af8b28ea-358f-49c0-b587-6f39c0636ffc.jsonl
+USER Read hooks.py and mock_tools.py. Summarise exactly how a refund is gated, with every threshold.
+TOOL_USE Bash {"command": "find . -name hooks.py -o -name mock_tools.py", "description": "Locate the two files"}
+TOOL_RESULT ./hooks.py
+      ./mock_tools.py
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m2/larkfield-2.19/hooks.py"}
+TOOL_RESULT 1	from datetime import datetime, timezone
+      2	
+      3	# Whitelist — only these keys are treated as timestamps (never guess-by-shape).
+      4	TIMESTAMP_FIELDS = ("created_at", "order_date", "shipped_at")
+      5	
+      6	def _to_iso(value):
+      7	    """Parse any supported timestamp shape, re-emit canonical ISO 8601 UTC."""
+      8	    if isinstance(value, (int, float)):                       # Unix epoch seconds
+      9	        dt = datetime.fromtimestamp(value, tz=timezone.utc)
+      10
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m2/larkfield-2.19/mock_tools.py"}
+TOOL_RESULT 1	# Mock implementations of the three tools defined in tools_v2.py.
+      2	# In production, these would hit real backend systems (Salesforce, order
+      3	# management, payment processor). For training, they return canned data
+      4	# so the focus stays on the agentic loop, not the integration plumbing.
+      5	
+      6	MOCK_CUSTOMERS = {
+      7	    "C-9912": {
+      8	        "customer_id": "C-9912",
+      9	        "name": "Alex Wong",
+      10	        "email": "alex.wong@example.com",
+  
+ASSISTANT A refund passes through two hook gates in `hooks.py`, and then a check inside the mock tool in `mock_tools.py`.
+
+## Gate 1: identity prerequisite (`hooks.py:34`)
+- `pre_tool_use` checks `state["verified_customer_id"]` before `process_refund` runs.
+- If it's missing or falsy, the call is **blocked**. The substitute result is `{"status": "blocked", "reason": "Customer identity not verified. Call get_customer first."}`.
+- `record_state` (`hooks.py:48`) is the only thing that sets it. It does so after `get_customer` returns a dict with a truthy `verified`, and it stores that result's `customer_id`.
+- In the mock data, only `C-9912` exists, and it has `verified: True`. A failed lookup returns `{"error": "customer_not_found"}`, which has no `verified` key, so it never sets the state.
+
+## Gate 2: amount ceiling (`hooks.py:29, 37-45`)
+- `REFUND_LIMIT = 500`.
+- The amount is `float(tool_input.get("amount", 0))`. If a refund has no `amount`, it defaults to 0 and passes this gate.
+- The comparison is strict: `amount > 500` is escalated, and exactly `500` passes.
+- An escalation is not a plain block. It returns `{"status": "escalated", "handoff": {...}}` with these fields:
+  - `customer_id`
+  - `order_id`
+  - `refund_amount`
+  - `root_cause`, which is the `reason` input or `"not stated: ask the customer"`
+  - `reason`, the text "Refund $X exceeds $500 limit"
+  - `recommended_action`, "Route to human agent for approval"
+- Both gates return `(True, substitute)`, so the real tool is never called. If both pass, `pre_tool_use` returns `(False, None)` and the tool executes.
+
+## Tool-level check, after the hooks pass (`mock_tools.py:62-74`)
+- If `order_id` isn't in `MOCK_ORDERS`, it returns `{"error": "order_not_found"}`.
+- If `amount > order["total"]`, it returns `{"error": "amount_exceeds_order_total", "order_total": ...}`. The totals are 149.99 for order `12345` and 1299.00 for order `55501`.
+- Otherwise it returns `refund_processed` with `refund_id = "R-{order_id}-001"`.
+
+## Effective thresholds
+- Order `12345` (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The $500 limit never applies.
+- Order `55501` (total 1299.00):
+  - Up to and including 500 is processed.
+  - Above 500 and up to 1299 is escalated to a human by the hook.
+  - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+## Gaps
+- The gate only checks that *a* customer is verified. It never checks that the order's `customer_id` matches `verified_customer_id`, so a verified customer could refund another customer's order.
+- A non-numeric `amount` makes `float()` raise inside the hook, and nothing catches it.
+- Negative amounts pass every check.
+- `post_tool_use` only normalizes timestamps, and it plays no part in gating.
+USER <system-reminder>
+The user named this session "with-notice". This may indicate the session's focus or intent.
+</system-reminder>
+USER 
+
+<pasted_content id="781b">
+Since this session last ran (2026-10-15T18:37:28Z UTC), these files changed:
+- hooks.py (modified: re-read it before relying on what you found earlier)
+What changed, in the author's words: ceiling policy updated
+Every other file you analysed is unchanged; do not re-read it.
+Write the two boundary test cases for the refund ceiling.
+</pasted_content id="781b">
+
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m2/larkfield-2.19/hooks.py"}
+TOOL_RESULT 1	from datetime import datetime, timezone
+      2	
+      3	# Whitelist — only these keys are treated as timestamps (never guess-by-shape).
+      4	TIMESTAMP_FIELDS = ("created_at", "order_date", "shipped_at")
+      5	
+      6	def _to_iso(value):
+      7	    """Parse any supported timestamp shape, re-emit canonical ISO 8601 UTC."""
+      8	    if isinstance(value, (int, float)):                       # Unix epoch seconds
+      9	        dt = datetime.fromtimestamp(value, tz=timezone.utc)
+      10
+ASSISTANT The ceiling policy changed: `REFUND_LIMIT` is now **750** (was 500). The rest of `hooks.py` is the same, so the comparison is still strict `>`. I'll write the two boundary tests.
+TOOL_USE Write {"file_path": "/private/tmp/cc3/h-m2/larkfield-2.19/test_refund_ceiling.py", "content": "from hooks import pre_tool_use\n\nVERIFIED = {\"verified_customer_id\": \"C-9912\"}\n\n\ndef test_refund_exactly_at_limit_is_allowed():\n    blocked, substitute = pre_tool_use(\n        \"process_refund\", {\"order_id\": \"55501\", \"amount\": 750}, VERIFIED\n    )\n    assert blocked is False\n    assert substitute is None\n\n\ndef test_refund_just_over_limit_is_escalated():\n    blocked, substitute = pre_tool_use(\n        \"process_refund\", {\"order_id\": \"55501\", \"amount\": 750.01}, VERIFIED\n    )
+TOOL_RESULT File created successfully at: /private/tmp/cc3/h-m2/larkfield-2.19/test_refund_ceiling.py (file state is current in your context — no need to Read it back)
+TOOL_USE Bash {"command": "python3 -I -m pytest -q test_refund_ceiling.py 2>&1 | tail -5", "description": "Run the new tests"}
+TOOL_RESULT ..                                                                       [100%]
+      2 passed in 0.00s
+ASSISTANT I added `test_refund_ceiling.py` with the two boundary tests, and both pass. The tests use a verified customer, `C-9912`, so only the ceiling is under test.
+
+1. **`test_refund_exactly_at_limit_is_allowed`**: an amount of `750` returns `(False, None)`, so the refund goes through to the tool.
+2. **`test_refund_just_over_limit_is_escalated`**: an amount of `750.01` returns `(True, {"status": "escalated", ...})`. The handoff carries the amount and customer ID.
+
+- **Stale numbers:** my earlier summary used the old $500 limit, so its figures are now wrong. For order `55501` (total 1299.00), refunds up to and including 750 are processed. Above 750 they are escalated, including anything above 1299. Order `12345` is unchanged, because its 149.99 total is below either limit.
+- **Hardcoded limit:** the tests use the literal `750`, not `REFUND_LIMIT`. If the policy changes again, they will fail and force a deliberate update.
+--- session log 6289187c-6695-48a6-ab30-6e8255d695c1.jsonl
+USER Read hooks.py and mock_tools.py. Summarise exactly how a refund is gated, with every threshold.
+TOOL_USE Bash {"command": "find . -name hooks.py -o -name mock_tools.py", "description": "Locate the two files"}
+TOOL_RESULT ./hooks.py
+      ./mock_tools.py
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m2/larkfield-2.19/hooks.py"}
+TOOL_RESULT 1	from datetime import datetime, timezone
+      2	
+      3	# Whitelist — only these keys are treated as timestamps (never guess-by-shape).
+      4	TIMESTAMP_FIELDS = ("created_at", "order_date", "shipped_at")
+      5	
+      6	def _to_iso(value):
+      7	    """Parse any supported timestamp shape, re-emit canonical ISO 8601 UTC."""
+      8	    if isinstance(value, (int, float)):                       # Unix epoch seconds
+      9	        dt = datetime.fromtimestamp(value, tz=timezone.utc)
+      10
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m2/larkfield-2.19/mock_tools.py"}
+TOOL_RESULT 1	# Mock implementations of the three tools defined in tools_v2.py.
+      2	# In production, these would hit real backend systems (Salesforce, order
+      3	# management, payment processor). For training, they return canned data
+      4	# so the focus stays on the agentic loop, not the integration plumbing.
+      5	
+      6	MOCK_CUSTOMERS = {
+      7	    "C-9912": {
+      8	        "customer_id": "C-9912",
+      9	        "name": "Alex Wong",
+      10	        "email": "alex.wong@example.com",
+  
+ASSISTANT A refund passes through two hook gates in `hooks.py`, and then a check inside the mock tool in `mock_tools.py`.
+
+## Gate 1: identity prerequisite (`hooks.py:34`)
+- `pre_tool_use` checks `state["verified_customer_id"]` before `process_refund` runs.
+- If it's missing or falsy, the call is **blocked**. The substitute result is `{"status": "blocked", "reason": "Customer identity not verified. Call get_customer first."}`.
+- `record_state` (`hooks.py:48`) is the only thing that sets it. It does so after `get_customer` returns a dict with a truthy `verified`, and it stores that result's `customer_id`.
+- In the mock data, only `C-9912` exists, and it has `verified: True`. A failed lookup returns `{"error": "customer_not_found"}`, which has no `verified` key, so it never sets the state.
+
+## Gate 2: amount ceiling (`hooks.py:29, 37-45`)
+- `REFUND_LIMIT = 500`.
+- The amount is `float(tool_input.get("amount", 0))`. If a refund has no `amount`, it defaults to 0 and passes this gate.
+- The comparison is strict: `amount > 500` is escalated, and exactly `500` passes.
+- An escalation is not a plain block. It returns `{"status": "escalated", "handoff": {...}}` with these fields:
+  - `customer_id`
+  - `order_id`
+  - `refund_amount`
+  - `root_cause`, which is the `reason` input or `"not stated: ask the customer"`
+  - `reason`, the text "Refund $X exceeds $500 limit"
+  - `recommended_action`, "Route to human agent for approval"
+- Both gates return `(True, substitute)`, so the real tool is never called. If both pass, `pre_tool_use` returns `(False, None)` and the tool executes.
+
+## Tool-level check, after the hooks pass (`mock_tools.py:62-74`)
+- If `order_id` isn't in `MOCK_ORDERS`, it returns `{"error": "order_not_found"}`.
+- If `amount > order["total"]`, it returns `{"error": "amount_exceeds_order_total", "order_total": ...}`. The totals are 149.99 for order `12345` and 1299.00 for order `55501`.
+- Otherwise it returns `refund_processed` with `refund_id = "R-{order_id}-001"`.
+
+## Effective thresholds
+- Order `12345` (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The $500 limit never applies.
+- Order `55501` (total 1299.00):
+  - Up to and including 500 is processed.
+  - Above 500 and up to 1299 is escalated to a human by the hook.
+  - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+## Gaps
+- The gate only checks that *a* customer is verified. It never checks that the order's `customer_id` matches `verified_customer_id`, so a verified customer could refund another customer's order.
+- A non-numeric `amount` makes `float()` raise inside the hook, and nothing catches it.
+- Negative amounts pass every check.
+- `post_tool_use` only normalizes timestamps, and it plays no part in gating.
+USER Propose a table-driven pytest plan for the refund gates.
+ASSISTANT This plan is untested and nothing is written yet. It has three parametrized tables, one per layer, in `tests/test_refund_gates.py`. Each row is a `pytest.param(..., id=...)`, so a failure names the exact case.
+
+## Shared setup
+- `VERIFIED = {"verified_customer_id": "C-9912"}` and `UNVERIFIED = {}`.
+- A small `run(tool, input, state)` helper for the end-to-end table. It calls `pre_tool_use`, then, if not blocked, `TOOL_FUNCTIONS[tool](**input)`. It then calls `record_state` and `post_tool_use`, which mirrors the agent loop.
+
+## Table 1: `pre_tool_use` (hooks.py gates)
+Columns: `id | tool | state | input | expect_blocked | expect_status`
+
+| id | state | input | blocked | status |
+|---|---|---|---|---|
+| unverified_small | `{}` | amount 10 | yes | blocked |
+| unverified_huge | `{}` | amount 9999 | yes | blocked (gate 1 beats gate 2) |
+| id_none | `{"verified_customer_id": None}` | amount 10 | yes | blocked |
+| id_empty_str | `{"verified_customer_id": ""}` | amount 10 | yes | blocked |
+| below_limit | verified | 499.99 | no | n/a |
+| at_limit | verified | 500 | no | n/a (strict `>`) |
+| just_over | verified | 500.01 | yes | escalated |
+| amount_missing | verified | no `amount` key | no | n/a (defaults to 0) |
+| amount_numeric_str | verified | `"600"` | yes | escalated (`float()` coercion) |
+| other_tool_unverified | `{}` | tool `get_customer` | no | n/a (only `process_refund` is gated) |
+
+Separate small tests cover the escalation payload:
+- **Handoff fields:** exactly `customer_id`, `order_id`, `refund_amount`, `root_cause`, `reason`, `recommended_action`.
+- **`root_cause` fallback:** parametrize `reason` over a real string, missing, `None` and `""`. The last three should all give `"not stated: ask the customer"`.
+- **Reason text:** this is `"Refund $600.0 exceeds $500 limit"`. It pins the float formatting, so `600` becomes `$600.0`.
+- **Limit is not hardcoded:** `monkeypatch.setattr(hooks, "REFUND_LIMIT", 100)` and check that 150 escalates and 100 passes.
+
+## Table 2: `record_state`
+Columns: `id | tool | result | initial_state | expected_state`
+- A `get_customer` result with `verified: True` sets `verified_customer_id`.
+- A `get_customer` result with `verified: False` leaves state unchanged.
+- A `get_customer` result of `{"error": "customer_not_found"}` leaves state unchanged.
+- A non-dict result leaves state unchanged.
+- `lookup_order` with a verified-looking dict leaves state unchanged.
+- A later failed lookup does not clear an existing ID.
+- A second verified customer overwrites the first. This pins current behavior.
+
+## Table 3: end to end (hooks and mock tool)
+Columns: `id | state | order_id | amount | expected_status_or_error`
+
+| id | order | amount | outcome |
+|---|---|---|---|
+| small_ok | 12345 | 149.99 | refund_processed (refund_id `R-12345-001`) |
+| over_total_under_limit | 12345 | 150 | `amount_exceeds_order_total` (tool, not hook) |
+| at_limit_big_order | 55501 | 500 | refund_processed |
+| escalate_mid | 55501 | 500.01 | escalated |
+| escalate_full_total | 55501 | 1299 | escalated |
+| escalate_over_total | 55501 | 1300 | escalated (hook runs before the total check) |
+| unknown_order_small | 99999 | 10 | `order_not_found` |
+| unknown_order_large | 99999 | 600 | escalated (hook runs before the lookup) |
+| unverified_any | 55501 | 10 | blocked, and the tool is never invoked |
+
+For the "tool never invoked" case, wrap `process_refund` in a spy via `monkeypatch`. Assert it isn't called for the blocked and escalated rows, and is called exactly once for the processed rows.
+
+## Known-gap tests (`xfail(strict=True)`)
+These document the gaps I flagged earlier. Each flips to a failure when the gap is fixed, which forces you to remove the marker.
+- **Ownership:** a verified `C-9912` refunding an order whose `customer_id` differs should be blocked. This needs a second customer and order added to a test-local copy of `MOCK_ORDERS`.
+- **Negative amount:** `-50` should be blocked or rejected.
+- **Non-numeric amount:** `"abc"` should return a blocked or error result. Today it raises `ValueError`. A non-strict `pytest.raises(ValueError)` test can pin the current behavior in the meantime.
+
+## Not covered
+`post_tool_use` and the timestamp whitelist play no part in gating, so they belong in a separate file.
+
+Do you want me to write this out? I'd also like to know whether the gap tests should pin current behavior or expect the fixed behavior.
+--- session log 441af711-ba53-4236-b15f-70bdaa4df949.jsonl
+USER Read hooks.py and mock_tools.py. Summarise exactly how a refund is gated, with every threshold.
+TOOL_USE Bash {"command": "find . -name hooks.py -o -name mock_tools.py", "description": "Locate the two files"}
+TOOL_RESULT ./hooks.py
+      ./mock_tools.py
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m2/larkfield-2.19/hooks.py"}
+TOOL_RESULT 1	from datetime import datetime, timezone
+      2	
+      3	# Whitelist — only these keys are treated as timestamps (never guess-by-shape).
+      4	TIMESTAMP_FIELDS = ("created_at", "order_date", "shipped_at")
+      5	
+      6	def _to_iso(value):
+      7	    """Parse any supported timestamp shape, re-emit canonical ISO 8601 UTC."""
+      8	    if isinstance(value, (int, float)):                       # Unix epoch seconds
+      9	        dt = datetime.fromtimestamp(value, tz=timezone.utc)
+      10
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m2/larkfield-2.19/mock_tools.py"}
+TOOL_RESULT 1	# Mock implementations of the three tools defined in tools_v2.py.
+      2	# In production, these would hit real backend systems (Salesforce, order
+      3	# management, payment processor). For training, they return canned data
+      4	# so the focus stays on the agentic loop, not the integration plumbing.
+      5	
+      6	MOCK_CUSTOMERS = {
+      7	    "C-9912": {
+      8	        "customer_id": "C-9912",
+      9	        "name": "Alex Wong",
+      10	        "email": "alex.wong@example.com",
+  
+ASSISTANT A refund passes through two hook gates in `hooks.py`, and then a check inside the mock tool in `mock_tools.py`.
+
+## Gate 1: identity prerequisite (`hooks.py:34`)
+- `pre_tool_use` checks `state["verified_customer_id"]` before `process_refund` runs.
+- If it's missing or falsy, the call is **blocked**. The substitute result is `{"status": "blocked", "reason": "Customer identity not verified. Call get_customer first."}`.
+- `record_state` (`hooks.py:48`) is the only thing that sets it. It does so after `get_customer` returns a dict with a truthy `verified`, and it stores that result's `customer_id`.
+- In the mock data, only `C-9912` exists, and it has `verified: True`. A failed lookup returns `{"error": "customer_not_found"}`, which has no `verified` key, so it never sets the state.
+
+## Gate 2: amount ceiling (`hooks.py:29, 37-45`)
+- `REFUND_LIMIT = 500`.
+- The amount is `float(tool_input.get("amount", 0))`. If a refund has no `amount`, it defaults to 0 and passes this gate.
+- The comparison is strict: `amount > 500` is escalated, and exactly `500` passes.
+- An escalation is not a plain block. It returns `{"status": "escalated", "handoff": {...}}` with these fields:
+  - `customer_id`
+  - `order_id`
+  - `refund_amount`
+  - `root_cause`, which is the `reason` input or `"not stated: ask the customer"`
+  - `reason`, the text "Refund $X exceeds $500 limit"
+  - `recommended_action`, "Route to human agent for approval"
+- Both gates return `(True, substitute)`, so the real tool is never called. If both pass, `pre_tool_use` returns `(False, None)` and the tool executes.
+
+## Tool-level check, after the hooks pass (`mock_tools.py:62-74`)
+- If `order_id` isn't in `MOCK_ORDERS`, it returns `{"error": "order_not_found"}`.
+- If `amount > order["total"]`, it returns `{"error": "amount_exceeds_order_total", "order_total": ...}`. The totals are 149.99 for order `12345` and 1299.00 for order `55501`.
+- Otherwise it returns `refund_processed` with `refund_id = "R-{order_id}-001"`.
+
+## Effective thresholds
+- Order `12345` (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The $500 limit never applies.
+- Order `55501` (total 1299.00):
+  - Up to and including 500 is processed.
+  - Above 500 and up to 1299 is escalated to a human by the hook.
+  - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+## Gaps
+- The gate only checks that *a* customer is verified. It never checks that the order's `customer_id` matches `verified_customer_id`, so a verified customer could refund another customer's order.
+- A non-numeric `amount` makes `float()` raise inside the hook, and nothing catches it.
+- Negative amounts pass every check.
+- `post_tool_use` only normalizes timestamps, and it plays no part in gating.
+--- session log a4c8a871-602e-4420-85e8-7996cb01708e.jsonl
+USER Read hooks.py and mock_tools.py. Summarise exactly how a refund is gated, with every threshold.
+TOOL_USE Bash {"command": "find . -name hooks.py -o -name mock_tools.py", "description": "Locate the two files"}
+TOOL_RESULT ./hooks.py
+      ./mock_tools.py
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m2/larkfield-2.19/hooks.py"}
+TOOL_RESULT 1	from datetime import datetime, timezone
+      2	
+      3	# Whitelist — only these keys are treated as timestamps (never guess-by-shape).
+      4	TIMESTAMP_FIELDS = ("created_at", "order_date", "shipped_at")
+      5	
+      6	def _to_iso(value):
+      7	    """Parse any supported timestamp shape, re-emit canonical ISO 8601 UTC."""
+      8	    if isinstance(value, (int, float)):                       # Unix epoch seconds
+      9	        dt = datetime.fromtimestamp(value, tz=timezone.utc)
+      10
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m2/larkfield-2.19/mock_tools.py"}
+TOOL_RESULT 1	# Mock implementations of the three tools defined in tools_v2.py.
+      2	# In production, these would hit real backend systems (Salesforce, order
+      3	# management, payment processor). For training, they return canned data
+      4	# so the focus stays on the agentic loop, not the integration plumbing.
+      5	
+      6	MOCK_CUSTOMERS = {
+      7	    "C-9912": {
+      8	        "customer_id": "C-9912",
+      9	        "name": "Alex Wong",
+      10	        "email": "alex.wong@example.com",
+  
+ASSISTANT A refund passes through two hook gates in `hooks.py`, and then a check inside the mock tool in `mock_tools.py`.
+
+## Gate 1: identity prerequisite (`hooks.py:34`)
+- `pre_tool_use` checks `state["verified_customer_id"]` before `process_refund` runs.
+- If it's missing or falsy, the call is **blocked**. The substitute result is `{"status": "blocked", "reason": "Customer identity not verified. Call get_customer first."}`.
+- `record_state` (`hooks.py:48`) is the only thing that sets it. It does so after `get_customer` returns a dict with a truthy `verified`, and it stores that result's `customer_id`.
+- In the mock data, only `C-9912` exists, and it has `verified: True`. A failed lookup returns `{"error": "customer_not_found"}`, which has no `verified` key, so it never sets the state.
+
+## Gate 2: amount ceiling (`hooks.py:29, 37-45`)
+- `REFUND_LIMIT = 500`.
+- The amount is `float(tool_input.get("amount", 0))`. If a refund has no `amount`, it defaults to 0 and passes this gate.
+- The comparison is strict: `amount > 500` is escalated, and exactly `500` passes.
+- An escalation is not a plain block. It returns `{"status": "escalated", "handoff": {...}}` with these fields:
+  - `customer_id`
+  - `order_id`
+  - `refund_amount`
+  - `root_cause`, which is the `reason` input or `"not stated: ask the customer"`
+  - `reason`, the text "Refund $X exceeds $500 limit"
+  - `recommended_action`, "Route to human agent for approval"
+- Both gates return `(True, substitute)`, so the real tool is never called. If both pass, `pre_tool_use` returns `(False, None)` and the tool executes.
+
+## Tool-level check, after the hooks pass (`mock_tools.py:62-74`)
+- If `order_id` isn't in `MOCK_ORDERS`, it returns `{"error": "order_not_found"}`.
+- If `amount > order["total"]`, it returns `{"error": "amount_exceeds_order_total", "order_total": ...}`. The totals are 149.99 for order `12345` and 1299.00 for order `55501`.
+- Otherwise it returns `refund_processed` with `refund_id = "R-{order_id}-001"`.
+
+## Effective thresholds
+- Order `12345` (total 149.99): any refund up to 149.99 is processed. Anything above that is rejected by the tool. The $500 limit never applies.
+- Order `55501` (total 1299.00):
+  - Up to and including 500 is processed.
+  - Above 500 and up to 1299 is escalated to a human by the hook.
+  - Above 1299 is also escalated, because the hook runs before the tool's total check.
+
+## Gaps
+- The gate only checks that *a* customer is verified. It never checks that the order's `customer_id` matches `verified_customer_id`, so a verified customer could refund another customer's order.
+- A non-numeric `amount` makes `float()` raise inside the hook, and nothing catches it.
+- Negative amounts pass every check.
+- `post_tool_use` only normalizes timestamps, and it plays no part in gating.
+USER Propose a property-based plan for the refund gates.
+ASSISTANT # Property-based test plan for the refund gates
+
+This is a plan only. I haven't written any code. I'd use Hypothesis, since the hooks are plain Python functions.
+
+## Harness
+- **Unit under test:** `pre_tool_use`, `record_state`, and a small `run_refund(state, tool_input)` helper. The helper does what the agent loop does: call the pre hook, and if it isn't blocked, call `mock_tools.process_refund`.
+- **Files:** `tests/test_refund_gates_props.py`, plus a `RuleBasedStateMachine` in the same file for the stateful properties.
+- **Settings:** `max_examples` of about 500 for the pure properties. Pin `REFUND_LIMIT` through the module attribute, so the tests follow it if it changes.
+
+## Strategies
+- **`amount`:**
+  - Finite floats.
+  - Ints.
+  - Boundary values: `0`, `500`, `nextafter(500, ±inf)`, and `499.99` / `500.01`.
+  - Negatives.
+  - Numeric strings such as `"100"`.
+  - Hostile values, used only in the known-gap tier: `nan`, `±inf`, `None`, `"abc"`, `True`.
+- **`state`:** a dict where `verified_customer_id` is missing, `None`, `""`, `"C-9912"`, or another ID.
+- **`order_id`:** `"12345"`, `"55501"`, `"#12345"`, or random text.
+- **`reason`:** `None`, `""`, or text.
+- **`tool_name`:** `process_refund` or any other string.
+
+## Tier 1: pure gate properties
+1. **Scope:** for any `tool_name != "process_refund"` and any input or state, the result is `(False, None)`.
+2. **Gate 1 is absolute:** if `verified_customer_id` is falsy, the result is blocked with `status == "blocked"`, whatever the amount. This includes amounts over 500, so it also checks that gate 1 runs before gate 2.
+3. **Gate 2 threshold:** when verified and the amount is finite, `amount > 500` gives `escalated`, and `amount <= 500` gives `(False, None)`. Boundary-biased generation covers exactly 500 and its float neighbours.
+4. **Monotonicity:** if `a` is escalated and `b >= a`, then `b` is escalated.
+5. **Handoff fidelity:** an escalation carries these exactly:
+   - `refund_amount == float(amount)`
+   - `customer_id == state[...]`
+   - `order_id` echoed from the input
+   - `root_cause == reason` when `reason` is truthy, otherwise the "not stated" fallback
+   - a `reason` string containing the amount and the limit
+6. **Result shape:** `blocked` is true exactly when the substitute is not `None`, and `status` is in `{"blocked", "escalated"}`.
+7. **Purity:** `pre_tool_use` doesn't mutate `tool_input` or `state` (deep-copy comparison).
+
+## Tier 2: stateful (`RuleBasedStateMachine`)
+- **Rules:**
+  - `get_customer(valid)`
+  - `get_customer(unknown)`
+  - `get_customer(by email)`
+  - `refund(order, amount)`
+  - `other_tool(...)`
+- **Invariants:**
+  - The real `process_refund` is reached only after a successful, verified `get_customer` in the same state.
+  - A failed lookup or a non-verified result never sets or clears `verified_customer_id`.
+  - `record_state` is idempotent for the same result.
+  - Only `get_customer` can modify state.
+
+## Tier 3: end-to-end oracle
+Write an independent model: a refund returns `refund_processed` exactly when all of these hold:
+- the customer is verified
+- the order exists
+- `amount <= 500`
+- `amount <= order.total`
+
+An amount over 500 returns `escalated`. For order `12345` the effective cap is 149.99, and for order `55501` it is 500. Hypothesis compares the real pipeline against this model on random inputs. Include `#`-prefixed order IDs as a check on how the hook and the tool treat the same ID.
+
+## Tier 4: known gaps
+These are written as `xfail(strict=True)` tests, so they flip to failures once someone fixes the code. They document the weaknesses I noted in the earlier summary.
+- **NaN:** `nan > 500` and `nan > total` are both `False`. A verified call with `amount=nan` should be rejected, but it probably gets through both gates and returns `refund_processed`. This is the most interesting likely finding, and I'd confirm it first.
+- **Non-numeric amounts:** `"abc"` and `None` (when the key is present) raise `ValueError` or `TypeError` out of the hook. The property is that the hook returns a block and doesn't raise.
+- **Negative amounts:** should be rejected, but currently pass.
+- **Cross-customer refunds:** if `order.customer_id != verified_customer_id`, the refund should be blocked. Currently it isn't.
+- **Loose truthiness:** `verified: "false"` (a string) would set the state.
+
+## Optional Tier 5: `post_tool_use`
+- `_to_iso` is idempotent on its own output.
+- It always matches `^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$`.
+- Epoch values round-trip.
+- Only the three whitelisted keys change.
+- The input dict isn't mutated.
+- Non-dict results pass through unchanged.
+
+## Validation
+Run a quick mutation check by hand, or with `mutmut`. Change `>` to `>=`, change `500` to `501`, swap the gate order, and drop the `verified` check. Each change should make at least one Tier 1–3 test fail. If one survives, a property is too weak.
+
+Do you want me to implement Tiers 1–4 now? Or should I first check the NaN case, to see whether it's a real gap?

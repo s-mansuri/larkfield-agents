@@ -1,0 +1,83 @@
+{
+ "per_layout": {
+  "table": {
+   "docs": 4,
+   "all_correct": 4,
+   "missing": 0,
+   "valid_first_pass": 4
+  },
+  "stacked": {
+   "docs": 1,
+   "all_correct": 1,
+   "missing": 0,
+   "valid_first_pass": 1
+  },
+  "credit": {
+   "docs": 1,
+   "all_correct": 1,
+   "missing": 0,
+   "valid_first_pass": 1
+  },
+  "sparse": {
+   "docs": 1,
+   "all_correct": 0,
+   "missing": 0,
+   "valid_first_pass": 1
+  },
+  "ddmm": {
+   "docs": 1,
+   "all_correct": 1,
+   "missing": 0,
+   "valid_first_pass": 1
+  },
+  "schedule": {
+   "docs": 1,
+   "all_correct": 1,
+   "missing": 0,
+   "valid_first_pass": 1
+  },
+  "statement": {
+   "docs": 1,
+   "all_correct": 0,
+   "missing": 0,
+   "valid_first_pass": 1
+  },
+  "email": {
+   "docs": 1,
+   "all_correct": 1,
+   "missing": 0,
+   "valid_first_pass": 1
+  },
+  "mismatch": {
+   "docs": 1,
+   "all_correct": 1,
+   "missing": 0,
+   "valid_first_pass": 1
+  }
+ },
+ "per_field": {
+  "tool": 1.0,
+  "supplier_name": 1.0,
+  "invoice_number": 0.909,
+  "invoice_date": 1.0,
+  "due_date": 1.0,
+  "po_number": 1.0,
+  "currency": 0.917,
+  "payment_terms": 1.0,
+  "subtotal": 1.0,
+  "vat_amount": 1.0,
+  "stated_total": 1.0,
+  "line_count": 0.909,
+  "line_values": 0.909,
+  "credit_note_number": 1.0,
+  "credit_note_date": 1.0,
+  "original_invoice_number": 1.0,
+  "reason": 1.0,
+  "credit_total": 1.0
+ },
+ "routes": {
+  "accept": 12
+ },
+ "first_pass_valid": 1.0
+}
+sample all-fields-correct 10/12 -> REFINE the prompt first

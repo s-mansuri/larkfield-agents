@@ -1,0 +1,92 @@
+# Lesson 5.13 — real GitHub run 1 (your-name/larkfield-agents PR #1, run 38272443505, 2026-10-12 15:44 UTC = 19:44 Dubai)
+# Claude PR review (CLI): claude -p, model claude-opus-5-5, independent session
+
+review	Prepare diff, prior findings and existing tests	﻿2026-10-12T15:44:50.6323763Z ##[group]Run python3 ci/review_pr.py prepare --base "$BASE_SHA" --head "$HEAD_SHA" --repo "$REPO" --pr "$PR_NUMBER"
+review	Prepare diff, prior findings and existing tests	2026-10-12T15:44:50.6324270Z ^[[36;1mpython3 ci/review_pr.py prepare --base "$BASE_SHA" --head "$HEAD_SHA" --repo "$REPO" --pr "$PR_NUMBER"^[[0m
+review	Prepare diff, prior findings and existing tests	2026-10-12T15:44:50.6383401Z shell: /usr/bin/bash -e {0}
+review	Prepare diff, prior findings and existing tests	2026-10-12T15:44:50.6383748Z   REPO: your-name/larkfield-agents
+review	Prepare diff, prior findings and existing tests	2026-10-12T15:44:50.6383932Z   PR_NUMBER: 1
+review	Prepare diff, prior findings and existing tests	2026-10-12T15:44:50.6384093Z   BASE_SHA: 34583233e42038e1f00f55b1cb77e20c31ed2979
+review	Prepare diff, prior findings and existing tests	2026-10-12T15:44:50.6384318Z   HEAD_SHA: f617a6822ec36177ac532efaa280b97ccf09a282
+review	Prepare diff, prior findings and existing tests	2026-10-12T15:44:50.6386230Z ##[endgroup]
+review	Prepare diff, prior findings and existing tests	2026-10-12T15:44:51.2067299Z prepared: 67 diff lines, 78 existing tests, 0 prior findings
+review	Review in a fresh, independent claude -p session	﻿2026-10-12T15:44:51.2169816Z ##[group]Run python3 ci/review_pr.py review --repo "$REPO" --pr "$PR_NUMBER"
+review	Review in a fresh, independent claude -p session	2026-10-12T15:44:51.2170188Z ^[[36;1mpython3 ci/review_pr.py review --repo "$REPO" --pr "$PR_NUMBER"^[[0m
+review	Review in a fresh, independent claude -p session	2026-10-12T15:44:51.2227446Z shell: /usr/bin/bash -e {0}
+review	Review in a fresh, independent claude -p session	2026-10-12T15:44:51.2227819Z   REPO: your-name/larkfield-agents
+review	Review in a fresh, independent claude -p session	2026-10-12T15:44:51.2228002Z   PR_NUMBER: 1
+review	Review in a fresh, independent claude -p session	2026-10-12T15:44:51.2228164Z   BASE_SHA: 34583233e42038e1f00f55b1cb77e20c31ed2979
+review	Review in a fresh, independent claude -p session	2026-10-12T15:44:51.2228419Z   HEAD_SHA: f617a6822ec36177ac532efaa280b97ccf09a282
+review	Review in a fresh, independent claude -p session	2026-10-12T15:44:51.2229145Z ##[endgroup]
+review	Review in a fresh, independent claude -p session	2026-10-12T15:44:51.2659597Z running: claude -p <prompt: ci/prompts/review.md> --model claude-opus-5-5 --output-format json --json-schema <schema: ci/review.schema.json> --permission-mode dontAsk --allowedTools Read,Grep,Glob --disallowedTools Edit,Write,NotebookEdit,Bash,WebFetch,WebSearch --max-turns 15 --max-budget-usd 3.00 --no-session-pe
+review	Review in a fresh, independent claude -p session	2026-10-12T15:45:24.0238445Z review: 6 new findings, 0 still open, 0 resolved (criteria LRK-RC-7)
+review	Post inline comments and gate on blocking findings	﻿2026-10-12T15:45:24.0414455Z ##[group]Run python3 ci/review_pr.py post --repo "$REPO" --pr "$PR_NUMBER" --head-sha "$HEAD_SHA" --fail-on-blocking
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:24.0415199Z ^[[36;1mpython3 ci/review_pr.py post --repo "$REPO" --pr "$PR_NUMBER" --head-sha "$HEAD_SHA" --fail-on-blocking^[[0m
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:24.0486439Z shell: /usr/bin/bash -e {0}
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:24.0486933Z   REPO: your-name/larkfield-agents
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:24.0487205Z   PR_NUMBER: 1
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:24.0487436Z   BASE_SHA: 34583233e42038e1f00f55b1cb77e20c31ed2979
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:24.0487819Z   HEAD_SHA: f617a6822ec36177ac532efaa280b97ccf09a282
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:24.0490414Z ##[endgroup]
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:26.2291087Z 4 blocking finding(s) open
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:26.2303751Z {
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:26.2313331Z   "inline": 6,
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:26.2325821Z   "duplicates_dropped": [],
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:26.2343280Z   "outside_diff": 0,
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:26.2343882Z   "still_open": [],
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:26.2348914Z   "resolved": [],
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:26.2372535Z   "suggested_tests_dropped_as_existing": [],
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:26.2383515Z   "blocking_open": 4
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:26.2386667Z }
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:26.2387878Z posted review with 6 inline comments
+review	Post inline comments and gate on blocking findings	2026-10-12T15:45:26.2397145Z ##[error]Process completed with exit code 1.
+
+## Inline comments posted
+### storefront/larkfield_shop/loyalty.py:18
+<!-- lrk-review id=F-aaf62fec rule=utc-aware-datetime sev=blocking -->
+**[blocking] utc-aware-datetime: Point expiry computed with deprecated naive datetime.utcnow()**
+
+`expires_at` is a naive datetime from `utcnow()`, which is deprecated (and an error under the test suite's warnings-as-errors). Comparing it with aware timestamps elsewhere raises TypeError.
+
+**Suggested fix:** `from datetime import datetime, timedelta, timezone` and use `datetime.now(timezone.utc) + VALIDITY`.
+
+### storefront/larkfield_shop/loyalty.py:5
+<!-- lrk-review id=F-e52f10ee rule=money-decimal sev=blocking -->
+**[blocking] money-decimal: Point value in AED is a float, so points_value returns float money**
+
+`POINT_VALUE_AED = 0.05` is a float, so `points_value` (line 13, `-> float`) returns an inexact float amount, e.g. 3 * 0.05 == 0.15000000000000002.
+
+**Suggested fix:** `POINT_VALUE_AED = Decimal("0.05")` and make `points_value` return `Decimal`, quantised to fils with ROUND_HALF_UP at the edge.
+
+### storefront/larkfield_shop/loyalty.py:9
+<!-- lrk-review id=F-7fad279c rule=money-decimal sev=should-fix -->
+**[should-fix] money-decimal: Order totals typed as float in points_for and award**
+
+`points_for(total: float)` and `award(total: float)` (line 17) take the order total as a float, but `pricing.order_total` returns Decimal. This invites float conversions of amounts.
+
+**Suggested fix:** Type both as `total: Decimal` and compute `int(total // Decimal(10))`.
+
+### storefront/larkfield_shop/loyalty.py:22
+<!-- lrk-review id=F-727e1461 rule=none-handling sev=blocking -->
+**[blocking] none-handling: redeem_code calls .strip() on an optional code without a guard**
+
+`code` is declared `str | None`, but `redeem_code(None)` raises AttributeError: 'NoneType' object has no attribute 'strip'.
+
+**Suggested fix:** Guard it: `if code is None: return ""` (or raise a clear ValueError) before `code.strip().upper()`, and treat a blank string the same way.
+
+### storefront/larkfield_shop/tools_catalogue.py:32
+<!-- lrk-review id=F-2b651476 rule=tool-error-envelope sev=blocking -->
+**[blocking] tool-error-envelope: search_products returns a bare {"error": ...} for no matches**
+
+Tools must never return a bare `{"error": ...}` dict. Per .claude/rules/tools.md, 'no match' is a valid empty result, not an error. As written, the agent cannot branch on `isError`/`isRetryable`.
+
+**Suggested fix:** Return `{"isError": False, "results": []}` when there are no hits. Use `tool_error("validation", ..., retryable=False)` only for a genuinely invalid query, such as a blank one.
+
+### storefront/tests/test_loyalty.py:15
+<!-- lrk-review id=F-82d994cf rule=test-quality sev=should-fix -->
+**[should-fix] test-quality: test_order_total_without_code duplicates an existing pricing test**
+
+It asserts `order_total(Decimal("200.00")) == Decimal("210.00")`, which is exactly what `tests/test_pricing.py::test_total_without_code_has_no_discount` already checks via the `subtotal` fixture. It also tests nothing about loyalty.
+
+**Suggested fix:** Delete this test, or replace it with a loyalty test such as points awarded for an `order_total(subtotal)` result.
+

@@ -1,0 +1,530 @@
+# Capture: lesson 34 (3.7/3.10) larkfield-orders MCP server in Claude Code: claude mcp add --scope project, approval, /mcp, refund 60388, @ resource
+# Claude Code 2.1.280, model claude-sonnet-5-5, API key billing, fresh CLAUDE_CONFIG_DIR, --setting-sources project,local
+# Captured 2026-10-12 18:59-19:02 UTC (22:59-23:02 Dubai) by capture agent 2 in a hidden pseudo-terminal (pexpect + pyte)
+# Folder: /tmp/cc2/m3/larkfield-agents, holding only mcp-server/ (uv pre-warmed). Shell for the session: LARKFIELD_ACCESS=read-write
+# Each MCP tool prompt was answered "1. Yes" (not "don't ask again"). Cost $0.1341 by /cost.
+
+
+===== TERMINAL SCREENS (pseudo-terminal 120x40, ANSI stripped by pyte) =====
+##### $ claude mcp add --scope project larkfield-orders -e 'LARKFIELD_ACCESS=${LARKFIELD_ACCESS:-read-only}' -- uv run --directory mcp-server python -m larkfield_orders
+Added stdio MCP server larkfield-orders with command: uv run --directory mcp-server python -m larkfield_orders to project config
+File modified: /private/tmp/cc2/m3/larkfield-agents/.mcp.json
+
+##### $ cat .mcp.json
+{
+  "mcpServers": {
+    "larkfield-orders": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "mcp-server",
+        "python",
+        "-m",
+        "larkfield_orders"
+      ],
+      "env": {
+        "LARKFIELD_ACCESS": "${LARKFIELD_ACCESS:-read-only}"
+      }
+    }
+  }
+}
+##### $ claude mcp get larkfield-orders
+larkfield-orders:
+  Scope: Project config (shared via .mcp.json)
+  Status: ⏸ Pending approval (run `claude` to approve)
+  Type: stdio
+  Command: uv
+  Args: run --directory mcp-server python -m larkfield_orders
+  Environment:
+    LARKFIELD_ACCESS=${LARKFIELD_ACCESS}
+
+To remove this server, run: claude mcp remove larkfield-orders -s project
+
+##### $ claude mcp reset-project-choices
+Project-scoped (.mcp.json) server approvals and rejections stored for this project have been reset.
+You will be prompted for approval next time you start Claude Code.
+
+
+##### $ LARKFIELD_ACCESS=read-write claude --model claude-sonnet-5-5
+
+===== SCREEN: approval prompt (2026-10-12T19:00:00Z) =====
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  New MCP server found in this project: larkfield-orders
+
+  MCP servers may execute code or access system resources. All tool calls require approval. Learn more in the MCP
+  documentation.
+
+    Use this MCP server
+    Use this and all future MCP servers in this project
+  ❯ Continue without using this MCP server
+
+  Enter to confirm · Esc to cancel
+
+===== SCREEN: /mcp list (2026-10-12T19:00:23Z) =====
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ /mcp
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Manage MCP servers
+  1 server
+
+    Project MCPs (/private/tmp/cc2/m3/larkfield-agents/.mcp.json)
+  ❯ larkfield-orders · ✔ connected · 3 tools
+
+  https://code.claude.com/docs/en/mcp for help
+ ↑/↓ to navigate · Enter to confirm · Esc to cancel
+
+===== SCREEN: /mcp server (2026-10-12T19:00:28Z) =====
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ /mcp
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Larkfield-orders MCP Server
+
+  Status:           ✔ connected
+  Command:          uv run --directory mcp-server python -m larkfield_orders
+  Config location:  /private/tmp/cc2/m3/larkfield-agents/.mcp.json
+  Capabilities: tools · resources · prompts
+  Tools: 3 tools
+
+  ❯ 1. View tools
+    2. Reconnect
+    3. Disable
+
+  ↑/↓ to navigate · Enter to select · Esc to back
+
+===== SCREEN: /mcp tools (2026-10-12T19:00:31Z) =====
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ /mcp
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Tools for larkfield-orders
+  3 tools
+
+  ❯ 1. lookup_order
+    2. list_customer_orders
+    3. request_refund
+
+  ↑/↓ to navigate · Enter to select · Esc to back
+
+===== SCREEN: refund: lookup_order prompt (2026-10-12T19:01:05Z) =====
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ /mcp
+  ⎿  MCP dialog dismissed
+
+❯ Refund USD 64 on order 60388 for customer C-9912, reason: arrived broken
+
+⏺ I'll load the order tools and the refund policy resource first.
+
+⏺ readMcpResource(Read resource "larkfield://policies/refunds" from server "larkfield-orders")
+  ⎿  {
+       "contents": [
+         {
+     … +8 lines (ctrl+o to expand)
+
+⏺ Calling larkfield-orders… (ctrl+o to expand)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Tool use
+
+   larkfield-orders — Lookup Order Tool: (MCP)
+
+   order_id: "60388"
+
+   About the larkfield-orders — Lookup Order Tool:
+   │ Fetch ONE order from Larkfield's live order system of record: current status, delivery date, items and total
+   │ in USD. Input: a 5-digit order number, with or without a leading '#' (e.g. '12345' or '#12345'). Use this for…
+   (ctrl+o to expand description)
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for larkfield-orders — Lookup Order commands in /private/tmp/cc2/m3/larkfield-…
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: refund: request_refund prompt 1 (2026-10-12T19:01:23Z) =====
+❯ /mcp
+  ⎿  MCP dialog dismissed
+
+❯ Refund USD 64 on order 60388 for customer C-9912, reason: arrived broken
+
+⏺ I'll load the order tools and the refund policy resource first.
+
+⏺ readMcpResource(Read resource "larkfield://policies/refunds" from server "larkfield-orders")
+  ⎿  {
+       "contents": [
+         {
+     … +8 lines (ctrl+o to expand)
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ Order is delivered 7 days ago, belongs to C-9912, and the total is USD 64, so the refund is within policy.
+
+  Calling larkfield-orders… (ctrl+o to expand)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Tool use
+
+   larkfield-orders — Request Refund Tool: (MCP)
+
+   order_id: "60388"
+   amount_usd: 64
+   reason: "arrived broken"
+
+   About the larkfield-orders — Request Refund Tool:
+   │ Issue a refund against ONE delivered order. Inputs: order_id (5 digits), amount_usd (greater than 0 and no
+   │ more than the order total), reason (short text for the audit log). Policy: refunds are allowed within 30 days…
+   (ctrl+o to expand description)
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for larkfield-orders — Request Refund commands in /private/tmp/cc2/m3/larkfiel…
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: refund: retry prompt (2026-10-12T19:01:40Z) =====
+
+⏺ I'll load the order tools and the refund policy resource first.
+
+⏺ readMcpResource(Read resource "larkfield://policies/refunds" from server "larkfield-orders")
+  ⎿  {
+       "contents": [
+         {
+     … +8 lines (ctrl+o to expand)
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ Order is delivered 7 days ago, belongs to C-9912, and the total is USD 64, so the refund is within policy.
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ The error is transient and retryable, and it says no refund was issued, so I'll retry once.
+
+  Calling larkfield-orders… (ctrl+o to expand)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Tool use
+
+   larkfield-orders — Request Refund Tool: (MCP)
+
+   order_id: "60388"
+   amount_usd: 64
+   reason: "arrived broken"
+
+   About the larkfield-orders — Request Refund Tool:
+   │ Issue a refund against ONE delivered order. Inputs: order_id (5 digits), amount_usd (greater than 0 and no
+   │ more than the order total), reason (short text for the audit log). Policy: refunds are allowed within 30 days…
+   (ctrl+o to expand description)
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for larkfield-orders — Request Refund commands in /private/tmp/cc2/m3/larkfiel…
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: refund: final reply (2026-10-12T19:01:58Z) =====
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ /mcp
+  ⎿  MCP dialog dismissed
+
+❯ Refund USD 64 on order 60388 for customer C-9912, reason: arrived broken
+
+⏺ I'll load the order tools and the refund policy resource first.
+
+⏺ readMcpResource(Read resource "larkfield://policies/refunds" from server "larkfield-orders")
+  ⎿  {
+       "contents": [
+         {
+     … +8 lines (ctrl+o to expand)
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ Order is delivered 7 days ago, belongs to C-9912, and the total is USD 64, so the refund is within policy.
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ The error is transient and retryable, and it says no refund was issued, so I'll retry once.
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ I refunded USD 64 on order 60388 for customer C-9912, reason "arrived broken". The refund ID is R-60388-001.
+
+  The order was a Desk Lamp, delivered 2026-10-05. That's within the 30-day window, and USD 64 is well under the USD 500
+  approval threshold. The first attempt failed with a payment processor timeout that said no refund had been issued.
+  The single retry went through.
+
+✻ Cooked for 11s · done 23:01
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ List C-9912's other orders
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: @ menu (2026-10-12T19:02:11Z) =====
+⏺ Order is delivered 7 days ago, belongs to C-9912, and the total is USD 64, so the refund is within policy.
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ The error is transient and retryable, and it says no refund was issued, so I'll retry once.
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ I refunded USD 64 on order 60388 for customer C-9912, reason "arrived broken". The refund ID is R-60388-001.
+
+  The order was a Desk Lamp, delivered 2026-10-05. That's within the 30-day window, and USD 64 is well under the USD 500
+  approval threshold. The first attempt failed with a payment processor timeout that said no refund had been issued.
+  The single retry went through.
+
+✻ Cooked for 11s · done 23:01
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ @larkfield-orders:larkfield://pol
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ◇ larkfield-orders:larkfield://… – Larkfield Home refund policy: window, ceiling, exclusions.
+  ◇ larkfield-orders:larkfield://… – Catalogue of every order number with its customer and statu…
+
+===== SCREEN: policy answer (2026-10-12T19:02:44Z) =====
+     … +8 lines (ctrl+o to expand)
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ Order is delivered 7 days ago, belongs to C-9912, and the total is USD 64, so the refund is within policy.
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ The error is transient and retryable, and it says no refund was issued, so I'll retry once.
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ I refunded USD 64 on order 60388 for customer C-9912, reason "arrived broken". The refund ID is R-60388-001.
+
+  The order was a Desk Lamp, delivered 2026-10-05. That's within the 30-day window, and USD 64 is well under the USD 500
+  approval threshold. The first attempt failed with a payment processor timeout that said no refund had been issued.
+  The single retry went through.
+
+✻ Cooked for 11s · done 23:01
+
+❯ @larkfield-orders:larkfield://policies/refunds  Using only the attached policy, what is the most that can be refunded
+  without a human, and how long after delivery can a customer ask?
+  ⎿  Read MCP resource refund-policy from larkfield-orders
+
+⏺ Based on the policy:
+
+  - Maximum without a human: USD 500. Only refunds above USD 500 need human approval, so a refund of exactly USD 500
+    doesn't.
+  - Time window: 30 days after delivery.
+
+  The policy also says orders that haven't been delivered can't be refunded. For those, offer a cancellation instead.
+
+✻ Churned for 3s · done 23:02
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ List orders for customer C-9912
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: /cost (2026-10-12T19:02:48Z) =====
+
+  The policy also says orders that haven't been delivered can't be refunded. For those, offer a cancellation instead.
+
+✻ Churned for 3s · done 23:02
+
+❯ /cost
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Settings  Status   Config   Usage   Stats
+
+  Session
+
+  Total cost:            $0.1341 (costs may be inaccurate due to usage of unknown models)
+  Total duration (API):  19s
+  Total duration (wall): 3m 19s
+  Total code changes:    0 lines added, 0 lines removed
+  Usage by model:
+      claude-haiku-4-5:  914 input, 15 output, 0 cache read, 0 cache write ($0.0010)
+     claude-sonnet-5-5:  1.0k input, 928 output, 254.8k cache read, 11.9k cache write ($0.1331)
+  Prompt cache (main):   6 requests · 94% of input tokens from cache · no misses · warm (5m TTL, last activity 24s
+  ago)
+
+  Esc to cancel
+
+===== FULL SCROLLBACK (process ended) =====
+this session within 200k tokens (the context window it assumes); if the model accepts more, append [1m] to the model nam
+e for 1M; CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1 restores the previous wait-for-the-API behavior.
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ /mcp
+  ⎿  MCP dialog dismissed
+
+❯ Refund USD 64 on order 60388 for customer C-9912, reason: arrived broken
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ /mcp
+  ⎿  MCP dialog dismissed
+
+❯ Refund USD 64 on order 60388 for customer C-9912, reason: arrived broken
+
+⏺ I'll load the order tools and the refund policy resource first.
+
+⏺ readMcpResource(Read resource "larkfield://policies/refunds" from server "larkfield-orders")
+  ⎿  {
+       "contents": [
+         {
+     … +8 lines (ctrl+o to expand)
+
+  Called larkfield-orders (ctrl+o to expand)
+
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m3/larkfield-agents
+
+
+❯ /mcp
+  ⎿  MCP dialog dismissed
+
+❯ Refund USD 64 on order 60388 for customer C-9912, reason: arrived broken
+
+⏺ I'll load the order tools and the refund policy resource first.
+
+⏺ readMcpResource(Read resource "larkfield://policies/refunds" from server "larkfield-orders")
+  ⎿  {
+       "contents": [
+         {
+     … +8 lines (ctrl+o to expand)
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ Order is delivered 7 days ago, belongs to C-9912, and the total is USD 64, so the refund is within policy.
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ The error is transient and retryable, and it says no refund was issued, so I'll retry once.
+
+  Called larkfield-orders (ctrl+o to expand)
+
+⏺ I refunded USD 64 on order 60388 for customer C-9912, reason "arrived broken". The refund ID is R-60388-001.
+
+  The order was a Desk Lamp, delivered 2026-10-05. That's within the 30-day window, and USD 64 is well under the USD 500
+  approval threshold. The first attempt failed with a payment processor timeout that said no refund had been issued.
+  The single retry went through.
+
+✻ Cooked for 11s · done 23:01
+
+❯ @larkfield-orders:larkfield://policies/refunds  Using only the attached policy, what is the most that can be refunded
+  without a human, and how long after delivery can a customer ask?
+  ⎿  Read MCP resource refund-policy from larkfield-orders
+
+⏺ Based on the policy:
+
+  - Maximum without a human: USD 500. Only refunds above USD 500 need human approval, so a refund of exactly USD 500
+    doesn't.
+  - Time window: 30 days after delivery.
+
+  The policy also says orders that haven't been delivered can't be refunded. For those, offer a cancellation instead.
+
+✻ Churned for 3s · done 23:02
+
+❯ /usage
+  ⎿  Settings dialog dismissed
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ /exit
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  /exit                                     Exit the CLI
+  /context                                  Visualize current context usage as a colored grid
+  /doctor                                   Health-check the user's Claude Code setup and fix issues: diagnose
+                                            installation health — what the `claude doctor` terminal diagnostics cover…
+  /verify                                   Verify that a code change actually does what it's supposed to by
+                                            exercising it end-to-end and observing behavior — drive the affected flow…
+  /agents                                   (removed) Ask Claude to create/manage subagents, or edit .claude/agents/
+  /memory                                   Edit CLAUDE.md files and memory settings
+  /autocompact                              Set how full the context gets before auto-summarizing
+  /subtask                                  Send a subagent off with your full context; its result comes back here
+  /clear                                    Start a new session with empty context; previous session stays on disk
+                                            (resumable with /resume)
+  /compact                                  Free up context by summarizing the conversation so far
+  /skill-doctor                             Show which loaded skills are unused and costing context
+
+
+
+
+
+
+u
+Resume this session with:
+claude --resume 9c17b1fb-3b14-4c68-9bfc-569341439f27
+
+
+----- Session file: MCP session (9c17b1fb-3b14-4c68-9bfc-569341439f27.jsonl) -----
+USER: Refund USD 64 on order 60388 for customer C-9912, reason: arrived broken
+ASSISTANT: I'll load the order tools and the refund policy resource first.
+TOOL_USE ToolSearch {"query": "select:mcp__larkfield-orders__lookup_order,mcp__larkfield-orders__request_refund,mcp__larkfield-orders__list_customer_orders,ReadMcpResourceTool", "max_results": 5}
+TOOL_RESULT: 
+
+
+
+TOOL_USE ReadMcpResourceTool {"server": "larkfield-orders", "uri": "larkfield://policies/refunds"}
+TOOL_RESULT: {"contents":[{"uri":"larkfield://policies/refunds","mimeType":"text/markdown","text":"# Larkfield Home refund policy\n\n- Refunds are allowed within 30 days of delivery.\n- Any refund above USD 500 needs approval from a human agent.\n- Orders not yet delivered cannot be refunded; offer a cancellation instead.\n- Owner: Leila Nasser, risk and compliance.\n"}]}
+TOOL_USE mcp__larkfield-orders__lookup_order {"order_id": "60388"}
+TOOL_RESULT: {"found":true,"order_id":"60388","customer_id":"C-9912","status":"delivered","delivered_on":"2026-10-05","total_usd":64,"items":[{"sku":"LM-031","name":"Desk Lamp","price_usd":64}]}
+ASSISTANT: Order is delivered 7 days ago, belongs to C-9912, and the total is USD 64, so the refund is within policy.
+TOOL_USE mcp__larkfield-orders__request_refund {"order_id": "60388", "amount_usd": 64, "reason": "arrived broken"}
+TOOL_RESULT (is_error): {"errorCategory": "transient", "isRetryable": true, "message": "The payment processor timed out. No refund was issued; retry once.", "detail": {"order_id": "60388"}}
+ASSISTANT: The error is transient and retryable, and it says no refund was issued, so I'll retry once.
+TOOL_USE mcp__larkfield-orders__request_refund {"order_id": "60388", "amount_usd": 64, "reason": "arrived broken"}
+TOOL_RESULT: {"status":"refunded","order_id":"60388","amount_usd":64,"refund_id":"R-60388-001","reason":"arrived broken"}
+ASSISTANT: I refunded USD 64 on order 60388 for customer C-9912, reason "arrived broken". The refund ID is R-60388-001.
+
+The order was a Desk Lamp, delivered 2026-10-05. That's within the 30-day window, and USD 64 is well under the USD 500 approval threshold. The first attempt failed with a payment processor timeout that said no refund had been issued. The single retry went through.
+USER: @larkfield-orders:larkfield://policies/refunds  Using only the attached policy, what is the most that can be refunded without a human, and how long after delivery can a customer ask?
+ASSISTANT: Based on the policy:
+
+- **Maximum without a human:** USD 500. Only refunds *above* USD 500 need human approval, so a refund of exactly USD 500 doesn't.
+- **Time window:** 30 days after delivery.
+
+The policy also says orders that haven't been delivered can't be refunded. For those, offer a cancellation instead.

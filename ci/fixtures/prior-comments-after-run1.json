@@ -1,0 +1,59 @@
+{
+  "_note": "HAND-WRITTEN STUB: PR review comments as the GitHub API would list them after run 1.",
+  "comments": [
+    {
+      "id": 9001,
+      "user": {
+        "login": "github-actions[bot]"
+      },
+      "path": "storefront/larkfield_shop/tools_catalogue.py",
+      "line": 32,
+      "body": "<!-- lrk-review id=F-2b651476 rule=tool-error-envelope sev=blocking -->\n**[blocking] tool-error-envelope: search_products returns a bare error dict for no results**\n\nNo match is a valid empty result under the tool conventions, and a bare {\"error\": ...} gives the agent no errorCategory or isRetryable to act on.\n\n**Suggested fix:** Return {\"isError\": False, \"results\": []} when nothing matches."
+    },
+    {
+      "id": 9002,
+      "user": {
+        "login": "github-actions[bot]"
+      },
+      "path": "storefront/larkfield_shop/loyalty.py",
+      "line": 9,
+      "body": "<!-- lrk-review id=F-7fad279c rule=money-decimal sev=should-fix -->\n**[should-fix] money-decimal: Order totals and point values are floats**\n\npoints_for() and points_value() take and return float amounts; 0.05 * points accumulates binary rounding error in AED.\n\n**Suggested fix:** Use Decimal for total and POINT_VALUE_AED, and quantize to fils at the edge."
+    },
+    {
+      "id": 9003,
+      "user": {
+        "login": "github-actions[bot]"
+      },
+      "path": "storefront/larkfield_shop/loyalty.py",
+      "line": 18,
+      "body": "<!-- lrk-review id=F-aaf62fec rule=utc-aware-datetime sev=blocking -->\n**[blocking] utc-aware-datetime: Points expiry uses deprecated, naive datetime.utcnow()**\n\nexpires_at is naive and will fail when compared with aware timestamps elsewhere; the test suite treats the deprecation as an error.\n\n**Suggested fix:** Use datetime.now(timezone.utc) (or clock.utc_now())."
+    },
+    {
+      "id": 9004,
+      "user": {
+        "login": "github-actions[bot]"
+      },
+      "path": "storefront/larkfield_shop/loyalty.py",
+      "line": 22,
+      "body": "<!-- lrk-review id=F-727e1461 rule=none-handling sev=should-fix -->\n**[should-fix] none-handling: redeem_code dereferences an optional code**\n\nThe signature allows None, and code.strip() raises AttributeError for it.\n\n**Suggested fix:** Return None (or raise a validation error) when code is falsy."
+    },
+    {
+      "id": 9005,
+      "user": {
+        "login": "github-actions[bot]"
+      },
+      "path": "storefront/tests/test_loyalty.py",
+      "line": 15,
+      "body": "<!-- lrk-review id=F-82d994cf rule=test-quality sev=should-fix -->\n**[should-fix] test-quality: Duplicates an existing pricing test**\n\ntest_order_total_without_code asserts exactly what tests/test_pricing.py::test_total_without_code_has_no_discount already asserts, and has nothing to do with loyalty.\n\n**Suggested fix:** Delete it; add a loyalty test instead."
+    },
+    {
+      "id": 9100,
+      "user": {
+        "login": "tomas-silva"
+      },
+      "path": "storefront/larkfield_shop/loyalty.py",
+      "line": 9,
+      "body": "Agreed on Decimal; I'll do it in a follow-up PR."
+    }
+  ]
+}

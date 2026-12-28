@@ -1,0 +1,1339 @@
+# Lesson 62, slide interview (re-capture on the current build; the 2.1.280 capture is kept beside this file as .v2.1.280)
+# Captured 2026-10-15 18:17-18:27 UTC (22:17-22:27 Dubai) by capture agent cc3, hidden pseudo-terminal (pty + pyte, 120x70), ANSI stripped.
+# Claude Code 2.1.300 (claude --version). claude --model claude-sonnet-5-5 --setting-sources project,local, in 2.1.300's default AUTO
+#   permission mode (so the spec file was written without a prompt). Branch from main with demos/ removed and that removal committed.
+# The prompt demos/5.11/1-interview.txt was pasted. Claude asked through AskUserQuestion in three batches of four.
+#   Answers: the recorder's working answers from RECORDING-SCRIPTS.md script 17 were typed where a question matched
+#   (stock never cached and flash-sale prices always live; outage: 5 minutes outside a sale, fail closed during one;
+#   invalidation: merchandising event, 5-minute TTL backstop, manual purge); otherwise an offered option was picked.
+#   The script's fifth topic ("how would anyone notice wrong prices") was never asked, so that answer was never given.
+# Driver note: in round 2's multi-select, the first attempt at typing the invalidation answer was garbled by the driver's
+#   keystrokes (a digit toggled option 1 and part of the text was lost). It was cleared, option 1 unchecked, and the same
+#   answer pasted before submitting. The submitted answers are the ones shown in each review screen.
+# Both bash-mode commands ran in storefront/ (the shell Claude had used was still there): git status shows ../SPEC-catalogue-cache.md,
+#   and cat could not find the file from there; the spec as written is reproduced at the end.
+# Cost (from /usage): $0.1508.
+
+===== SCREEN: question 1 (Staleness) (18:23:02Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☐ Staleness  ☐ Callers  ☐ Outage  ☐ Slowness  ✔ Submit  →
+
+│ Price and in_stock live in the same record but go stale very differently. A stale price can mean charging the wrong
+│ amount; stale stock can mean overselling. How should the cache treat them?
+
+❯ 1. Split TTLs (Recommended)
+     Cache name/price with a longer TTL, stock with a very short TTL (or not at all). More complex, but matches the risk
+     of each field.
+  2. One short TTL
+     Cache the whole record for ~30-60s. Simple; both fields can be up to that stale.
+  3. Cache only for display
+     Product page uses the cache; cart and checkout always read fresh price and stock.
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== SCREEN: question 1 answered (18:23:17Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☐ Staleness  ☐ Callers  ☐ Outage  ☐ Slowness  ✔ Submit  →
+
+│ Price and in_stock live in the same record but go stale very differently. A stale price can mean charging the wrong
+│ amount; stale stock can mean overselling. How should the cache treat them?
+
+  1. Split TTLs (Recommended)
+     Cache name/price with a longer TTL, stock with a very short TTL (or not at all). More complex, but matches the risk
+     of each field.
+  2. One short TTL
+     Cache the whole record for ~30-60s. Simple; both fields can be up to that stale.
+  3. Cache only for display
+     Product page uses the cache; cart and checkout always read fresh price and stock.
+❯ 4. Stock levels are never served from the cache; always read live. Prices can be cached, but during a flash sale
+     prices are always read live, with no staleness at all.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · ctrl+g to edit in nano · Esc to cancel
+
+===== SCREEN: question 2 (Callers) answered (18:23:28Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Staleness  ☒ Callers  ☐ Outage  ☐ Slowness  ✔ Submit  →
+
+│ fetch_product is used by the product page, the cart and the support agent. Which callers may be served a cached value,
+│ and how stale may it be at each?
+
+❯ 1. [✔] Product page
+         Display only; minutes of staleness is likely fine.
+  2. [ ] Cart
+         Price shown here must match what is charged; tolerance is probably seconds or none.
+  3. [ ] Support agent tool
+         The agent may quote a price or stock status to a customer, so a wrong answer has a cost.
+  4. [ ] All callers share one policy
+         No per-caller bypass or TTL; one cache behaviour everywhere.
+  5. [ ] Type something
+     Next
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  6. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== SCREEN: question 3 (Outage) (18:23:37Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Staleness  ☒ Callers  ☐ Outage  ☐ Slowness  ✔ Submit  →
+
+│ When the merchandising system is down or slow and an entry has expired, what should fetch_product do?
+
+❯ 1. Serve stale, bounded (Recommended)
+     Return the expired entry for up to a max age (e.g. 10 min), flagged as stale; error after that.
+  2. Fail fast
+     Return an error as soon as the TTL expires and the refresh fails. Never shows old data.
+  3. Serve stale indefinitely
+     Always prefer old data to an error. Pages stay up, but prices may be wrong for hours.
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== SCREEN: question 3 answered (18:23:44Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Staleness  ☒ Callers  ☐ Outage  ☐ Slowness  ✔ Submit  →
+
+│ When the merchandising system is down or slow and an entry has expired, what should fetch_product do?
+
+  1. Serve stale, bounded (Recommended)
+     Return the expired entry for up to a max age (e.g. 10 min), flagged as stale; error after that.
+  2. Fail fast
+     Return an error as soon as the TTL expires and the refresh fails. Never shows old data.
+  3. Serve stale indefinitely
+     Always prefer old data to an error. Pages stay up, but prices may be wrong for hours.
+❯ 4. Outside a flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · ctrl+g to edit in nano · Esc to cancel
+
+===== SCREEN: question 4 (Slowness) (18:23:50Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Staleness  ☒ Callers  ☒ Outage  ☐ Slowness  ✔ Submit  →
+
+│ Should a lookup that exceeds a timeout (say 2s) be cut off, and should repeated failures trip a circuit breaker so
+│ requests don't pile up on 300ms+ calls?
+
+❯ 1. Timeout + breaker
+     Hard timeout per call; after N consecutive failures stop calling for a cool-down period and serve stale or error.
+  2. Timeout only
+     Per-call timeout, no breaker. Simpler; a down system still costs each request the full timeout.
+  3. Neither for now
+     Keep the current call behaviour and only add caching.
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== SCREEN: round 1 review (18:23:58Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Staleness  ☒ Callers  ☒ Outage  ☒ Slowness  ✔ Submit  →
+
+Review your answers
+
+ │ ● Price and in_stock live in the same record but go stale very differently. A stale price can mean charging the wrong
+ │   amount; stale stock can mean overselling. How should the cache treat them?
+   → Stock levels are never served from the cache; always read live. Prices can be cached, but during a flash sale
+   prices are always read live, with no staleness at all.
+ │ ● fetch_product is used by the product page, the cart and the support agent. Which callers may be served a cached
+ │   value, and how stale may it be at each?
+   → Product page
+ │ ● When the merchandising system is down or slow and an entry has expired, what should fetch_product do?
+   → Outside a flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed.
+ │ ● Should a lookup that exceeds a timeout (say 2s) be cut off, and should repeated failures trip a circuit breaker so
+ │   requests don't pile up on 300ms+ calls?
+   → Timeout + breaker
+
+Ready to submit your answers?
+
+❯ 1. Submit answers
+  2. Cancel
+
+===== SCREEN: round 2, question 1 (Stock cost) (18:24:14Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+⏺ User answered Claude's questions:
+  ⎿  · Price and in_stock live in the same record but go stale very differently. A stale price can mean charging the
+     wrong amount; stale stock can mean overselling. How should the cache treat them? → Stock levels are never served
+     from the cache; always read live. Prices can be cached, but during a flash sale prices are always read live, with
+     no staleness at all.
+     · fetch_product is used by the product page, the cart and the support agent. Which callers may be served a cached
+     value, and how stale may it be at each? → Product page
+     · When the merchandising system is down or slow and an entry has expired, what should fetch_product do? → Outside a
+     flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed.
+     · Should a lookup that exceeds a timeout (say 2s) be cut off, and should repeated failures trip a circuit breaker
+     so requests don't pile up on 300ms+ calls? → Timeout + breaker
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☐ Stock cost  ☐ Flash sale  ☐ Scope  ☐ Edge cases  ✔ Submit  →
+
+│ Stock is always live, so any call needing in_stock still pays ~300 ms. How should the product page, which wants name,
+│ price and stock, avoid that?
+
+❯ 1. Split API (Recommended)
+     Cache static fields (name, price); fetch stock separately and in parallel, or lazily after first render. Needs a
+     stock-only call from the merchandising system, if one exists.
+  2. Accept the latency
+     Any lookup that needs stock calls live; the cache only helps callers that don't need stock.
+  3. Page shows no stock
+     Product page omits in_stock; cart and agent read it live.
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== SCREEN: round 2, question 2 (Flash sale) (18:24:19Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+⏺ User answered Claude's questions:
+  ⎿  · Price and in_stock live in the same record but go stale very differently. A stale price can mean charging the
+     wrong amount; stale stock can mean overselling. How should the cache treat them? → Stock levels are never served
+     from the cache; always read live. Prices can be cached, but during a flash sale prices are always read live, with
+     no staleness at all.
+     · fetch_product is used by the product page, the cart and the support agent. Which callers may be served a cached
+     value, and how stale may it be at each? → Product page
+     · When the merchandising system is down or slow and an entry has expired, what should fetch_product do? → Outside a
+     flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed.
+     · Should a lookup that exceeds a timeout (say 2s) be cut off, and should repeated failures trip a circuit breaker
+     so requests don't pile up on 300ms+ calls? → Timeout + breaker
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Stock cost  ☐ Flash sale  ☐ Scope  ☐ Edge cases  ✔ Submit  →
+
+│ How does the cache know a flash sale is running? A wrong answer here means a stale price during a sale.
+
+❯ 1. Merchandising flag per SKU
+     The record or a status call says the SKU is on flash sale; but that flag is itself cached data and could be stale
+     at sale start.
+  2. Scheduled sale windows
+     A known calendar of start/end times (UTC) is checked before any cache read; bypass begins slightly before the start
+     and ends after the end.
+  3. Global kill switch
+     An operator-set config flag turns all price caching off during sales. Simple and predictable, but manual.
+  4. I'm not sure yet
+     Record it as an open question in the spec.
+  5. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  6. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== SCREEN: round 2, question 3 (18:24:22Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+⏺ User answered Claude's questions:
+  ⎿  · Price and in_stock live in the same record but go stale very differently. A stale price can mean charging the
+     wrong amount; stale stock can mean overselling. How should the cache treat them? → Stock levels are never served
+     from the cache; always read live. Prices can be cached, but during a flash sale prices are always read live, with
+     no staleness at all.
+     · fetch_product is used by the product page, the cart and the support agent. Which callers may be served a cached
+     value, and how stale may it be at each? → Product page
+     · When the merchandising system is down or slow and an entry has expired, what should fetch_product do? → Outside a
+     flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed.
+     · Should a lookup that exceeds a timeout (say 2s) be cut off, and should repeated failures trip a circuit breaker
+     so requests don't pile up on 300ms+ calls? → Timeout + breaker
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Stock cost  ☒ Flash sale  ☐ Scope  ☐ Edge cases  ✔ Submit  →
+
+Which cache scope fits how the storefront runs?
+
+❯ 1. In-process per worker
+     Simple, no new infrastructure. Each worker warms separately and entries can differ between workers by up to the
+     TTL.
+  2. Shared (e.g. Redis)
+     One consistent view and one refresh per SKU; adds a dependency that can fail.
+  3. Not sure how it's deployed
+     Record as an open question.
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== SCREEN: round 2, question 4 (Edge cases) (18:24:27Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+⏺ User answered Claude's questions:
+  ⎿  · Price and in_stock live in the same record but go stale very differently. A stale price can mean charging the
+     wrong amount; stale stock can mean overselling. How should the cache treat them? → Stock levels are never served
+     from the cache; always read live. Prices can be cached, but during a flash sale prices are always read live, with
+     no staleness at all.
+     · fetch_product is used by the product page, the cart and the support agent. Which callers may be served a cached
+     value, and how stale may it be at each? → Product page
+     · When the merchandising system is down or slow and an entry has expired, what should fetch_product do? → Outside a
+     flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed.
+     · Should a lookup that exceeds a timeout (say 2s) be cut off, and should repeated failures trip a circuit breaker
+     so requests don't pile up on 300ms+ calls? → Timeout + breaker
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Stock cost  ☒ Flash sale  ☒ Scope  ☐ Edge cases  ✔ Submit  →
+
+│ Unknown SKUs return None today. Should that result be cached, and should price changes be pushed to the cache?
+
+❯ 1. [ ] Cache not-found briefly
+         Short TTL (e.g. 30s) so repeated bad SKUs don't hit merchandising; a newly added product may stay hidden that
+         long.
+  2. [ ] Don't cache not-found
+         Every unknown SKU costs 300 ms, but new products appear immediately.
+  3. [ ] Explicit invalidation hook
+         Provide an invalidate(sku) call for price-change events, in addition to TTL expiry.
+  4. [ ] Coalesce concurrent misses
+         One in-flight fetch per SKU; other callers wait for it, avoiding a stampede on expiry.
+  5. [ ] Type something
+     Submit
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  6. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== SCREEN: round 2, question 4 answered (18:25:28Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+⏺ User answered Claude's questions:
+  ⎿  · Price and in_stock live in the same record but go stale very differently. A stale price can mean charging the
+     wrong amount; stale stock can mean overselling. How should the cache treat them? → Stock levels are never served
+     from the cache; always read live. Prices can be cached, but during a flash sale prices are always read live, with
+     no staleness at all.
+     · fetch_product is used by the product page, the cart and the support agent. Which callers may be served a cached
+     value, and how stale may it be at each? → Product page
+     · When the merchandising system is down or slow and an entry has expired, what should fetch_product do? → Outside a
+     flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed.
+     · Should a lookup that exceeds a timeout (say 2s) be cut off, and should repeated failures trip a circuit breaker
+     so requests don't pile up on 300ms+ calls? → Timeout + breaker
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Stock cost  ☒ Flash sale  ☒ Scope  ☒ Edge cases  ✔ Submit  →
+
+│ Unknown SKUs return None today. Should that result be cached, and should price changes be pushed to the cache?
+
+  1. [ ] Cache not-found briefly
+         Short TTL (e.g. 30s) so repeated bad SKUs don't hit merchandising; a newly added product may stay hidden that
+         long.
+  2. [ ] Don't cache not-found
+         Every unknown SKU costs 300 ms, but new products appear immediately.
+  3. [✔] Explicit invalidation hook
+         Provide an invalidate(sku) call for price-change events, in addition to TTL expiry.
+❯ 4. [ ] Coalesce concurrent misses
+         One in-flight fetch per SKU; other callers wait for it, avoiding a stampede on expiry.
+  5. [✔] Invalidation: an event from merchandising on every price change, plus a 5-minute TTL as a backstop and a manual
+         purge.
+     Submit
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  6. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== SCREEN: round 2 review (18:25:36Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+⏺ User answered Claude's questions:
+  ⎿  · Price and in_stock live in the same record but go stale very differently. A stale price can mean charging the
+     wrong amount; stale stock can mean overselling. How should the cache treat them? → Stock levels are never served
+     from the cache; always read live. Prices can be cached, but during a flash sale prices are always read live, with
+     no staleness at all.
+     · fetch_product is used by the product page, the cart and the support agent. Which callers may be served a cached
+     value, and how stale may it be at each? → Product page
+     · When the merchandising system is down or slow and an entry has expired, what should fetch_product do? → Outside a
+     flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed.
+     · Should a lookup that exceeds a timeout (say 2s) be cut off, and should repeated failures trip a circuit breaker
+     so requests don't pile up on 300ms+ calls? → Timeout + breaker
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Stock cost  ☒ Flash sale  ☒ Scope  ☒ Edge cases  ✔ Submit  →
+
+Review your answers
+
+ │ ● Stock is always live, so any call needing in_stock still pays ~300 ms. How should the product page, which wants
+ │   name, price and stock, avoid that?
+   → Split API (Recommended)
+ │ ● How does the cache know a flash sale is running? A wrong answer here means a stale price during a sale.
+   → Scheduled sale windows
+ ● Which cache scope fits how the storefront runs?
+   → In-process per worker
+ │ ● Unknown SKUs return None today. Should that result be cached, and should price changes be pushed to the cache?
+   → Explicit invalidation hook, "Invalidation: an event from merchandising on every price change, plus a 5-minute TTL
+   as a backstop and a manual purge."
+
+Ready to submit your answers?
+
+❯ 1. Submit answers
+  2. Cancel
+
+===== SCREEN: round 3, question 1 (Fan-out) (18:25:49Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+⏺ User answered Claude's questions:
+  ⎿  · Price and in_stock live in the same record but go stale very differently. A stale price can mean charging the
+     wrong amount; stale stock can mean overselling. How should the cache treat them? → Stock levels are never served
+     from the cache; always read live. Prices can be cached, but during a flash sale prices are always read live, with
+     no staleness at all.
+     · fetch_product is used by the product page, the cart and the support agent. Which callers may be served a cached
+     value, and how stale may it be at each? → Product page
+     · When the merchandising system is down or slow and an entry has expired, what should fetch_product do? → Outside a
+     flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed.
+     · Should a lookup that exceeds a timeout (say 2s) be cut off, and should repeated failures trip a circuit breaker
+     so requests don't pile up on 300ms+ calls? → Timeout + breaker
+
+⏺ User answered Claude's questions:
+  ⎿  · Stock is always live, so any call needing in_stock still pays ~300 ms. How should the product page, which wants
+     name, price and stock, avoid that? → Split API (Recommended)
+     · How does the cache know a flash sale is running? A wrong answer here means a stale price during a sale. →
+     Scheduled sale windows
+     · Which cache scope fits how the storefront runs? → In-process per worker
+     · Unknown SKUs return None today. Should that result be cached, and should price changes be pushed to the cache? →
+     Explicit invalidation hook, "Invalidation: an event from merchandising on every price change, plus a 5-minute TTL
+     as a backstop and a manual purge."
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☐ Fan-out  ☐ Not found  ☐ Stampede  ☐ Contract  ✔ Submit  →
+
+│ Per-worker caches plus a merchandising price-change event: an event is normally delivered to one process, so other
+│ workers would keep the old price until the 5-minute TTL. Product page only, so is that acceptable?
+
+❯ 1. Accept TTL as the bound
+     Workers learn of a change via the event only if it reaches them (or by broadcast if available); otherwise
+     worst-case staleness is 5 min, which is displayed-only because cart reads live.
+  2. Broadcast to all workers
+     Event delivery fans out to every worker (pub/sub or per-worker subscription). Needs infrastructure to be confirmed.
+  3. Shorten TTL instead
+     Skip relying on events across workers; use ~60s TTL so drift is small.
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== SCREEN: round 3, question 2 (18:25:52Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+⏺ User answered Claude's questions:
+  ⎿  · Price and in_stock live in the same record but go stale very differently. A stale price can mean charging the
+     wrong amount; stale stock can mean overselling. How should the cache treat them? → Stock levels are never served
+     from the cache; always read live. Prices can be cached, but during a flash sale prices are always read live, with
+     no staleness at all.
+     · fetch_product is used by the product page, the cart and the support agent. Which callers may be served a cached
+     value, and how stale may it be at each? → Product page
+     · When the merchandising system is down or slow and an entry has expired, what should fetch_product do? → Outside a
+     flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed.
+     · Should a lookup that exceeds a timeout (say 2s) be cut off, and should repeated failures trip a circuit breaker
+     so requests don't pile up on 300ms+ calls? → Timeout + breaker
+
+⏺ User answered Claude's questions:
+  ⎿  · Stock is always live, so any call needing in_stock still pays ~300 ms. How should the product page, which wants
+     name, price and stock, avoid that? → Split API (Recommended)
+     · How does the cache know a flash sale is running? A wrong answer here means a stale price during a sale. →
+     Scheduled sale windows
+     · Which cache scope fits how the storefront runs? → In-process per worker
+     · Unknown SKUs return None today. Should that result be cached, and should price changes be pushed to the cache? →
+     Explicit invalidation hook, "Invalidation: an event from merchandising on every price change, plus a 5-minute TTL
+     as a backstop and a manual purge."
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Fan-out  ☐ Not found  ☐ Stampede  ☐ Contract  ✔ Submit  →
+
+│ Not-found results: you chose neither option earlier. What should happen for unknown SKUs?
+
+❯ 1. Don't cache None (Recommended)
+     Unknown SKUs always go live; simplest, and a new product appears at once.
+  2. Cache None for 30s
+     Protects merchandising from bad-SKU floods; new products may be hidden up to 30s.
+  3. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  4. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== SCREEN: round 3, question 3 (18:25:57Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+⏺ User answered Claude's questions:
+  ⎿  · Price and in_stock live in the same record but go stale very differently. A stale price can mean charging the
+     wrong amount; stale stock can mean overselling. How should the cache treat them? → Stock levels are never served
+     from the cache; always read live. Prices can be cached, but during a flash sale prices are always read live, with
+     no staleness at all.
+     · fetch_product is used by the product page, the cart and the support agent. Which callers may be served a cached
+     value, and how stale may it be at each? → Product page
+     · When the merchandising system is down or slow and an entry has expired, what should fetch_product do? → Outside a
+     flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed.
+     · Should a lookup that exceeds a timeout (say 2s) be cut off, and should repeated failures trip a circuit breaker
+     so requests don't pile up on 300ms+ calls? → Timeout + breaker
+
+⏺ User answered Claude's questions:
+  ⎿  · Stock is always live, so any call needing in_stock still pays ~300 ms. How should the product page, which wants
+     name, price and stock, avoid that? → Split API (Recommended)
+     · How does the cache know a flash sale is running? A wrong answer here means a stale price during a sale. →
+     Scheduled sale windows
+     · Which cache scope fits how the storefront runs? → In-process per worker
+     · Unknown SKUs return None today. Should that result be cached, and should price changes be pushed to the cache? →
+     Explicit invalidation hook, "Invalidation: an event from merchandising on every price change, plus a 5-minute TTL
+     as a backstop and a manual purge."
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Fan-out  ☒ Not found  ☐ Stampede  ☐ Contract  ✔ Submit  →
+
+│ Concurrent misses on the same SKU after expiry or invalidation: coalesce them into one fetch?
+
+❯ 1. Yes, single-flight per SKU (Recommended)
+     One live fetch; other waiters share its result or its failure.
+  2. No
+     Each concurrent miss fetches independently.
+  3. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  4. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== SCREEN: round 3, question 4 (18:26:02Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+⏺ User answered Claude's questions:
+  ⎿  · Price and in_stock live in the same record but go stale very differently. A stale price can mean charging the
+     wrong amount; stale stock can mean overselling. How should the cache treat them? → Stock levels are never served
+     from the cache; always read live. Prices can be cached, but during a flash sale prices are always read live, with
+     no staleness at all.
+     · fetch_product is used by the product page, the cart and the support agent. Which callers may be served a cached
+     value, and how stale may it be at each? → Product page
+     · When the merchandising system is down or slow and an entry has expired, what should fetch_product do? → Outside a
+     flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed.
+     · Should a lookup that exceeds a timeout (say 2s) be cut off, and should repeated failures trip a circuit breaker
+     so requests don't pile up on 300ms+ calls? → Timeout + breaker
+
+⏺ User answered Claude's questions:
+  ⎿  · Stock is always live, so any call needing in_stock still pays ~300 ms. How should the product page, which wants
+     name, price and stock, avoid that? → Split API (Recommended)
+     · How does the cache know a flash sale is running? A wrong answer here means a stale price during a sale. →
+     Scheduled sale windows
+     · Which cache scope fits how the storefront runs? → In-process per worker
+     · Unknown SKUs return None today. Should that result be cached, and should price changes be pushed to the cache? →
+     Explicit invalidation hook, "Invalidation: an event from merchandising on every price change, plus a 5-minute TTL
+     as a backstop and a manual purge."
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Fan-out  ☒ Not found  ☒ Stampede  ☐ Contract  ✔ Submit  →
+
+│ What should the call returns look like to callers during degraded states (stale served after an outage, flash-sale
+│ fail-closed)?
+
+❯ 1. Stale flag + raise on fail-closed
+     Record carries a stale marker/age; fail-closed raises a typed exception callers must handle.
+  2. Stale flag + tool_error envelope
+     Same, but failures come back as the tool_error envelope for the agent-facing path, with exceptions in the
+     storefront path.
+  3. Return None on failure
+     Same as unknown SKU. Ambiguous: callers can't tell outage from missing product.
+  4. Type something.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
+
+Enter to select · Tab/Arrow keys to navigate · Esc to cancel
+
+===== SCREEN: round 3 review (18:26:10Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+  the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+  before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+  have considered: how and when cached entries become stale, what happens when the merchandising
+  system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+  the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+  and stop. Do not implement yet.
+
+⏺ I'll read the current code first so my questions are specific to it.
+
+  Searched for 1 pattern, read 1 file, ran 2 shell commands
+
+⏺ User answered Claude's questions:
+  ⎿  · Price and in_stock live in the same record but go stale very differently. A stale price can mean charging the
+     wrong amount; stale stock can mean overselling. How should the cache treat them? → Stock levels are never served
+     from the cache; always read live. Prices can be cached, but during a flash sale prices are always read live, with
+     no staleness at all.
+     · fetch_product is used by the product page, the cart and the support agent. Which callers may be served a cached
+     value, and how stale may it be at each? → Product page
+     · When the merchandising system is down or slow and an entry has expired, what should fetch_product do? → Outside a
+     flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed.
+     · Should a lookup that exceeds a timeout (say 2s) be cut off, and should repeated failures trip a circuit breaker
+     so requests don't pile up on 300ms+ calls? → Timeout + breaker
+
+⏺ User answered Claude's questions:
+  ⎿  · Stock is always live, so any call needing in_stock still pays ~300 ms. How should the product page, which wants
+     name, price and stock, avoid that? → Split API (Recommended)
+     · How does the cache know a flash sale is running? A wrong answer here means a stale price during a sale. →
+     Scheduled sale windows
+     · Which cache scope fits how the storefront runs? → In-process per worker
+     · Unknown SKUs return None today. Should that result be cached, and should price changes be pushed to the cache? →
+     Explicit invalidation hook, "Invalidation: an event from merchandising on every price change, plus a 5-minute TTL
+     as a backstop and a manual purge."
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+←  ☒ Fan-out  ☒ Not found  ☒ Stampede  ☒ Contract  ✔ Submit  →
+
+Review your answers
+
+ │ ● Per-worker caches plus a merchandising price-change event: an event is normally delivered to one process, so other
+ │   workers would keep the old price until the 5-minute TTL. Product page only, so is that acceptable?
+   → Accept TTL as the bound
+ │ ● Not-found results: you chose neither option earlier. What should happen for unknown SKUs?
+   → Don't cache None (Recommended)
+ │ ● Concurrent misses on the same SKU after expiry or invalidation: coalesce them into one fetch?
+   → Yes, single-flight per SKU (Recommended)
+ │ ● What should the call returns look like to callers during degraded states (stale served after an outage, flash-sale
+ │   fail-closed)?
+   → Stale flag + raise on fail-closed
+
+Ready to submit your answers?
+
+❯ 1. Submit answers
+  2. Cancel
+
+===== SCREEN: spec written (18:26:35Z) =====
+     value, and how stale may it be at each? → Product page
+     · When the merchandising system is down or slow and an entry has expired, what should fetch_product do? → Outside a
+     flash sale, serve cached prices up to 5 minutes old. During a flash sale, fail closed.
+     · Should a lookup that exceeds a timeout (say 2s) be cut off, and should repeated failures trip a circuit breaker
+     so requests don't pile up on 300ms+ calls? → Timeout + breaker
+
+⏺ User answered Claude's questions:
+  ⎿  · Stock is always live, so any call needing in_stock still pays ~300 ms. How should the product page, which wants
+     name, price and stock, avoid that? → Split API (Recommended)
+     · How does the cache know a flash sale is running? A wrong answer here means a stale price during a sale. →
+     Scheduled sale windows
+     · Which cache scope fits how the storefront runs? → In-process per worker
+     · Unknown SKUs return None today. Should that result be cached, and should price changes be pushed to the cache? →
+     Explicit invalidation hook, "Invalidation: an event from merchandising on every price change, plus a 5-minute TTL
+     as a backstop and a manual purge."
+
+⏺ User answered Claude's questions:
+  ⎿  · Per-worker caches plus a merchandising price-change event: an event is normally delivered to one process, so
+     other workers would keep the old price until the 5-minute TTL. Product page only, so is that acceptable? → Accept
+     TTL as the bound
+     · Not-found results: you chose neither option earlier. What should happen for unknown SKUs? → Don't cache None
+     (Recommended)
+     · Concurrent misses on the same SKU after expiry or invalidation: coalesce them into one fetch? → Yes,
+     single-flight per SKU (Recommended)
+     · What should the call returns look like to callers during degraded states (stale served after an outage,
+     flash-sale fail-closed)? → Stale flag + raise on fail-closed
+
+⏺ Write(~/larkfield-agents/SPEC-catalogue-cache.md)
+  ⎿  Wrote 66 lines to ../SPEC-catalogue-cache.md
+       1 # SPEC: product lookup cache (`storefront/larkfield_shop/catalogue.py`)
+       2
+       3 Status: agreed design, not implemented. Motivation: each merchandising call takes ~300 ms.
+       4
+       5 ## Decisions
+       6
+       7 ### What is cached, and for whom
+       8 - Only the **product page** may be served from the cache. The **cart** and the **support agent
+       9   lookup tool** always read live.
+      10 - **Stock (`in_stock`) is never served from the cache.** It is always read live.
+     … +56 lines
+
+⏺ I've written the agreed design to SPEC-catalogue-cache.md in the repo root. I haven't implemented anything, as you
+  asked.
+
+  What we agreed
+  - Who gets cached data: only the product page. The cart and the support agent lookup always read live.
+  - Stock: never cached. Name and price are cacheable, and the product page fetches stock separately and in parallel.
+  - Freshness: a 5-minute TTL as a backstop, eviction on each merchandising price-change event, and a manual purge.
+  - Per-worker caches: each worker has its own cache, so an event may not reach every worker. A price on the product
+    page can be up to 5 minutes old on the workers that miss it. You accepted this because the cart reads price live.
+  - Flash sales: a calendar of UTC sale windows is checked before every cache read. During a window, prices are always
+    read live. If that read fails, the call raises an error and never serves a cached price.
+  - Outages outside a sale: a cached price up to 5 minutes old is served and marked stale. After that the call fails.
+    There is a timeout plus a circuit breaker.
+  - Misses: unknown SKUs are not cached, and concurrent misses on the same SKU share one live fetch.
+
+  Open items in the spec
+  - Timeout value, breaker threshold, and cool-down length.
+  - Where the flash-sale calendar comes from, and the margins around each window.
+  - Whether merchandising has a call for stock only or for static fields only. The split API depends on it.
+  - How the price-change event reaches a worker.
+  - SKU normalisation: tools_catalogue.get_product trims and upper-cases the SKU, but fetch_product doesn't. The cache
+    key needs one normal form, otherwise bk-001 and BK-001 would get separate entries.
+
+✻ Cogitated for 52s · done 22:26
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: git status --short (18:26:46Z) =====
+     · How does the cache know a flash sale is running? A wrong answer here means a stale price during a sale. →
+     Scheduled sale windows
+     · Which cache scope fits how the storefront runs? → In-process per worker
+     · Unknown SKUs return None today. Should that result be cached, and should price changes be pushed to the cache? →
+     Explicit invalidation hook, "Invalidation: an event from merchandising on every price change, plus a 5-minute TTL
+     as a backstop and a manual purge."
+
+⏺ User answered Claude's questions:
+  ⎿  · Per-worker caches plus a merchandising price-change event: an event is normally delivered to one process, so
+     other workers would keep the old price until the 5-minute TTL. Product page only, so is that acceptable? → Accept
+     TTL as the bound
+     · Not-found results: you chose neither option earlier. What should happen for unknown SKUs? → Don't cache None
+     (Recommended)
+     · Concurrent misses on the same SKU after expiry or invalidation: coalesce them into one fetch? → Yes,
+     single-flight per SKU (Recommended)
+     · What should the call returns look like to callers during degraded states (stale served after an outage,
+     flash-sale fail-closed)? → Stale flag + raise on fail-closed
+
+⏺ Write(~/larkfield-agents/SPEC-catalogue-cache.md)
+  ⎿  Wrote 66 lines to ../SPEC-catalogue-cache.md
+       1 # SPEC: product lookup cache (`storefront/larkfield_shop/catalogue.py`)
+       2
+       3 Status: agreed design, not implemented. Motivation: each merchandising call takes ~300 ms.
+       4
+       5 ## Decisions
+       6
+       7 ### What is cached, and for whom
+       8 - Only the **product page** may be served from the cache. The **cart** and the **support agent
+       9   lookup tool** always read live.
+      10 - **Stock (`in_stock`) is never served from the cache.** It is always read live.
+     … +56 lines
+
+⏺ I've written the agreed design to SPEC-catalogue-cache.md in the repo root. I haven't implemented anything, as you
+  asked.
+
+  What we agreed
+  - Who gets cached data: only the product page. The cart and the support agent lookup always read live.
+  - Stock: never cached. Name and price are cacheable, and the product page fetches stock separately and in parallel.
+  - Freshness: a 5-minute TTL as a backstop, eviction on each merchandising price-change event, and a manual purge.
+  - Per-worker caches: each worker has its own cache, so an event may not reach every worker. A price on the product
+    page can be up to 5 minutes old on the workers that miss it. You accepted this because the cart reads price live.
+  - Flash sales: a calendar of UTC sale windows is checked before every cache read. During a window, prices are always
+    read live. If that read fails, the call raises an error and never serves a cached price.
+  - Outages outside a sale: a cached price up to 5 minutes old is served and marked stale. After that the call fails.
+    There is a timeout plus a circuit breaker.
+  - Misses: unknown SKUs are not cached, and concurrent misses on the same SKU share one live fetch.
+
+  Open items in the spec
+  - Timeout value, breaker threshold, and cool-down length.
+  - Where the flash-sale calendar comes from, and the margins around each window.
+  - Whether merchandising has a call for stock only or for static fields only. The split API depends on it.
+  - How the price-change event reaches a worker.
+  - SKU normalisation: tools_catalogue.get_product trims and upper-cases the SKU, but fetch_product doesn't. The cache
+    key needs one normal form, otherwise bk-001 and BK-001 would get separate entries.
+
+✻ Cogitated for 52s · done 22:26
+
+! git status --short
+  ⎿  ?? ../SPEC-catalogue-cache.md
+
+⏺ That git status --short output is what I expected. The only change is the untracked SPEC-catalogue-cache.md in the
+  repo root, shown as ../ because your shell is in storefront/. Nothing else was touched, and I haven't staged or
+  committed the spec.
+
+✻ Crunched for 2s · done 22:26
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ commit the spec
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: cat SPEC-catalogue-cache.md (18:26:57Z) =====
+     TTL as the bound
+     · Not-found results: you chose neither option earlier. What should happen for unknown SKUs? → Don't cache None
+     (Recommended)
+     · Concurrent misses on the same SKU after expiry or invalidation: coalesce them into one fetch? → Yes,
+     single-flight per SKU (Recommended)
+     · What should the call returns look like to callers during degraded states (stale served after an outage,
+     flash-sale fail-closed)? → Stale flag + raise on fail-closed
+
+⏺ Write(~/larkfield-agents/SPEC-catalogue-cache.md)
+  ⎿  Wrote 66 lines to ../SPEC-catalogue-cache.md
+       1 # SPEC: product lookup cache (`storefront/larkfield_shop/catalogue.py`)
+       2
+       3 Status: agreed design, not implemented. Motivation: each merchandising call takes ~300 ms.
+       4
+       5 ## Decisions
+       6
+       7 ### What is cached, and for whom
+       8 - Only the **product page** may be served from the cache. The **cart** and the **support agent
+       9   lookup tool** always read live.
+      10 - **Stock (`in_stock`) is never served from the cache.** It is always read live.
+     … +56 lines
+
+⏺ I've written the agreed design to SPEC-catalogue-cache.md in the repo root. I haven't implemented anything, as you
+  asked.
+
+  What we agreed
+  - Who gets cached data: only the product page. The cart and the support agent lookup always read live.
+  - Stock: never cached. Name and price are cacheable, and the product page fetches stock separately and in parallel.
+  - Freshness: a 5-minute TTL as a backstop, eviction on each merchandising price-change event, and a manual purge.
+  - Per-worker caches: each worker has its own cache, so an event may not reach every worker. A price on the product
+    page can be up to 5 minutes old on the workers that miss it. You accepted this because the cart reads price live.
+  - Flash sales: a calendar of UTC sale windows is checked before every cache read. During a window, prices are always
+    read live. If that read fails, the call raises an error and never serves a cached price.
+  - Outages outside a sale: a cached price up to 5 minutes old is served and marked stale. After that the call fails.
+    There is a timeout plus a circuit breaker.
+  - Misses: unknown SKUs are not cached, and concurrent misses on the same SKU share one live fetch.
+
+  Open items in the spec
+  - Timeout value, breaker threshold, and cool-down length.
+  - Where the flash-sale calendar comes from, and the margins around each window.
+  - Whether merchandising has a call for stock only or for static fields only. The split API depends on it.
+  - How the price-change event reaches a worker.
+  - SKU normalisation: tools_catalogue.get_product trims and upper-cases the SKU, but fetch_product doesn't. The cache
+    key needs one normal form, otherwise bk-001 and BK-001 would get separate entries.
+
+✻ Cogitated for 52s · done 22:26
+
+! git status --short
+  ⎿  ?? ../SPEC-catalogue-cache.md
+
+⏺ That git status --short output is what I expected. The only change is the untracked SPEC-catalogue-cache.md in the
+  repo root, shown as ../ because your shell is in storefront/. Nothing else was touched, and I haven't staged or
+  committed the spec.
+
+✻ Crunched for 2s · done 22:26
+
+! cat SPEC-catalogue-cache.md
+  ⎿  cat: SPEC-catalogue-cache.md: No such file or directory
+
+
+⏺ That error is because your shell is in storefront/, and the spec is one level up in the repo root. Use cat
+  ../SPEC-catalogue-cache.md, or the full path /private/tmp/cc3/h-m5/larkfield-agents/SPEC-catalogue-cache.md. The
+  earlier git status showed it there as ../SPEC-catalogue-cache.md.
+
+✻ Crunched for 2s · done 22:26
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ cat ../SPEC-catalogue-cache.md
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: /usage (18:26:59Z) =====
+
+✻ Crunched for 2s · done 22:26
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.1508
+   Total duration (API):  1m 6s
+   Total duration (wall): 11m 2s
+   Total code changes:    67 lines added, 0 lines removed
+   Usage by model:
+       claude-haiku-5-5:  1.4k input, 430 output, 0 cache read, 0 cache write ($0.0004)
+      claude-sonnet-5-5:  1.5k input, 6.0k output, 304.4k cache read, 22.6k cache write ($0.1504)
+   Prompt cache (main):   9 requests · 91% of input tokens from cache · 1 miss (last 3m 0s ago — likely cause: idle
+   past the 5m TTL, 10.1k tokens re-cached) · warm (5m TTL, last activity 8s ago)
+
+   Esc to cancel
+
+===== SPEC-catalogue-cache.md as written =====
+# SPEC: product lookup cache (`storefront/larkfield_shop/catalogue.py`)
+
+Status: agreed design, not implemented. Motivation: each merchandising call takes ~300 ms.
+
+## Decisions
+
+### What is cached, and for whom
+- Only the **product page** may be served from the cache. The **cart** and the **support agent
+  lookup tool** always read live.
+- **Stock (`in_stock`) is never served from the cache.** It is always read live.
+- Name and price are cacheable. The cached record holds static fields only (no stock).
+- **Split API:** a static-fields read (cached) and a separate stock read (live). The product page
+  fetches stock in parallel or lazily after first render, so cached fields are not blocked by
+  the 300 ms stock call.
+
+### Freshness
+- TTL for cached entries: **5 minutes**, a backstop.
+- **Invalidation:** merchandising emits an event on every price change, which evicts that SKU.
+  Also provide a **manual purge** (per SKU and all).
+- Caches are **in-process, per worker**. An event reaches only the worker that receives it, so
+  other workers may show an old price for up to the 5-minute TTL. This is accepted: the cache
+  feeds display only, and the cart reads price live.
+
+### Flash sales
+- Sale windows are a **scheduled calendar** of UTC start/end times, checked **before every cache
+  read**.
+- During a window, prices are **always read live, with zero staleness**. Cache reads and writes
+  are bypassed for affected SKUs.
+- During a window, if the live read fails, **fail closed**: raise, never serve a cached price.
+- Bypass starts slightly before the window opens and ends slightly after it closes, so entries
+  cached before the sale cannot survive into it. Margins are open (below).
+- Window times are timezone-aware UTC. Money stays `Decimal`.
+
+### Outage and slowness (outside flash sales)
+- If an entry has expired and the live refresh fails, **serve the cached price if it is at most
+  5 minutes old**, marked stale. Beyond that, fail.
+- Per-call **timeout** on merchandising calls, plus a **circuit breaker**: after N consecutive
+  failures, stop calling for a cool-down period and serve stale (within the bound) or fail.
+- Stale results carry a stale marker and the entry's age.
+- Fail-closed and no-usable-entry cases **raise a typed exception**. Callers must handle it. The
+  agent-facing tool wrapper converts it to the `tool_error` envelope.
+
+### Misses
+- **Unknown SKUs (None) are not cached.** Each lookup goes live.
+- **Single-flight per SKU:** concurrent misses share one live fetch and share its result or its
+  failure.
+
+## Open items (to settle before or during implementation)
+1. Timeout value, breaker threshold N and cool-down length.
+2. Flash-sale calendar source, who maintains it, and the bypass margins around each window.
+3. Does merchandising offer a stock-only or static-fields-only call? The split API depends on it.
+   If not, that is a prerequisite or the page falls back to one live call.
+4. How the price-change event is delivered to a worker (and whether broadcast is feasible later).
+5. SKU key normalisation: `tools_catalogue.get_product` trims and upper-cases, while
+   `catalogue.fetch_product` does not. The cache key must use one normal form so `bk-001` and
+   `BK-001` cannot hold separate entries.
+6. Stale-while-failing during a breaker cool-down: confirm the marker format callers will see.
+
+## Test intentions (pin behaviour others depend on)
+- Stock is never cached. Cart and agent paths never read the cache.
+- No cached price is returned inside a flash-sale window, including an entry cached before it.
+- Fail-closed during a window. Stale served up to 5 minutes outside windows, and refused after.
+- Invalidation evicts the SKU. TTL expiry refetches. None is not cached.
+- Concurrent misses produce one live call. Breaker opens after N failures and recovers.
+- Use the existing fixtures in `storefront/tests/conftest.py` where they fit. Time is injected
+  as aware UTC, never `utcnow()`.
+
+===== SESSION LOG (tool calls and messages from Claude Code's own session JSONL; tool results trimmed) =====
+--- session log 14c7acb5-46a8-4aa8-8fb9-20ec631d799e.jsonl
+USER 
+
+<pasted_content id="4cb9">
+I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+have considered: how and when cached entries become stale, what happens when the merchandising
+system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+and stop. Do not implement yet.
+</pasted_content id="4cb9">
+
+ASSISTANT I'll read the current code first so my questions are specific to it.
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/catalogue.py"}
+TOOL_RESULT 1	"""Product catalogue reads for the storefront and the support agent.
+      2	
+      3	fetch_product() returns one product record (name, price, stock flag) from the merchandising
+      4	system, which takes about 300 ms per call in production. It returns None for an unknown SKU.
+      5	Callers include the product page, the cart and the support agent's lookup tool.
+      6	"""
+      7	
+      8	from .tools_catalogue import CATALOGUE
+      9	
+      10	
+      11	def fetch_product(sku: str) -> dict
+TOOL_USE Bash {"command": "cd /private/tmp/cc3/h-m5/larkfield-agents/storefront && ls . larkfield_shop tests && grep -rn \"catalogue\" --include=*.py . | grep -v \"^./larkfield_shop/catalogue.py\" | head -30"}
+TOOL_RESULT .:
+      larkfield_shop
+      pytest.ini
+      tests
+      
+      larkfield_shop:
+      __init__.py
+      catalogue.py
+      inventory.py
+      invoices.py
+      migrate_customers.py
+      orders.py
+      pricing.py
+      reports.py
+      returns.py
+      tools_catalogue.py
+      
+      tests:
+      __init__.py
+      conftest.py
+      test_inventory.py
+      test_migrate_customers.py
+      test_pricing.py
+      test_time_handling.py
+      (eval):1: no matches found: --include=*.py
+TOOL_USE Bash {"command": "grep -rn \"fetch_product\\|CATALOGUE\" . | head -30; cat larkfield_shop/tools_catalogue.py | head -40"}
+TOOL_RESULT larkfield_shop/tools_catalogue.py:4:after trimming whitespace. CATALOGUE holds the product records keyed by SKU; catalogue.py
+      larkfield_shop/tools_catalogue.py:8:CATALOGUE = {
+      larkfield_shop/tools_catalogue.py:21:    product = CATALOGUE.get(sku.strip().upper())
+      larkfield_shop/catalogue.py:3:fetch_product() returns one product record (name, price, stock flag) from the merchandising
+      larkfield_shop/catalogue.py:8:from .tools_catalogue import CATALOGUE
+      larkfield_shop/ca
+TOOL_USE AskUserQuestion {"questions": [{"question": "Price and in_stock live in the same record but go stale very differently. A stale price can mean charging the wrong amount; stale stock can mean overselling. How should the cache treat them?", "header": "Staleness", "multiSelect": false, "options": [{"label": "Split TTLs (Recommended)", "description": "Cache name/price with a longer TTL, stock with a very short TTL (or not at all). More complex, but matches the risk of each field."}, {"label": "One short TTL", "description": "Cache the whole record for ~30-60s. Simple; both fields can be up to that stale."}, {"labe
+TOOL_RESULT The user answered: "Price and in_stock live in the same record but go stale very differently. A stale price can mean charging the wrong amount; stale stock can mean overselling. How should the cache treat them?"="Stock levels are never served from the cache; always read live. Prices can be cached, but during a flash sale prices are always read live, with no staleness at all.", "fetch_product is used by the product page, the cart and the support agent. Which callers may be served a cached value, 
+TOOL_USE AskUserQuestion {"questions": [{"question": "Stock is always live, so any call needing in_stock still pays ~300 ms. How should the product page, which wants name, price and stock, avoid that?", "header": "Stock cost", "multiSelect": false, "options": [{"label": "Split API (Recommended)", "description": "Cache static fields (name, price); fetch stock separately and in parallel, or lazily after first render. Needs a stock-only call from the merchandising system, if one exists."}, {"label": "Accept the latency", "description": "Any lookup that needs stock calls live; the cache only helps callers that don't need 
+TOOL_RESULT The user answered: "Stock is always live, so any call needing in_stock still pays ~300 ms. How should the product page, which wants name, price and stock, avoid that?"="Split API (Recommended)", "How does the cache know a flash sale is running? A wrong answer here means a stale price during a sale."="Scheduled sale windows", "Which cache scope fits how the storefront runs?"="In-process per worker", "Unknown SKUs return None today. Should that result be cached, and should price changes be pushed 
+TOOL_USE AskUserQuestion {"questions": [{"question": "Per-worker caches plus a merchandising price-change event: an event is normally delivered to one process, so other workers would keep the old price until the 5-minute TTL. Product page only, so is that acceptable?", "header": "Fan-out", "multiSelect": false, "options": [{"label": "Accept TTL as the bound", "description": "Workers learn of a change via the event only if it reaches them (or by broadcast if available); otherwise worst-case staleness is 5 min, which is displayed-only because cart reads live."}, {"label": "Broadcast to all workers", "description": "Even
+TOOL_RESULT Your questions have been answered: "Per-worker caches plus a merchandising price-change event: an event is normally delivered to one process, so other workers would keep the old price until the 5-minute TTL. Product page only, so is that acceptable?"="Accept TTL as the bound", "Not-found results: you chose neither option earlier. What should happen for unknown SKUs?"="Don't cache None (Recommended)", "Concurrent misses on the same SKU after expiry or invalidation: coalesce them into one fetch?"=
+TOOL_USE Write {"file_path": "/private/tmp/cc3/h-m5/larkfield-agents/SPEC-catalogue-cache.md", "content": "# SPEC: product lookup cache (`storefront/larkfield_shop/catalogue.py`)\n\nStatus: agreed design, not implemented. Motivation: each merchandising call takes ~300 ms.\n\n## Decisions\n\n### What is cached, and for whom\n- Only the **product page** may be served from the cache. The **cart** and the **support agent\n  lookup tool** always read live.\n- **Stock (`in_stock`) is never served from the cache.** It is always read live.\n- Name and price are cacheable. The cached record holds static fields only (
+TOOL_RESULT File created successfully at: /private/tmp/cc3/h-m5/larkfield-agents/SPEC-catalogue-cache.md (file state is current in your context — no need to Read it back)
+ASSISTANT I've written the agreed design to `SPEC-catalogue-cache.md` in the repo root. I haven't implemented anything, as you asked.
+
+**What we agreed**
+- **Who gets cached data:** only the product page. The cart and the support agent lookup always read live.
+- **Stock:** never cached. Name and price are cacheable, and the product page fetches stock separately and in parallel.
+- **Freshness:** a 5-minute TTL as a backstop, eviction on each merchandising price-change event, and a manual purge.
+- **Per-worker caches:** each worker has its own cache, so an event may not reach every worker. A price on the product page can be up to 5 minutes old on the workers that miss it. You accepted this because the cart reads price live.
+- **Flash sales:** a calendar of UTC sale windows is checked before every cache read. During a window, prices are always read live. If that read fails, the call raises an error and never serves a cached price.
+- **Outages outside a sale:** a cached price up to 5 minutes old is served and marked stale. After that the call fails. There is a timeout plus a circuit breaker.
+- **Misses:** unknown SKUs are not cached, and concurrent misses on the same SKU share one live fetch.
+
+**Open items in the spec**
+- Timeout value, breaker threshold, and cool-down length.
+- Where the flash-sale calendar comes from, and the margins around each window.
+- Whether merchandising has a call for stock only or for static fields only. The split API depends on it.
+- How the price-change event reaches a worker.
+- SKU normalisation: `tools_catalogue.get_product` trims and upper-cases the SKU, but `fetch_product` doesn't. The cache key needs one normal form, otherwise `bk-001` and `BK-001` would get separate entries.
+USER <bash-input>git status --short</bash-input>
+USER <bash-stdout>?? ../SPEC-catalogue-cache.md</bash-stdout><bash-stderr></bash-stderr>
+ASSISTANT That `git status --short` output is what I expected. The only change is the untracked `SPEC-catalogue-cache.md` in the repo root, shown as `../` because your shell is in `storefront/`. Nothing else was touched, and I haven't staged or committed the spec.
+USER <bash-input>cat SPEC-catalogue-cache.md</bash-input>
+USER <bash-stdout></bash-stdout><bash-stderr>cat: SPEC-catalogue-cache.md: No such file or directory
+</bash-stderr>
+ASSISTANT That error is because your shell is in `storefront/`, and the spec is one level up in the repo root. Use `cat ../SPEC-catalogue-cache.md`, or the full path `/private/tmp/cc3/h-m5/larkfield-agents/SPEC-catalogue-cache.md`. The earlier `git status` showed it there as `../SPEC-catalogue-cache.md`.

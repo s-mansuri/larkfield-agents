@@ -1,0 +1,7 @@
+# 2026-10-15, claude-opus-5-5: two variants of the long BEFORE input, to see whether question placement or size changes the refusal. Probe script kept outside the repo (session scratchpad, refusal_probe.py): it sends verbose_upstream_outputs(long_findings()) with the question moved to the end, and a 90-extra version with the question first.
+=== question-last: stop_reason=refusal in=28989 out=0
+
+[check] None
+=== half-size, question-first: stop_reason=refusal in=15472 out=0
+
+[check] None

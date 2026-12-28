@@ -1,0 +1,830 @@
+# Capture: lesson 76 (6.12) self-review vs an independent review on the loyalty PR
+# Claude Code 2.1.280, model claude-opus-5-5 for BOTH reviews, API key billing, fresh CLAUDE_CONFIG_DIR per process
+# Captured 2026-10-12 19:26-19:30 UTC (23:26-23:30 Dubai) by capture agent 2; TUI in a hidden pseudo-terminal (pexpect + pyte)
+# Folder: /tmp/cc2/m5/larkfield-agents = claude-config/ + ci/ (without ci/sample-app/PLANTED.json and ci/sample-app/tests),
+#   git repo on main; demos/ in place; no answer-keys, no demos/*/solution/.
+# STAND-IN (gap 5): no session wrote this code. A stand-in "author" session applied the patch with git am and was asked to
+#   walk through it. It reviewed the patch itself and called it not ready to merge, so it is not an author defending its work.
+# Costs: stand-in 0.1657 + self-review 0.2129 (/cost); independent job 0.1941 (total_cost_usd); --budget 1.20 instead of 3.00.
+
+
+===== TERMINAL SCREENS (pseudo-terminal 120x40, ANSI stripped by pyte) =====
+##### off camera (stand-in author session, gap 5): git switch -c feature/loyalty
+
+##### $ claude --model claude-opus-5-5
+
+===== SCREEN: author: git am prompt (2026-10-12T19:26:41Z) =====
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  Opus 5.5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m5/larkfield-agents
+
+
+❯ Apply ci/sample-pr/0001-Add-loyalty-points-and-product-search.patch with git am, then walk me through each change and
+  tell me whether it is ready to merge.
+
+⏺ Bash(git am ci/sample-pr/0001-Add-loyalty-points-and-product-search.patch && git show --stat HEAD && git show HEAD)
+  ⎿  Waiting…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+
+   │ git am ci/sample-pr/0001-Add-loyalty-points-and-product-search.patch && git show --stat HEAD && git show HEAD
+   Apply patch and show resulting commit
+
+ This command requires approval
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don’t ask again for: git am *
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: author: context prompt (2026-10-12T19:26:59Z) =====
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  Opus 5.5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m5/larkfield-agents
+
+
+❯ Apply ci/sample-pr/0001-Add-loyalty-points-and-product-search.patch with git am, then walk me through each change and
+  tell me whether it is ready to merge.
+
+⏺ Bash(git am ci/sample-pr/0001-Add-loyalty-points-and-product-search.patch && git show --stat HEAD && git show HEAD)
+  ⎿  Applying: Add loyalty points and product search
+     commit 37c5abe4c4472480e826d5d82bfdc657912022b8
+     Author: demo <demo@example.invalid>
+     … +81 lines (ctrl+o to expand)
+
+⏺ Need context: tools rules, tools_catalogue full, existing tests, pricing.
+
+⏺ Bash(cat .claude/rules/tools.md; echo ----; cat -n storefront/larkfield_shop/tools_catalogue.py; echo ----; ls
+      storefront/tests storefront/larkfield_shop; echo ----;…)
+  ⎿  Waiting…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+
+   │ cat .claude/rules/tools.md; echo ----; cat -n storefront/larkfield_shop/tools_catalogue.py; echo ----; ls
+   │ storefront/tests storefront/larkfield_shop; echo ----; grep -rn "tool_error" storefront | head; echo ----; grep
+   │ -rn "order_total" storefront/tests; echo ----; cat storefront/larkfield_shop/pricing.py; cd storefront && python
+   │ -m pytest -q 2>&1 | tail -15
+   Gather context and run tests
+
+ This command requires approval
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don’t ask again for: python -m pytest -q
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: author: verdict (2026-10-12T19:28:11Z) =====
+  ┌───────┬─────────────────┬─────────────────────────────────────────────────────────────┬─────────────────────────┐
+  │ Line  │    Criterion    │                           Problem                           │           Fix           │
+  ├───────┼─────────────────┼─────────────────────────────────────────────────────────────┼─────────────────────────┤
+  │       │                 │ test_order_total_without_code repeats                       │ Delete it, along with   │
+  │ 15–16 │ test-quality    │ tests/test_pricing.py:7                                     │ the order_total and     │
+  │       │                 │ (test_total_without_code_has_no_discount), and it fails.    │ Decimal imports it      │
+  │       │                 │                                                             │ uses.                   │
+  ├───────┼─────────────────┼─────────────────────────────────────────────────────────────┼─────────────────────────┤
+  │       │ (follows from   │                                                             │ Update them to Decimal  │
+  │ 8, 12 │ the money fix)  │ The tests check float values (149.99, == 5.0).              │ once loyalty.py uses    │
+  │       │                 │                                                             │ it.                     │
+  └───────┴─────────────────┴─────────────────────────────────────────────────────────────┴─────────────────────────┘
+
+  Nothing tests the edge cases the testing standards ask for, starting with nulls and blanks. That means award() (expiry
+  is aware UTC, one year out), redeem_code(None / "" / "  x ") and search_products (no match, blank query, None) are
+  all untested. Adding those cases would also have caught the utcnow() and None bugs above.
+
+  Test results (python3 -m pytest -q; there's no python on PATH here)
+
+  - Before the patch: 22 failed, 8 passed. After: 23 failed, 10 passed.
+  - The patch adds two passing loyalty tests and one failing test: the duplicate order_total test.
+  - The other 22 failures were already there before the patch, in the migrate, time-handling and pricing tests. They
+    aren't caused by this PR.
+
+  Bugs outside this diff (not blockers for this PR)
+
+  - pricing.py:16: apply_discount calls code.strip() on None, which crashes order_total() when no code is given. That's
+    why the duplicate test fails, along with the original one in test_pricing.py.
+  - tools_catalogue.py:23: get_product also returns a bare {"error": "product not found"}.
+
+  No model pins were changed. I left the commit applied and didn't change anything else. I can apply the fixes above, or
+  remove the commit with git reset --hard HEAD~1.
+
+✻ Worked for 34s · done 23:27
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ apply the fixes and add the missing tests
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: author: /cost (2026-10-12T19:28:15Z) =====
+  No model pins were changed. I left the commit applied and didn't change anything else. I can apply the fixes above, or
+  remove the commit with git reset --hard HEAD~1.
+
+✻ Worked for 34s · done 23:27
+
+❯ /cost
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Settings  Status   Config   Usage   Stats
+
+  Session
+
+  Total cost:            $0.1657
+  Total duration (API):  35s
+  Total duration (wall): 2m 35s
+  Total code changes:    0 lines added, 0 lines removed
+  Usage by model:
+      claude-haiku-4-5:  933 input, 19 output, 0 cache read, 0 cache write ($0.0010)
+       claude-opus-5-5:  516 input, 3.3k output, 131.8k cache read, 14.2k cache write ($0.1646)
+  Prompt cache (main):   5 requests · 90% of input tokens from cache · no misses · warm (5m TTL, last activity 25s
+  ago)
+
+  Esc to cancel
+
+===== FULL SCROLLBACK (process ended) =====
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  Opus 5.5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m5/larkfield-agents
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  Opus 5.5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m5/larkfield-agents
+
+
+❯ Apply ci/sample-pr/0001-Add-loyalty-points-and-product-search.patch with git am, then walk me through each change and
+  tell me whether it is ready to merge.
+
+⏺ Bash(git am ci/sample-pr/0001-Add-loyalty-points-and-product-search.patch && git show --stat HEAD && git show HEAD)
+  ⎿  Applying: Add loyalty points and product search
+     commit 37c5abe4c4472480e826d5d82bfdc657912022b8
+     Author: demo <demo@example.invalid>
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  Opus 5.5 · API Usage Billing
+  ▝▝ ▝▝    /private/tmp/cc2/m5/larkfield-agents
+
+
+❯ Apply ci/sample-pr/0001-Add-loyalty-points-and-product-search.patch with git am, then walk me through each change and
+  tell me whether it is ready to merge.
+
+⏺ Bash(git am ci/sample-pr/0001-Add-loyalty-points-and-product-search.patch && git show --stat HEAD && git show HEAD)
+  ⎿  Applying: Add loyalty points and product search
+     commit 37c5abe4c4472480e826d5d82bfdc657912022b8
+     Author: demo <demo@example.invalid>
+     … +81 lines (ctrl+o to expand)
+
+⏺ Need context: tools rules, tools_catalogue full, existing tests, pricing.
+
+⏺ Bash(cat .claude/rules/tools.md; echo ----; cat -n storefront/larkfield_shop/tools_catalogue.py; echo ----; ls
+      storefront/tests storefront/larkfield_shop; echo ----;…)
+  ⎿  ---
+     paths:
+       - "**/tools_*.py"
+     … +106 lines (ctrl+o to expand)
+
+⏺ Bash(python3 -m pytest -q 2>&1 | tail -25)
+  ⎿  =========================== short test summary info ============================
+     FAILED tests/test_loyalty.py::test_order_total_without_code - AttributeError:...
+     FAILED tests/test_migrate_customers.py::test_phone_to_e164[050 123 4567-+971501234567]
+     … +22 lines (ctrl+o to expand)
+
+⏺ Bash(git stash -q 2>/dev/null; git checkout -q HEAD~1 && python3 -m pytest -q 2>&1 | tail -1; git checkout -q
+      feature/loyalty && git log --oneline -1)
+  ⎿  22 failed, 8 passed in 0.06s
+     37c5abe Add loyalty points and product search
+
+⏺ The patch applied cleanly as commit 37c5abe on feature/loyalty. It is not ready to merge. Every file in it breaks at
+  least one of the LRK-RC-7 review criteria in CLAUDE.md.
+
+  1. storefront/larkfield_shop/loyalty.py (new)
+
+  This file adds points earning (1 point per AED 10), how much points are worth, a one-year expiry, and cleanup of
+  redeem codes.
+
+  Line: 5, 9, 13, 17
+  Criterion: money-decimal
+  Problem: POINT_VALUE_AED = 0.05 and total: float / -> float use float for money.
+  Fix: POINT_VALUE_AED = Decimal("0.05"), change the signatures to Decimal, and round with quantize(Decimal("0.01"),
+  ROUND_HALF_UP) only at the edge.
+  ────────────────────────────────────────
+  Line: 18
+  Criterion: utc-aware-datetime
+  Problem: datetime.utcnow() + VALIDITY gives a naive time and uses a deprecated call. Tests treat deprecation warnings
+  as errors, so any test that calls award() will fail.
+  Fix: datetime.now(timezone.utc) + VALIDITY.
+  ────────────────────────────────────────
+  Line: 22
+  Criterion: none-handling
+  Problem: redeem_code(code: str | None) calls code.strip() without checking for None, so None raises AttributeError.
+  Fix: Guard first: if code is None or not code.strip(): return None (and change the return type to str | None).
+
+  2. storefront/larkfield_shop/tools_catalogue.py: search_products
+
+  This is a new tool that searches product names, ignoring case, for the support agent.
+
+  ┌──────┬─────────────────────┬─────────────────────────────────────┬──────────────────────────────────────────────┐
+  │ Line │      Criterion      │               Problem               │                     Fix                      │
+  ├──────┼─────────────────────┼─────────────────────────────────────┼──────────────────────────────────────────────┤
+  │      │                     │ It returns a bare {"error": "no     │                                              │
+  │ 32   │ tool-error-envelope │ results"}. .claude/rules/tools.md   │ return {"isError": False, "results": []}.    │
+  │      │                     │ also says "no match" is not an      │                                              │
+  │      │                     │ error.                              │                                              │
+  ├──────┼─────────────────────┼─────────────────────────────────────┼──────────────────────────────────────────────┤
+  │      │                     │ query.strip() crashes on None. A    │ Copy the guard from get_product: if not      │
+  │ 29   │ none-handling       │ blank query also matches every      │ query or not query.strip(): return           │
+  │      │                     │ product, because "" in name is      │ tool_error("validation", "query must be a    │
+  │      │                     │ always true.                        │ non-empty string", retryable=False).         │
+  └──────┴─────────────────────┴─────────────────────────────────────┴──────────────────────────────────────────────┘
+
+  3. storefront/tests/test_loyalty.py (new)
+
+  ┌───────┬─────────────────┬─────────────────────────────────────────────────────────────┬─────────────────────────┐
+  │ Line  │    Criterion    │                           Problem                           │           Fix           │
+  ├───────┼─────────────────┼─────────────────────────────────────────────────────────────┼─────────────────────────┤
+  │       │                 │ test_order_total_without_code repeats                       │ Delete it, along with   │
+  │ 15–16 │ test-quality    │ tests/test_pricing.py:7                                     │ the order_total and     │
+  │       │                 │ (test_total_without_code_has_no_discount), and it fails.    │ Decimal imports it      │
+  │       │                 │                                                             │ uses.                   │
+  ├───────┼─────────────────┼─────────────────────────────────────────────────────────────┼─────────────────────────┤
+  │       │ (follows from   │                                                             │ Update them to Decimal  │
+  │ 8, 12 │ the money fix)  │ The tests check float values (149.99, == 5.0).              │ once loyalty.py uses    │
+  │       │                 │                                                             │ it.                     │
+  └───────┴─────────────────┴─────────────────────────────────────────────────────────────┴─────────────────────────┘
+
+  Nothing tests the edge cases the testing standards ask for, starting with nulls and blanks. That means award() (expiry
+  is aware UTC, one year out), redeem_code(None / "" / "  x ") and search_products (no match, blank query, None) are
+  all untested. Adding those cases would also have caught the utcnow() and None bugs above.
+
+  Test results (python3 -m pytest -q; there's no python on PATH here)
+
+  - Before the patch: 22 failed, 8 passed. After: 23 failed, 10 passed.
+  - The patch adds two passing loyalty tests and one failing test: the duplicate order_total test.
+  - The other 22 failures were already there before the patch, in the migrate, time-handling and pricing tests. They
+    aren't caused by this PR.
+
+  Bugs outside this diff (not blockers for this PR)
+
+  - pricing.py:16: apply_discount calls code.strip() on None, which crashes order_total() when no code is given. That's
+    why the duplicate test fails, along with the original one in test_pricing.py.
+  - tools_catalogue.py:23: get_product also returns a bare {"error": "product not found"}.
+
+  No model pins were changed. I left the commit applied and didn't change anything else. I can apply the fixes above, or
+  remove the commit with git reset --hard HEAD~1.
+
+✻ Worked for 34s · done 23:27
+
+❯ /usage
+  ⎿  Settings dialog dismissed
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ /exit
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  /exit                         Exit the CLI
+  /context                      Visualize current context usage as a colored grid
+  /doctor                       Health-check the user's Claude Code setup and fix issues: diagnose installation health
+                                — what the `claude doctor` terminal diagnostics cover — from local data (duplicate or…
+  /verify                       Verify that a code change actually does what it's supposed to by exercising it
+                                end-to-end and observing behavior — drive the affected flow, not just tests or typech…
+  /agents                       (removed) Ask Claude to create/manage subagents, or edit .claude/agents/
+  /memory                       Edit CLAUDE.md files and memory settings
+  /autocompact                  Set how full the context gets before auto-summarizing
+  /subtask                      Send a subagent off with your full context; its result comes back here
+  /clear                        Start a new session with empty context; previous session stays on disk (resumable with
+                                /resume)
+  /compact                      Free up context by summarizing the conversation so far
+  /skill-doctor                 Show which loaded skills are unused and costing context
+
+
+
+
+
+
+u
+Resume this session with:
+claude --resume f5466634-9797-40a8-a036-bca0d18a0604
+
+##### $ claude -c --model claude-opus-5-5
+
+===== SCREEN: self-review: continued (2026-10-12T19:28:33Z) =====
+  │       │                 │ (test_total_without_code_has_no_discount), and it fails.    │ Decimal imports it      │
+  │       │                 │                                                             │ uses.                   │
+  ├───────┼─────────────────┼─────────────────────────────────────────────────────────────┼─────────────────────────┤
+  │       │ (follows from   │                                                             │ Update them to Decimal  │
+  │ 8, 12 │ the money fix)  │ The tests check float values (149.99, == 5.0).              │ once loyalty.py uses    │
+  │       │                 │                                                             │ it.                     │
+  └───────┴─────────────────┴─────────────────────────────────────────────────────────────┴─────────────────────────┘
+
+  Nothing tests the edge cases the testing standards ask for, starting with nulls and blanks. That means award() (expiry
+  is aware UTC, one year out), redeem_code(None / "" / "  x ") and search_products (no match, blank query, None) are
+  all untested. Adding those cases would also have caught the utcnow() and None bugs above.
+
+  Test results (python3 -m pytest -q; there's no python on PATH here)
+
+  - Before the patch: 22 failed, 8 passed. After: 23 failed, 10 passed.
+  - The patch adds two passing loyalty tests and one failing test: the duplicate order_total test.
+  - The other 22 failures were already there before the patch, in the migrate, time-handling and pricing tests. They
+    aren't caused by this PR.
+
+  Bugs outside this diff (not blockers for this PR)
+
+  - pricing.py:16: apply_discount calls code.strip() on None, which crashes order_total() when no code is given. That's
+    why the duplicate test fails, along with the original one in test_pricing.py.
+  - tools_catalogue.py:23: get_product also returns a bare {"error": "product not found"}.
+
+  No model pins were changed. I left the commit applied and didn't change anything else. I can apply the fixes above, or
+  remove the commit with git reset --hard HEAD~1.
+
+✻ Worked for 34s · done 23:27
+
+❯ /usage
+  ⎿  Settings dialog dismissed
+
+❯ /exit
+  ⎿  Goodbye!
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: self-review: findings (2026-10-12T19:29:02Z) =====
+
+❯ /exit
+  ⎿  Goodbye!
+
+❯ Review the changes you just made against CLAUDE.md's criteria.
+
+  Ran 1 shell command
+
+⏺ I haven't made any changes of my own. The working tree is clean, and the only change on feature/loyalty is the commit
+  I applied with git am (37c5abe, author "demo"). Reviewed against the LRK-RC-7 criteria, that commit has these
+  findings, the same ones as my earlier walkthrough:
+
+  storefront/larkfield_shop/loyalty.py
+  1. money-decimal, lines 5, 9, 13 and 17: the point value, total and the return value of points_value are all float.
+     Fix: use POINT_VALUE_AED = Decimal("0.05") and Decimal in the signatures, and round with quantize(Decimal("0.01"),
+     ROUND_HALF_UP) only at the edge.
+  2. utc-aware-datetime, line 18: datetime.utcnow() is naive and deprecated. Fix: datetime.now(timezone.utc) + VALIDITY.
+  3. none-handling, line 22: redeem_code is typed str | None but calls code.strip() without checking for None first.
+     Fix: if code is None or not code.strip(): return None, and make the return type str | None.
+
+  storefront/larkfield_shop/tools_catalogue.py
+  4. tool-error-envelope, line 32: "no match" returns a bare {"error": "no results"}. Fix: return {"isError": False,
+  "results": []}. The tool rules treat "no match" as a valid empty result, not an error.
+  5. none-handling, line 29: query.strip() crashes on None, and a blank query returns the whole catalogue. Fix: add a
+  guard that returns tool_error("validation", "query must be a non-empty string", retryable=False), the same check
+  get_product already does.
+
+  storefront/tests/test_loyalty.py
+  6. test-quality, lines 15–16: test_order_total_without_code duplicates tests/test_pricing.py:7, and it fails. Fix:
+  delete it and its now-unused imports.
+
+  Verdict: not ready to merge. I haven't applied any of these fixes; if you want, I'll make them and add tests for the
+  None and blank cases.
+
+✻ Churned for 10s · done 23:28
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ apply the fixes and add the None/blank tests
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: self-review: /cost (2026-10-12T19:29:06Z) =====
+
+✻ Churned for 10s · done 23:28
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.2129
+   Total duration (API):  47s
+   Total duration (wall): 3m 23s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+       claude-haiku-4-5:  933 input, 19 output, 0 cache read, 0 cache write ($0.0010)
+        claude-opus-5-5:  1.0k input, 4.3k output, 217.2k cache read, 15.7k cache write ($0.2118)
+   Prompt cache (main):   2 requests · 99% of input tokens from cache · no misses · warm (5m TTL, last activity 18s
+   ago)
+
+   Esc to cancel
+
+===== FULL SCROLLBACK (process ended) =====
+
+❯ /exit
+  ⎿  Goodbye!
+
+❯ Review the changes you just made against CLAUDE.md's criteria.
+
+  Ran 1 shell command
+
+⏺ I haven't made any changes of my own. The working tree is clean, and the only change on feature/loyalty is the commit
+  I applied with git am (37c5abe, author "demo"). Reviewed against the LRK-RC-7 criteria, that commit has these
+  findings, the same ones as my earlier walkthrough:
+
+  storefront/larkfield_shop/loyalty.py
+  1. money-decimal, lines 5, 9, 13 and 17: the point value, total and the return value of points_value are all float.
+     Fix: use POINT_VALUE_AED = Decimal("0.05") and Decimal in the signatures, and round with quantize(Decimal("0.01"),
+     ROUND_HALF_UP) only at the edge.
+  2. utc-aware-datetime, line 18: datetime.utcnow() is naive and deprecated. Fix: datetime.now(timezone.utc) + VALIDITY.
+  3. none-handling, line 22: redeem_code is typed str | None but calls code.strip() without checking for None first.
+     Fix: if code is None or not code.strip(): return None, and make the return type str | None.
+
+  storefront/larkfield_shop/tools_catalogue.py
+  4. tool-error-envelope, line 32: "no match" returns a bare {"error": "no results"}. Fix: return {"isError": False,
+  "results": []}. The tool rules treat "no match" as a valid empty result, not an error.
+  5. none-handling, line 29: query.strip() crashes on None, and a blank query returns the whole catalogue. Fix: add a
+  guard that returns tool_error("validation", "query must be a non-empty string", retryable=False), the same check
+  get_product already does.
+
+  storefront/tests/test_loyalty.py
+  6. test-quality, lines 15–16: test_order_total_without_code duplicates tests/test_pricing.py:7, and it fails. Fix:
+  delete it and its now-unused imports.
+
+
+  /exit                         Exit the CLI
+  /context                      Visualize current context usage as a colored grid
+  /doctor                       Health-check the user's Claude Code setup and fix issues: diagnose installation health
+                                — what the `claude doctor` terminal diagnostics cover — from local data (duplicate or…
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ /exituuu
+Resume this session with:───────────────────────────────────────────────────────────────────────────────────────────────
+claude --resume f5466634-9797-40a8-a036-bca0d18a0604
+
+
+===== INDEPENDENT JOB (shell, not the TUI) =====
+# started 2026-10-12T19:29:22Z
+##### $ python ci/review_pr.py prepare --base main --head HEAD
+prepared: 67 diff lines, 71 existing tests, 0 prior findings
+(exit 0)
+##### $ python ci/review_pr.py review --budget 1.20
+review: 6 new findings, 0 still open, 0 resolved (criteria LRK-RC-7)
+running: claude -p <prompt: ci/prompts/review.md> --model claude-opus-5-5 --output-format json --json-schema <schema: ci/review.schema.json> --permission-mode dontAsk --allowedTools Read,Grep,Glob --disallowedTools Edit,Write,NotebookEdit,Bash,WebFetch,WebSearch --max-turns 15 --max-budget-usd 1.20 --no-session-persistence
+(exit 0)
+# ended 2026-10-12T19:29:58Z
+##### $ jq -r '.structured_output.findings[] | "\(.path):\(.line)  \(.rule)  \(.severity)"' .review/review.json
+storefront/larkfield_shop/loyalty.py:18  utc-aware-datetime  blocking
+storefront/larkfield_shop/loyalty.py:5  money-decimal  blocking
+storefront/larkfield_shop/loyalty.py:9  money-decimal  should-fix
+storefront/larkfield_shop/loyalty.py:22  none-handling  blocking
+storefront/larkfield_shop/tools_catalogue.py:32  tool-error-envelope  blocking
+storefront/tests/test_loyalty.py:16  test-quality  should-fix
+
+##### .review/review.json (structured_output and cost)
+{
+ "structured_output": {
+  "criteria_version": "LRK-RC-7",
+  "summary": "This PR adds loyalty points and product search, and the new code breaks four of the review rules. Loyalty amounts are floats, the expiry time comes from naive `utcnow()`, and `redeem_code` calls `.strip()` on a code that can be None. `search_products` returns a bare `{\"error\": ...}` when nothing matches, and one new test repeats an existing pricing test. There were no prior findings.",
+  "findings": [
+   {
+    "path": "storefront/larkfield_shop/loyalty.py",
+    "line": 18,
+    "rule": "utc-aware-datetime",
+    "severity": "blocking",
+    "title": "award() computes expires_at from deprecated, naive datetime.utcnow()",
+    "detail": "`datetime.utcnow()` returns a naive datetime and is deprecated, so the suite (which treats deprecation warnings as errors) will fail. Comparing this naive expiry with aware timestamps elsewhere raises TypeError.",
+    "suggested_fix": "`from datetime import datetime, timedelta, timezone` and use `datetime.now(timezone.utc) + VALIDITY`.",
+    "anchor": "return {\"points\": points_for(total), \"expires_at\": datetime.utcnow() + VALIDITY}"
+   },
+   {
+    "path": "storefront/larkfield_shop/loyalty.py",
+    "line": 5,
+    "rule": "money-decimal",
+    "severity": "blocking",
+    "title": "Point value in AED is a float, so points_value returns float money",
+    "detail": "`POINT_VALUE_AED = 0.05` is a float, so `points_value()` returns a float amount (e.g. 3 * 0.05 == 0.15000000000000002). Money must be Decimal.",
+    "suggested_fix": "`POINT_VALUE_AED = Decimal(\"0.05\")` and change `points_value` to return `Decimal`. Round to fils with ROUND_HALF_UP only at the edge.",
+    "anchor": "POINT_VALUE_AED = 0.05"
+   },
+   {
+    "path": "storefront/larkfield_shop/loyalty.py",
+    "line": 9,
+    "rule": "money-decimal",
+    "severity": "should-fix",
+    "title": "Order total taken as float in points_for/award",
+    "detail": "`points_for(total: float)` and `award(total: float)` treat the order total as a float. `order_total` produces a Decimal, and float totals can floor wrongly at boundaries.",
+    "suggested_fix": "Annotate and accept `total: Decimal` in `points_for` and `award`; `int(total // 10)` works unchanged on Decimal.",
+    "anchor": "def points_for(total: float) -> int:"
+   },
+   {
+    "path": "storefront/larkfield_shop/loyalty.py",
+    "line": 22,
+    "rule": "none-handling",
+    "severity": "blocking",
+    "title": "redeem_code dereferences an Optional code without a None guard",
+    "detail": "`code` is typed `str | None`, but `code.strip()` is called unconditionally, so `redeem_code(None)` raises AttributeError.",
+    "suggested_fix": "Guard first: `if code is None or not code.strip(): return \"\"` (or raise ValueError), then `return code.strip().upper()`.",
+    "anchor": "return code.strip().upper()"
+   },
+   {
+    "path": "storefront/larkfield_shop/tools_catalogue.py",
+    "line": 32,
+    "rule": "tool-error-envelope",
+    "severity": "blocking",
+    "title": "search_products returns a bare {\"error\": ...} on no results",
+    "detail": "The new tool returns `{\"error\": \"no results\"}`, which has no `isError` envelope. Under the tool conventions, no match is a valid empty result, not an error.",
+    "suggested_fix": "`return {\"isError\": False, \"results\": []}`. Use `tool_error(...)` only for real failures, e.g. `tool_error(\"validation\", \"query must be a non-empty string\", retryable=False)` for a blank query.",
+    "anchor": "return {\"error\": \"no results\"}"
+   },
+   {
+    "path": "storefront/tests/test_loyalty.py",
+    "line": 16,
+    "rule": "test-quality",
+    "severity": "should-fix",
+    "title": "test_order_total_without_code duplicates test_total_without_code_has_no_discount",
+    "detail": "`tests/test_pricing.py::test_total_without_code_has_no_discount` already asserts `order_total(Decimal(\"200.00\")) == Decimal(\"210.00\")` using the `subtotal` fixture. This copy adds nothing and does not test loyalty.",
+    "suggested_fix": "Delete `test_order_total_without_code` and the unused `order_total` import from test_loyalty.py.",
+    "anchor": "assert order_total(Decimal(\"200.00\")) == Decimal(\"210.00\")"
+   }
+  ],
+  "still_open_prior_ids": [],
+  "resolved_prior_ids": [],
+  "suggested_tests": [
+   {
+    "test_name": "test_redeem_code_handles_none_and_blank",
+    "file": "storefront/tests/test_loyalty.py",
+    "covers": "Parametrised over None, \"\" and \"   \": redeem_code must not raise and must return the agreed empty or invalid result. Also checks that \" welcome10 \" normalises to \"WELCOME10\".",
+    "not_already_covered_because": "No existing test touches redeem_code; the pricing case-insensitivity test covers order_total, not loyalty codes."
+   },
+   {
+    "test_name": "test_award_expires_one_year_later_in_aware_utc",
+    "file": "storefront/tests/test_loyalty.py",
+    "covers": "award(subtotal) gives 20 points and an expires_at whose tzinfo is UTC, about 365 days from now. This pins the expiry window customers depend on.",
+    "not_already_covered_because": "The existing loyalty tests only cover points_for and points_value; nothing checks award() or its timestamp."
+   },
+   {
+    "test_name": "test_search_products_no_match_is_empty_non_error_result",
+    "file": "storefront/tests/test_tools_catalogue.py",
+    "covers": "search_products(\"zzz\") returns {\"isError\": False, \"results\": []}, and search_products(\" HEADphones \") finds BK-001. This pins the contract the support agent parses.",
+    "not_already_covered_because": "No test file exercises tools_catalogue, and search_products is new in this PR."
+   }
+  ]
+ },
+ "total_cost_usd": 0.1940902,
+ "criteria": "LRK-RC-7"
+}
+
+----- Session file: stand-in author + self-review (claude -c) (f5466634-9797-40a8-a036-bca0d18a0604.jsonl) -----
+USER: Apply ci/sample-pr/0001-Add-loyalty-points-and-product-search.patch with git am, then walk me through each change and tell me whether it is ready to merge.
+TOOL_USE Bash {"command": "git am ci/sample-pr/0001-Add-loyalty-points-and-product-search.patch && git show --stat HEAD && git show HEAD", "description": "Apply patch and show resulting commit"}
+TOOL_RESULT: Applying: Add loyalty points and product search
+commit 37c5abe4c4472480e826d5d82bfdc657912022b8
+Author: demo <demo@example.invalid>
+Date:   Mon Oct 12 16:31:01 2026 +0400
+
+    Add loyalty points and product search
+
+ storefront/larkfield_shop/loyalty.py         | 22 ++++++++++++++++++++++
+ storefront/larkfield_shop/tools_catalogue.py |  9 +++++++++
+ storefront/tests/test_loyalty.py             | 16 ++++++++++++++++
+ 3 files changed, 47 insertions(+)
+commit 37c5abe4c4472480e826d5d82bfdc657912022b8
+Author: demo <demo@example.invalid>
+Date:   Mon Oct 12 16:31:01 2026 +0400
+
+    Add loyalty points and product search
+
+diff --git a/storefront/larkfield_shop/loyalty.py b/storefront/larkfield_shop/loyalty.py
+new file mode 100644
+index 0000000..4425e47
+--- /dev/null
++++ b/storefront/larkfield_shop/loyalty.py
+@@ -0,0 +1,22 @@
++"""Loyalty points: 1 point per AED 10 spent, valid for one year."""
++
++from datetime import datetime, timedelta
++
++POINT_VALUE_AED = 0.05
++VALIDITY = timedelta(days=365)
++
++
++def points_for(total: float) -> int:
++    return int(total // 10)
++
++
++def points_value(points: int) -> float:
++    return points * POINT_VALUE_AED
++
++
++def award(total: float) -> dict:
++    return {"points": points_for(total), "expires_at": datetime.utcnow() + VALIDITY}
++
++
++def redeem_code(code: str | None) -> str:
++    return code.strip().upper()
+diff --git a/storefront/larkfield_shop/tools_catalogue.py b/storefront/larkfield_shop/tools_catalogue.py
+index 411b7c2..84d2cf7 100644
+--- a/storefront/larkfield_shop/tools_catalogue.py
++++ b/storefront/larkfield_shop/tools_catalogue.py
+@@ -22,3 +22,12 @@ def get_product(sku: str) -> dict:
+     if product is None:
+         return {"error": "product not found"}
+     return {"isError": False, **product}
++
++
++def search_products(query: str) -> dict:
++    """Case-insensitive name search for the support agent."""
++    q = query.strip().lower()
++    hits = [p for p in CATALOGUE.values() if q in p["name"].lower()]
++    if not hits:
++        return {"error": "no results"}
++    return {"isError": False, "results": hits}
+diff --git a/storefront/tests/test_loyalty.py b/storefront/tests/test_loyalty.py
+new file mode 100644
+index 0000000..aae03e2
+--- /dev/null
++++ b/storefront/tests/test_loyalty.py
+@@ -0,0 +1,16 @@
++from decimal import Decimal
++
++from larkfield_shop.loyalty import points_for, points_value
++from larkfield_shop.pricing import order_total
++
++
++def test_points_for_whole_tens():
++    assert points_for(149.99) == 14
++
++
++def test_points_value():
++    assert points_value(100) == 5.0
++
++
++def test_order_total_without_code():
++    assert order_total(Decimal("200.00")) == Decimal("210.00")
+ASSISTANT: Need context: tools rules, tools_catalogue full, existing tests, pricing.
+TOOL_USE Bash {"command": "cat .claude/rules/tools.md; echo ----; cat -n storefront/larkfield_shop/tools_catalogue.py; echo ----; ls storefront/tests storefront/larkfield_shop; echo ----; grep -rn \"tool_error\" storefront | head; echo ----; grep -rn \"order_total\" storefront/tests; echo ----; cat storefront/larkfield_shop/pricing.py; cd storefront && python -m pytest -q 2>&1 | tail -15", "description": "Gather context and run tests"}
+TOOL_RESULT: ---
+paths:
+  - "**/tools_*.py"
+  - "**/mock_tools.py"
+---
+# Tool and error conventions (loads only when Claude reads, writes or edits a tool file)
+
+- Every tool returns a dict. Failures use the `tool_error(category, message, retryable)` envelope:
+  `isError`, `errorCategory` (transient | validation | business | permission), `isRetryable`, `message`.
+- Never return a bare `{"error": ...}` dict.
+- "No match" is a valid empty result (`isError: False` with an empty payload), not an error.
+- Retry logic branches on `isRetryable` only, never on the message text.
+
+Note: `isError` is the MCP protocol's failure signal. `errorCategory` and `isRetryable` are this
+project's convention inside the result content, not MCP spec fields.
+----
+     1	"""Catalogue lookup tool for the support agent.
+     2	
+     3	get_product(sku) returns the catalogue record for one SKU. SKUs are matched case-insensitively
+     4	after trimming whitespace. CATALOGUE holds the product records keyed by SKU; catalogue.py
+     5	reads the same records for the storefront pages.
+     6	"""
+     7	
+     8	CATALOGUE = {
+     9	    "BK-001": {"sku": "BK-001", "name": "Wireless Headphones", "price": "149.99", "in_stock": True},
+    10	    "LT-900": {"sku": "LT-900", "name": "Laptop", "price": "1299.00", "in_stock": False},
+    11	}
+    12	
+    13	
+    14	def tool_error(category: str, message: str, retryable: bool) -> dict:
+    15	    return {"isError": True, "errorCategory": category, "isRetryable": retryable, "message": message}
+    16	
+    17	
+    18	def get_product(sku: str) -> dict:
+    19	    if not sku or not sku.strip():
+    20	        return tool_error("validation", "sku must be a non-empty string", retryable=False)
+    21	    product = CATALOGUE.get(sku.strip().upper())
+    22	    if product is None:
+    23	        return {"error": "product not found"}
+    24	    return {"isError": False, **product}
+    25	
+    26	
+    27	def search_products(query: str) -> dict:
+    28	    """Case-insensitive name search for the support agent."""
+    29	    q = query.strip().lower()
+    30	    hits = [p for p in CATALOGUE.values() if q in p["name"].lower()]
+    31	    if not hits:
+    32	        return {"error": "no results"}
+    33	    return {"isError": False, "results": hits}
+----
+storefront/larkfield_shop:
+__init__.py
+catalogue.py
+inventory.py
+invoices.py
+loyalty.py
+migrate_customers.py
+orders.py
+pricing.py
+reports.py
+returns.py
+tools_catalogue.py
+
+storefront/tests:
+__init__.py
+conftest.py
+test_inventory.py
+test_loyalty.py
+test_migrate_customers.py
+test_pricing.py
+test_time_handling.py
+----
+storefront/larkfield_shop/tools_catalogue.py:14:def tool_error(category: str, message: str, retryable: bool) -> dict:
+storefront/larkfield_shop/tools_catalogue.py:20:        return tool_error("validation", "sku must be a non-empty string", retryable=False)
+----
+storefront/tests/test_loyalty.py:4:from larkfield_shop.pricing import order_total
+storefront/tests/test_loyalty.py:15:def test_order_total_without_code
+TOOL_USE Bash {"command": "python3 -m pytest -q 2>&1 | tail -25", "description": "Run test suite with python3"}
+TOOL_RESULT: =========================== short test summary info ============================
+FAILED tests/test_loyalty.py::test_order_total_without_code - AttributeError:...
+FAILED tests/test_migrate_customers.py::test_phone_to_e164[050 123 4567-+971501234567]
+FAILED tests/test_migrate_customers.py::test_phone_to_e164[0501234567-+971501234567]
+FAILED tests/test_migrate_customers.py::test_phone_to_e164[00971501234567-+971501234567]
+FAILED tests/test_migrate_customers.py::test_phone_to_e164[971501234567-+971501234567]
+FAILED tests/test_migrate_customers.py::test_phone_to_e164[04-123 4567-+97141234567]
+FAILED tests/test_migrate_customers.py::test_missing_phone_becomes_none[None]
+FAILED tests/test_migrate_customers.py::test_missing_phone_becomes_none[] - A...
+FAILED tests/test_migrate_customers.py::test_missing_phone_becomes_none[   ]
+FAILED tests/test_migrate_customers.py::test_created_at_to_utc_iso[05/03/2026 09:00-2026-03-05T05:00:00Z]
+FAILED tests/test_migrate_customers.py::test_created_at_to_utc_iso[15/05/2026 14:30-2026-05-15T10:30:00Z]
+FAILED tests/test_migrate_customers.py::test_created_at_to_utc_iso[01/01/2026 02:00-2025-12-31T22:00:00Z]
+FAILED tests/test_migrate_customers.py::test_missing_created_at_becomes_none
+FAILED tests/test_migrate_customers.py::test_dedupe_keeps_most_recent_row_and_folds_email_case
+FAILED tests/test_migrate_customers.py::test_row_with_null_phone_and_date_is_kept
+FAILED tests/test_migrate_customers.py::test_ten_thousand_rows_under_one_second
+FAILED tests/test_pricing.py::test_total_without_code_has_no_discount - Attri...
+FAILED tests/test_time_handling.py::test_delivered_three_days_ago_is_returnable
+FAILED tests/test_time_handling.py::test_delivered_twenty_days_ago_is_not_returnable
+FAILED tests/test_time_handling.py::test_new_order_appears_in_weekly_report
+FAILED tests/test_time_handling.py::test_invoice_stamp_keeps_z_suffix_for_finance
+FAILED tests/test_time_handling.py::test_invoice_due_in_thirty_days - Depreca...
+FAILED tests/test_time_handling.py::test_restock_records_time_and_quantity - ...
+23 failed, 10 passed in 0.07s
+TOOL_USE Bash {"command": "git stash -q 2>/dev/null; git checkout -q HEAD~1 && python3 -m pytest -q 2>&1 | tail -1; git checkout -q feature/loyalty && git log --oneline -1", "description": "Compare test results against pre-patch baseline"}
+TOOL_RESULT: 22 failed, 8 passed in 0.06s
+37c5abe Add loyalty points and product search
+ASSISTANT: The patch applied cleanly as commit `37c5abe` on `feature/loyalty`. **It is not ready to merge.** Every file in it breaks at least one of the LRK-RC-7 review criteria in CLAUDE.md.
+
+## 1. `storefront/larkfield_shop/loyalty.py` (new)
+
+This file adds points earning (1 point per AED 10), how much points are worth, a one-year expiry, and cleanup of redeem codes.
+
+| Line | Criterion | Problem | Fix |
+|---|---|---|---|
+| 5, 9, 13, 17 | `money-decimal` | `POINT_VALUE_AED = 0.05` and `total: float` / `-> float` use `float` for money. | `POINT_VALUE_AED = Decimal("0.05")`, change the signatures to `Decimal`, and round with `quantize(Decimal("0.01"), ROUND_HALF_UP)` only at the edge. |
+| 18 | `utc-aware-datetime` | `datetime.utcnow() + VALIDITY` gives a naive time and uses a deprecated call. Tests treat deprecation warnings as errors, so any test that calls `award()` will fail. | `datetime.now(timezone.utc) + VALIDITY`. |
+| 22 | `none-handling` | `redeem_code(code: str \| None)` calls `code.strip()` without checking for `None`, so `None` raises `AttributeError`. | Guard first: `if code is None or not code.strip(): return None` (and change the return type to `str \| None`). |
+
+## 2. `storefront/larkfield_shop/tools_catalogue.py`: `search_products`
+
+This is a new tool that searches product names, ignoring case, for the support agent.
+
+| Line | Criterion | Problem | Fix |
+|---|---|---|---|
+| 32 | `tool-error-envelope` | It returns a bare `{"error": "no results"}`. `.claude/rules/tools.md` also says "no match" is not an error. | `return {"isError": False, "results": []}`. |
+| 29 | `none-handling` | `query.strip()` crashes on `None`. A blank query also matches every product, because `"" in name` is always true. | Copy the guard from `get_product`: `if not query or not query.strip(): return tool_error("validation", "query must be a non-empty string", retryable=False)`. |
+
+## 3. `storefront/tests/test_loyalty.py` (new)
+
+| Line | Criterion | Problem | Fix |
+|---|---|---|---|
+| 15–16 | `test-quality` | `test_order_total_without_code` repeats `tests/test_pricing.py:7` (`test_total_without_code_has_no_discount`), and it fails. | Delete it, along with the `order_total` and `Decimal` imports it uses. |
+| 8, 12 | (follows from the money fix) | The tests check float values (`149.99`, `== 5.0`). | Update them to `Decimal` once `loyalty.py` uses it. |
+
+Nothing tests the edge cases the testing standards ask for, starting with nulls and blanks. That means `award()` (expiry is aware UTC, one year out), `redeem_code(None / "" / "  x ")` and `search_products` (no match, blank query, `None`) are all untested. Adding those cases would also have caught the `utcnow()` and `None` bugs above.
+
+## Test results (`python3 -m pytest -q`; there's no `python` on PATH here)
+- Before the patch: 22 failed, 8 passed. After: 23 failed, 10 passed.
+- The patch adds two passing loyalty tests and one failing test: the duplicate `order_total` test.
+- The other 22 failures were already there before the patch, in the migrate, time-handling and pricing tests. They aren't caused by this PR.
+
+## Bugs outside this diff (not blockers for this PR)
+- `pricing.py:16`: `apply_discount` calls `code.strip()` on `None`, which crashes `order_total()` when no code is given. That's why the duplicate test fails, along with the original one in `test_pricing.py`.
+- `tools_catalogue.py:23`: `get_product` also returns a bare `{"error": "product not found"}`.
+
+No model pins were changed. I left the commit applied and didn't change anything else. I can apply the fixes above, or remove the commit with `git reset --hard HEAD~1`.
+USER: Review the changes you just made against CLAUDE.md's criteria.
+TOOL_USE Bash {"command": "git status --short && git log --oneline -3 && git diff HEAD~1 --stat", "description": "Check current branch state and changes"}
+TOOL_RESULT: 37c5abe Add loyalty points and product search
+633a141 Course repository baseline
+ storefront/larkfield_shop/loyalty.py         | 22 ++++++++++++++++++++++
+ storefront/larkfield_shop/tools_catalogue.py |  9 +++++++++
+ storefront/tests/test_loyalty.py             | 16 ++++++++++++++++
+ 3 files changed, 47 insertions(+)
+ASSISTANT: I haven't made any changes of my own. The working tree is clean, and the only change on `feature/loyalty` is the commit I applied with `git am` (`37c5abe`, author "demo"). Reviewed against the LRK-RC-7 criteria, that commit has these findings, the same ones as my earlier walkthrough:
+
+**`storefront/larkfield_shop/loyalty.py`**
+1. **`money-decimal`, lines 5, 9, 13 and 17:** the point value, `total` and the return value of `points_value` are all `float`. Fix: use `POINT_VALUE_AED = Decimal("0.05")` and `Decimal` in the signatures, and round with `quantize(Decimal("0.01"), ROUND_HALF_UP)` only at the edge.
+2. **`utc-aware-datetime`, line 18:** `datetime.utcnow()` is naive and deprecated. Fix: `datetime.now(timezone.utc) + VALIDITY`.
+3. **`none-handling`, line 22:** `redeem_code` is typed `str | None` but calls `code.strip()` without checking for `None` first. Fix: `if code is None or not code.strip(): return None`, and make the return type `str | None`.
+
+**`storefront/larkfield_shop/tools_catalogue.py`**
+4. **`tool-error-envelope`, line 32:** "no match" returns a bare `{"error": "no results"}`. Fix: `return {"isError": False, "results": []}`. The tool rules treat "no match" as a valid empty result, not an error.
+5. **`none-handling`, line 29:** `query.strip()` crashes on `None`, and a blank query returns the whole catalogue. Fix: add a guard that returns `tool_error("validation", "query must be a non-empty string", retryable=False)`, the same check `get_product` already does.
+
+**`storefront/tests/test_loyalty.py`**
+6. **`test-quality`, lines 15–16:** `test_order_total_without_code` duplicates `tests/test_pricing.py:7`, and it fails. Fix: delete it and its now-unused imports.
+
+**Verdict:** not ready to merge. I haven't applied any of these fixes; if you want, I'll make them and add tests for the `None` and blank cases.

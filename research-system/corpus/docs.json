@@ -1,0 +1,18 @@
+[
+ {"id": "D01", "name": "Halden Advisory - GCC Electronics Retail AI Adoption 2026.pdf", "publisher": "Halden Advisory (commissioned by Larkfield Home)", "published": "2026-02-15", "facets": ["pricing", "customer_service", "supply_chain"],
+  "pages": {
+   "3": "Scope: 64 retailers interviewed in the UAE, Saudi Arabia, Qatar and Kuwait. We count a capability as AI only where a machine-learning model is in production, not where a vendor labels a rule engine as AI.",
+   "7": "Dynamic pricing: 27% of retailers interviewed run machine-learning price models in production. A further 30% use rule-based competitor matching, which we do not count.",
+   "12": "Customer service: 58% run an AI assistant on at least one channel; median containment among them is 29%.",
+   "15": "Inventory: forecasting models are the most common AI investment after customer service, at 44% of retailers."}},
+ {"id": "D02", "name": "UAE Data Office - Guidance on Automated Decisions in Consumer Services.pdf", "publisher": "UAE Data Office (fictional)", "published": "2026-05-20", "facets": ["regulation"],
+  "pages": {
+   "2": "This guidance applies to any business serving UAE consumers that makes a decision with a significant effect on a consumer by automated means.",
+   "5": "A consumer must be told when a decision about a refund, warranty claim or credit limit was made by an automated system, and must be able to ask for human review.",
+   "9": "Personalised prices: where a price is personalised using a consumer's data, the business must disclose that personalisation is in use. Records of the inputs used must be kept for 24 months."}},
+ {"id": "D03", "name": "Larkfield Home - Board paper - Customer operations 2026 H1.pdf", "publisher": "Larkfield Home (internal)", "published": "2026-07-30", "facets": ["customer_service", "workforce", "returns_fraud"],
+  "pages": {
+   "4": "First-contact resolution reached 71% in H1 against Mariam Haddad's 80% target. The support agent resolves order-status questions well; warranty claims are the weakest category.",
+   "6": "Returns: 2.4% of returns were flagged as suspected abuse; the manual inspection queue is the main bottleneck.",
+   "8": "Staffing: no reduction in contact-centre headcount is planned; the escalation desk grows from 6 to 9 agents."}}
+]

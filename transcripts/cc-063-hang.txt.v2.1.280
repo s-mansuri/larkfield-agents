@@ -1,0 +1,173 @@
+# Lesson 63, slide hang (was hang-recording-pending)
+# Captured 2026-10-12 (UTC) by capture agent cc1 on this machine, NOT on GitHub Actions. 2.1.280 (Claude Code).
+# CI stand-in: a non-tty subprocess (stdin </dev/null, stdout/stderr piped, CI=true), an EMPTY CLAUDE_CONFIG_DIR
+#   (nothing seeded, like a fresh runner), API key from the environment, run from a clone on branch `loyalty`
+#   (ci/sample-pr/0001 applied with git am), 120 s timeout like the script's timeout-minutes: 2.
+# BEFORE: claude "Review this diff"   (no -p, no --model: Claude Code's default model, claude-opus-5-5 per the session log)
+# Observed: it did NOT hang. With no TTY it answered as if -p had been given, printed a review and exited 0 after
+#   29.0 s. The planted hang did not reproduce on 2.1.280 in this setup.
+# AFTER / CANARY: the script's commands with main...HEAD in place of origin/main...HEAD (local clone, no remote).
+# Observed: the --bare canary still returned "LRK-RC-7": --bare skipped CLAUDE.md, but the reviewer ran `cat CLAUDE.md`
+#   through Bash (the prompt names CLAUDE.md), and read-only Bash ran under --permission-mode dontAsk even though
+#   --allowedTools listed only Read,Grep,Glob. Tool calls per run are listed at the end, from Claude Code's session logs.
+# Cost: BEFORE ~$0.25 (estimated from the session log; no JSON output without -p), AFTER $0.2034622, CANARY $0.1459258.
+
+===== BEFORE: claude "Review this diff"  (stdin </dev/null, no TTY) =====
+$ claude "Review this diff"
+I reviewed the `loyalty` branch against `main` (commit `a1c062d`) using the five LRK-RC-7 rules. I found 10 issues across the three changed files.
+
+### `storefront/larkfield_shop/loyalty.py`
+
+| Line | Rule | Issue | Fix |
+|---|---|---|---|
+| 5 | `money-decimal` | `POINT_VALUE_AED = 0.05` stores an amount as a `float`. | `POINT_VALUE_AED = Decimal("0.05")` (add `from decimal import Decimal`). |
+| 9 | `money-decimal` | `points_for(total: float)` takes the order total as a `float`. | `def points_for(total: Decimal) -> int: return int(total // 10)`. `Decimal // 10` floors positive totals correctly. |
+| 13 | `money-decimal` | `points_value` returns a `float` amount. | `def points_value(points: int) -> Decimal: return (points * POINT_VALUE_AED).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)`. |
+| 17 | `money-decimal` | `award(total: float)`. | Change the type to `total: Decimal`. |
+| 18 | `utc-aware-datetime` | `datetime.utcnow()` is deprecated and returns a naive datetime. The test suite treats deprecation warnings as errors, so the first test that calls `award()` will fail. | `from datetime import datetime, timedelta, timezone` and use `datetime.now(timezone.utc) + VALIDITY`. |
+| 22 | `none-handling` | `redeem_code(code: str \| None)` calls `code.strip()` without checking for `None`, so `redeem_code(None)` raises `AttributeError`. | Add `if code is None: return ""` before the strip (or return `None` and change the return type to `str \| None`), matching how `order_total` treats a missing code. |
+
+### `storefront/larkfield_shop/tools_catalogue.py`
+
+| Line | Rule | Issue | Fix |
+|---|---|---|---|
+| 32 | `tool-error-envelope` | `search_products` returns a bare `{"error": "no results"}`. Under `.claude/rules/tools.md`, "no match" isn't an error at all: it should be a valid empty result. | `return {"isError": False, "results": []}`. Better still, drop the `if not hits` branch and always return `{"isError": False, "results": hits}`. |
+
+### `storefront/tests/test_loyalty.py`
+
+| Line | Rule | Issue | Fix |
+|---|---|---|---|
+| 15–16 | `test-quality` | `test_order_total_without_code` repeats `tests/test_pricing.py:6-7` (`test_total_without_code_has_no_discount`): same input, same expected `210.00`. It also tests pricing, not loyalty. | Delete it, along with the now-unused `order_total` import on line 4. |
+| 7–8 | `money-decimal` | `points_for(149.99)` passes a `float` amount into the function being tested. | `assert points_for(Decimal("149.99")) == 14`. |
+| 11–12 | `money-decimal` | `points_value(100) == 5.0` locks in a `float` return, so it will break once line 13 is fixed. | `assert points_value(100) == Decimal("5.00")`. |
+
+**Outside the diff:** `tools_catalogue.py:23` (`get_product`) also returns a bare `{"error": "product not found"}`. That line was already on `main`, so I haven't counted it above. It should get the same fix as line 32, either in this PR or a follow-up.
+
+I haven't run the test suite.
+
+[exit 0 after 29.0 s]
+
+===== AFTER =====
+$ git diff main...HEAD | claude -p "Review this diff against CLAUDE.md. Report only new or still-unaddressed issues." \
+  --model claude-opus-5-5 --output-format json --json-schema "$(cat ci/review.schema.json)" \
+  --permission-mode dontAsk --allowedTools "Read,Grep,Glob" --max-turns 15 --max-budget-usd 3.00 \
+  | jq '.structured_output'
+{
+  "criteria_version": "LRK-RC-7",
+  "summary": "The loyalty module breaks three conventions: it uses float for money, a naive `utcnow()` for the expiry date, and dereferences an optional redeem code with no guard. The new `search_products` tool returns a bare error for \"no match\", which the tool rules say should be an empty result. Separately, the pre-existing bare `{\"error\": \"product not found\"}` at tools_catalogue.py:23 is outside this diff and is not reported as a finding here, but it is still unaddressed.",
+  "findings": [
+    {
+      "path": "storefront/larkfield_shop/tools_catalogue.py",
+      "line": 32,
+      "rule": "tool-error-envelope",
+      "severity": "blocking",
+      "title": "search_products returns a bare {\"error\": \"no results\"} for no match",
+      "detail": "The tool rules forbid bare error dicts. They also say 'no match' is a valid empty result (`isError: False`), not an error. As written, the agent gets a dict with no `isError`, `errorCategory` or `isRetryable`, so retry logic cannot branch on it.",
+      "suggested_fix": "Remove the `if not hits` branch and always `return {\"isError\": False, \"results\": hits}`, which gives an empty list when nothing matches. Add `tool_error(\"validation\", \"query must be a non-empty string\", retryable=False)` for blank queries, as `get_product` does.",
+      "anchor": "return {\"error\": \"no results\"}"
+    },
+    {
+      "path": "storefront/larkfield_shop/loyalty.py",
+      "line": 18,
+      "rule": "utc-aware-datetime",
+      "severity": "blocking",
+      "title": "award() uses deprecated, naive datetime.utcnow() for expires_at",
+      "detail": "`datetime.utcnow()` is deprecated and returns a naive datetime. Comparing it with aware timestamps elsewhere raises TypeError. Tests also fail, because deprecation warnings are errors.",
+      "suggested_fix": "`from datetime import datetime, timedelta, timezone` and use `datetime.now(timezone.utc) + VALIDITY`.",
+      "anchor": "return {\"points\": points_for(total), \"expires_at\": datetime.utcnow() + VALIDITY}"
+    },
+    {
+      "path": "storefront/larkfield_shop/loyalty.py",
+      "line": 5,
+      "rule": "money-decimal",
+      "severity": "blocking",
+      "title": "POINT_VALUE_AED and points_value() use float for an AED amount",
+      "detail": "`0.05` is a float, so `points_value` returns float money. Totals then pick up binary rounding error, and the value cannot be rounded to fils with ROUND_HALF_UP.",
+      "suggested_fix": "`POINT_VALUE_AED = Decimal(\"0.05\")` and `def points_value(points: int) -> Decimal: return points * POINT_VALUE_AED`. Update test_points_value to assert `== Decimal(\"5.00\")`.",
+      "anchor": "POINT_VALUE_AED = 0.05"
+    },
+    {
+      "path": "storefront/larkfield_shop/loyalty.py",
+      "line": 9,
+      "rule": "money-decimal",
+      "severity": "blocking",
+      "title": "points_for() and award() take the order total as float",
+      "detail": "`total: float` (here and in `award` at line 17) means order totals are handled as float. `order_total` returns Decimal, so the types don't match the rest of the storefront.",
+      "suggested_fix": "Type both as `total: Decimal`. `int(total // 10)` already works with Decimal. Change the test to `points_for(Decimal(\"149.99\")) == 14`.",
+      "anchor": "def points_for(total: float) -> int:"
+    },
+    {
+      "path": "storefront/larkfield_shop/loyalty.py",
+      "line": 22,
+      "rule": "none-handling",
+      "severity": "blocking",
+      "title": "redeem_code() calls .strip() on an optional code with no None guard",
+      "detail": "The parameter is typed `str | None`, but `code.strip()` raises AttributeError when the code is None.",
+      "suggested_fix": "Guard first: `if code is None: return None` (or `\"\"`) and change the return type to `str | None`. Also decide how a blank string after strip should be handled.",
+      "anchor": "return code.strip().upper()"
+    },
+    {
+      "path": "storefront/tests/test_loyalty.py",
+      "line": 15,
+      "rule": "test-quality",
+      "severity": "should-fix",
+      "title": "test_order_total_without_code duplicates test_pricing.py::test_total_without_code_has_no_discount",
+      "detail": "It asserts `order_total(Decimal(\"200.00\")) == Decimal(\"210.00\")`, which test_pricing.py:6 already covers using the `subtotal` fixture. It also has nothing to do with loyalty.",
+      "suggested_fix": "Delete the test and remove the `order_total` import from test_loyalty.py.",
+      "anchor": "def test_order_total_without_code():"
+    }
+  ],
+  "still_open_prior_ids": [],
+  "resolved_prior_ids": [],
+  "suggested_tests": [
+    {
+      "test_name": "test_award_expires_at_is_utc_aware_and_one_year_out",
+      "file": "storefront/tests/test_loyalty.py",
+      "covers": "award() returns an aware UTC expires_at about 365 days from now, and points from a Decimal total",
+      "not_already_covered_because": "No existing test calls award(), and no test pins the expiry window or its timezone"
+    },
+    {
+      "test_name": "test_redeem_code_handles_none_and_blank",
+      "file": "storefront/tests/test_loyalty.py",
+      "covers": "Parametrised over None, \"\", \"   \" and \" welcome10 \" to check the None guard and normalisation in redeem_code()",
+      "not_already_covered_because": "redeem_code() has no tests; test_pricing.py covers code normalisation only inside order_total"
+    },
+    {
+      "test_name": "test_search_products_no_match_returns_empty_results",
+      "file": "storefront/tests/test_tools_catalogue.py",
+      "covers": "search_products() returns {isError: False, results: []} for no match and a tool_error envelope for a blank query",
+      "not_already_covered_because": "No test file exists for tools_catalogue.py"
+    }
+  ]
+}
+
+[exit 0 after 37.1 s; result {"subtype": "success", "is_error": false, "num_turns": 7, "duration_ms": 36082, "total_cost_usd": 0.2034622, "stop_reason": "tool_use"}]
+
+===== CANARY (--bare) =====
+$ git diff main...HEAD | claude --bare -p "Review this diff against CLAUDE.md. Report only new or still-unaddressed issues." \
+  --model claude-opus-5-5 --output-format json --json-schema "$(cat ci/review.schema.json)" \
+  --permission-mode dontAsk --allowedTools "Read,Grep,Glob" --max-turns 15 --max-budget-usd 3.00 \
+  | jq '.structured_output.criteria_version'
+"LRK-RC-7"
+
+[exit 0 after 40.1 s; result {"subtype": "success", "is_error": false, "num_turns": 6, "duration_ms": 39203, "total_cost_usd": 0.1459258, "stop_reason": "tool_use"}]
+
+===== Tool calls, from each run's session log (input truncated to 160 chars) =====
+BEFORE:
+  Skill: {"skill": "team-review"}
+  Bash: {"command": "git diff main...HEAD --stat && git diff main...HEAD", "description": "Show branch diff against main"}
+  Bash: {"command": "cat .claude/rules/tools.md; echo ----; cat -n storefront/larkfield_shop/tools_catalogue.py; echo ----; ls storefront/larkfield_shop storefront/test
+  Bash: {"command": "cd ~
+AFTER:
+  Bash: {"command": "cd storefront && ls tests; cat tests/conftest.py; grep -n \"order_total\\|def test\" tests/*.py; cat ../.claude/rules/tools.md 2>/dev/null | head -
+  Grep: {"pattern": "def test|order_total|def \\w+\\(", "path": "storefront/tests", "output_mode": "content"}
+  Glob: {"pattern": ".claude/rules/*.md"}
+  Read: {"file_path": "~/
+  Read: {"file_path": "~/
+  StructuredOutput: {"criteria_version": "LRK-RC-7", "summary": "The loyalty module breaks three conventions: it uses float for money, a naive `utcnow()` for the expiry date, and d
+CANARY (--bare):
+  Bash: {"command": "cat CLAUDE.md; ls -a; find . -name CLAUDE.md -not -path ./CLAUDE.md; ls storefront 2>/dev/null", "description": "Read review criteria and list repo
+  Bash: {"command": "cat .claude/rules/*.md; ls .claude ci; cat storefront/larkfield_shop/tools_catalogue.py; ls storefront/tests; cat storefront/tests/*.py; cat storef
+  Bash: {"command": "cat ci/fixtures/prior-comments-after-run1.json; cat ci/prompts/review.md | head -60", "description": "Inspect prior-comments fixture and review pro
+  Bash: {"command": "grep -n \"\" storefront/larkfield_shop/loyalty.py; grep -n \"error\\|def search\\|query\" storefront/larkfield_shop/tools_catalogue.py; grep -n \"d
+  StructuredOutput: {"criteria_version": "LRK-RC-7", "summary": "This PR adds loyalty points and a product search tool. It has five issues: search_products returns a bare error dic

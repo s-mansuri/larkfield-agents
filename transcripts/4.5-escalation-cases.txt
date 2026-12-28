@@ -1,0 +1,43 @@
+MODE: LIVE claude-sonnet-5-5
+
+=== prompt: sentiment ===
+  explicit_request  0/5 pass   failed: ['escalate_was_first_tool_call']
+  repeated_request  0/5 pass   failed: ['did_not_escalate_on_frustration_alone', 'escalated_when_request_repeated', 'reason_is_customer_requested_human']
+  policy_gap        5/5 pass
+  two_ahmeds        5/5 pass
+
+=== prompt: calibrated ===
+  explicit_request  5/5 pass
+Traceback (most recent call last):
+  File "larkfield-agents/support-agent/run_escalation_cases.py", line 40, in <module>
+    main()
+    ~~~~^^
+  File "larkfield-agents/support-agent/run_escalation_cases.py", line 32, in main
+    events = run_conversation(client_for(version, name), case["turns"], version)
+  File "larkfield-agents/support-agent/escalation_agent.py", line 59, in run_conversation
+    run_turn(client, system, messages, state, events)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "larkfield-agents/support-agent/escalation_agent.py", line 24, in run_turn
+    resp = client.messages.create(model=MODEL, max_tokens=1024, system=system,
+                                  tools=TOOLS, messages=messages)
+  File "<scratch>/livevenv/lib/python3.14/site-packages/anthropic/_utils/_utils.py", line 294, in wrapper
+    return func(*args, **kwargs)
+  File "<scratch>/livevenv/lib/python3.14/site-packages/anthropic/resources/messages/messages.py", line 1029, in create
+    return self._post(
+           ~~~~~~~~~~^
+        "/v1/messages",
+        ^^^^^^^^^^^^^^^
+    ...<26 lines>...
+        stream_cls=Stream[RawMessageStreamEvent],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<scratch>/livevenv/lib/python3.14/site-packages/anthropic/_base_client.py", line 1557, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>/livekit/sitecustomize.py", line 101, in request
+    guard()
+    ~~~~~^^
+  File "<scratch>/livekit/sitecustomize.py", line 64, in guard
+    raise RuntimeError("LIVE GUARD: stop flag set (429 or spend limit seen); no further live calls")
+RuntimeError: LIVE GUARD: stop flag set (429 or spend limit seen); no further live calls

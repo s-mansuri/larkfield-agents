@@ -1,0 +1,7 @@
+I want to add caching to product lookups in storefront/larkfield_shop/catalogue.py; each call to
+the merchandising system takes about 300 ms. I have not built caching for a retail catalogue
+before. Before you write any code, interview me with the AskUserQuestion tool about what I may not
+have considered: how and when cached entries become stale, what happens when the merchandising
+system is slow or down, and anything else that changes the design. Ask about the hard parts, not
+the obvious ones. When we have covered them, write the agreed design to SPEC-catalogue-cache.md
+and stop. Do not implement yet.

@@ -1,0 +1,125 @@
+
+===== Demo 6.5-C
+
+--- forced tool_choice on Opus 5.5 (check_tool_choice bypassed: the API's own answer)
+"BadRequestError: 400 Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'tool_choice: type \"tool\" and \"any\" are not supported for this model.'}, 'request_id': 'req_011CfxVCv61FCv9ajzFMFwWi'}"
+
+--- extract_auto_strict on Opus 5.5, inv-001
+{
+ "tool": "extract_invoice",
+ "supplier_name": "Gulf Lighting Trading LLC",
+ "invoice_number": "GLT-24811",
+ "invoice_date": "2026-09-14",
+ "currency": "AED",
+ "payment_terms": "net_30",
+ "subtotal": 9400.0,
+ "vat_amount": 470.0,
+ "stated_total": 9870.0,
+ "line_items": 2
+}
+
+--- extract_native on Haiku 5.5, inv-001
+{
+ "supplier_name": "GULF LIGHTING TRADING LLC",
+ "invoice_number": "GLT-24811",
+ "invoice_date": "2026-09-14",
+ "currency": "AED",
+ "payment_terms": "net_30",
+ "subtotal": 9400.0,
+ "vat_amount": 470.0,
+ "stated_total": 9870.0,
+ "line_items": 2
+}
+
+--- extract_parsed on Haiku 5.5, inv-001
+{
+ "supplier_name": "GULF LIGHTING TRADING LLC",
+ "invoice_number": "GLT-24811",
+ "invoice_date": "2026-09-14",
+ "currency": "AED",
+ "payment_terms": "net_30",
+ "subtotal": 9400.0,
+ "vat_amount": 470.0,
+ "stated_total": 9870.0,
+ "line_items": 2
+}
+
+===== Demo 6.4-C
+
+--- few_shot=False inv-002
+{
+ "supplier_name": "Noor Textiles Trading",
+ "invoice_number": "NT/2026/0931",
+ "invoice_date": "2026-09-21",
+ "currency": "AED",
+ "payment_terms": "other",
+ "subtotal": 4740.0,
+ "vat_amount": 237.0,
+ "stated_total": 4977.0,
+ "line_items": 2
+}
+
+--- few_shot=True inv-002
+{
+ "supplier_name": "Noor Textiles Trading",
+ "invoice_number": "NT/2026/0931",
+ "invoice_date": "2026-09-21",
+ "currency": "AED",
+ "payment_terms": "other",
+ "subtotal": 4740.0,
+ "vat_amount": 237.0,
+ "stated_total": 4977.0,
+ "line_items": 2
+}
+
+--- few_shot=False inv-005
+{
+ "supplier_name": "DESERT ROSE HOME DECOR TRADING",
+ "invoice_number": "DR-0456",
+ "invoice_date": "2026-09-03",
+ "currency": "AED",
+ "payment_terms": "other",
+ "subtotal": 1500.0,
+ "vat_amount": 75.0,
+ "stated_total": 1575.0,
+ "line_items": 2
+}
+
+--- few_shot=True inv-005
+{
+ "supplier_name": "Desert Rose Home Decor Trading",
+ "invoice_number": "DR-0456",
+ "invoice_date": "2026-09-03",
+ "currency": "AED",
+ "payment_terms": "other",
+ "subtotal": 1500.0,
+ "vat_amount": 75.0,
+ "stated_total": 1575.0,
+ "line_items": 2
+}
+
+--- few_shot=False inv-008
+{
+ "supplier_name": "Oasis Kitchenware Supplies",
+ "invoice_number": "OKS-3390",
+ "invoice_date": "2026-09-29",
+ "currency": "AED",
+ "payment_terms": "net_60",
+ "subtotal": 4632.0,
+ "vat_amount": 231.6,
+ "stated_total": 4863.6,
+ "line_items": 2
+}
+
+--- few_shot=True inv-008
+{
+ "supplier_name": "Oasis Kitchenware Supplies",
+ "invoice_number": "OKS-3390",
+ "invoice_date": "2026-09-29",
+ "currency": "AED",
+ "payment_terms": "net_60",
+ "subtotal": 4632.0,
+ "vat_amount": 231.6,
+ "stated_total": 4863.6,
+ "line_items": 2
+}

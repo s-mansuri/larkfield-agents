@@ -1,0 +1,546 @@
+# Lesson 55, slide activation (re-capture on the current build; the 2.1.280 capture is kept beside this file as .v2.1.280)
+# Captured 2026-10-15 17:54-17:58 UTC (21:54-21:58 Dubai) by capture agent cc3, hidden pseudo-terminal (pty + pyte, 120x70), ANSI stripped.
+# Claude Code 2.1.300 (claude --version). Model: claude-sonnet-5-5. claude --model claude-sonnet-5-5 --setting-sources project,local,
+#   in 2.1.300's default AUTO permission mode (every call was a Read; no prompt appeared).
+# Session 1: root-only rule (demos/5.4/tools-root-only.md) installed. Session 2: committed **/tools_*.py rule restored.
+# Greyed text in the input box after each answer is Claude Code's prompt suggestion, not typed input.
+# Observed: in BOTH sessions Claude read .claude/rules/tools.md itself with the Read tool ("Read 2 files"), because the
+#   project CLAUDE.md names it. No "Loaded .claude/rules/tools.md" line and no path_glob_match row for tools.md appeared
+#   in either session. testing.md loaded on the test file (Loaded line + log row); pricing.py loaded nothing.
+# Cost (from /usage): session 1 $0.0357, session 2 $0.0773.
+
+===== SCREEN: root-only rule installed (17:55:04Z) =====
+larkfield-agents $ cp demos/5.4/tools-root-only.md .claude/rules/tools.md && head -4 .claude/rules/tools.md
+---
+paths:
+  - "tools_*.py"
+---
+larkfield-agents $ python3 .claude/hooks/log_instructions.py --clear
+larkfield-agents $
+
+===== SCREEN: session 1 (root-only rule): answer (17:56:10Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+▎ Auto mode is now Claude Code's default permission mode.
+▎ Auto mode lets Claude handle permission prompts automatically. Claude checks each tool call for risky actions and
+▎ prompt injection before executing, runs the ones it assesses as lower-risk, and blocks the rest.
+▎ https://code.claude.com/docs/en/permission-modes
+
+❯ Read storefront/larkfield_shop/tools_catalogue.py and tell me whether get_product follows our tool conventions.
+
+  Read 2 files
+
+⏺ No, get_product mostly follows the conventions but breaks one.
+
+  Violation: tools_catalogue.py:23
+  return {"error": "product not found"}
+  This is the bare {"error": ...} dict that .claude/rules/tools.md prohibits. It is also the tool-error-envelope
+  criterion in LRK-RC-7. A caller checking isError gets no signal on this path. The key is missing, so the result is
+  neither isError: True nor isError: False.
+
+  Suggested fix:
+  return tool_error("not_found", f"no product with sku {sku.strip().upper()!r}", retryable=False)
+  Use whichever category name the other tools use for a missing record. I haven't checked for one, and not_found is my
+  guess.
+
+  What conforms
+  - It returns a dict on every path.
+  - The blank or None SKU guard on line 19 returns a proper tool_error("validation", ..., retryable=False). That also
+    covers the none-handling criterion.
+  - The success path returns {"isError": False, **product}.
+  - tool_error produces the envelope fields isError, errorCategory, isRetryable and message.
+
+  Other observations (not violations)
+  - price is stored as a string ("149.99"). That is consistent with the money-is-Decimal-not-float convention, so it is
+    fine as long as consumers parse it with Decimal.
+  - tool_error is defined locally in this file. If other tools_*.py files define their own copies, they could drift. I
+    only read this file and haven't checked.
+
+  I haven't changed anything. I can apply the line 23 fix if you want it.
+
+✻ Baked for 22s · done 21:56
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ apply the fix on line 23
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: /usage (session 1) (17:56:24Z) =====
+
+✻ Baked for 22s · done 21:56
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0357
+   Total duration (API):  13s
+   Total duration (wall): 1m 12s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+       claude-haiku-5-5:  1.2k input, 25 output, 0 cache read, 0 cache write ($0.0001)
+      claude-sonnet-5-5:  510 input, 782 output, 59.0k cache read, 8.3k cache write ($0.0356)
+   Prompt cache (main):   2 requests · 82% of input tokens from cache · no misses · warm (5m TTL, last activity 20s
+   ago)
+
+   Esc to cancel
+
+===== SCREEN: log after session 1 (17:56:35Z) =====
+time (UTC)           scope    reason           file  [trigger]
+2026-10-15T17:55:29Z Project  session_start    ./CLAUDE.md
+larkfield-agents $
+
+===== SCREEN: committed rule restored (17:56:46Z) =====
+time (UTC)           scope    reason           file  [trigger]
+2026-10-15T17:55:29Z Project  session_start    ./CLAUDE.md
+larkfield-agents $ git checkout .claude/rules/tools.md && head -5 .claude/rules/tools.md
+Updated 1 path from the index
+---
+paths:
+  - "**/tools_*.py"
+  - "**/mock_tools.py"
+---
+larkfield-agents $ python3 .claude/hooks/log_instructions.py --clear
+larkfield-agents $
+
+===== SCREEN: session 2 (**/ rule): answer (17:57:15Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ Read storefront/larkfield_shop/tools_catalogue.py and tell me whether get_product follows our tool conventions.
+
+  Read 2 files
+
+⏺ No, get_product doesn't fully follow the conventions. The blank-SKU path is fine, but the not-found path breaks two
+  rules in .claude/rules/tools.md.
+
+  **Violation: storefront/larkfield_shop/tools_catalogue.py:23**
+  return {"error": "product not found"}
+  - Bare error dict. The rules say never to return a bare {"error": ...} dict. This is the tool-error-envelope criterion
+    (LRK-RC-7, #1). The result has no isError, errorCategory or isRetryable, so retry logic can't branch on isRetryable
+    and has to read the message text. The rules forbid that.
+  - "No match" treated as an error. The rules say "No match" is a valid empty result: isError: False with an empty
+    payload. It is not a failure.
+
+  Suggested fix: return an empty, non-error result for an unknown SKU. For example:
+  if product is None:
+      return {"isError": False, "product": None}
+  The rules don't define the empty-payload shape, so check what the support agent expects. Note that the success path
+  spreads the product fields at the top level, so the shapes would differ. If you want an unknown SKU to be an error,
+  use tool_error("business", "product not found", retryable=False). That contradicts the "no match" rule, so I'd go with
+  the empty result.
+
+  What conforms:
+  - Line 19-20: a blank or None SKU returns tool_error("validation", ..., retryable=False), which is the correct
+    envelope and category.
+  - Line 24: success returns a dict with isError: False.
+  - tool_error matches the envelope fields, and the function always returns a dict.
+
+  Nit: tool_error is defined locally in this file. Check whether another tool file already has a shared copy, so the
+  envelope can't drift. I haven't checked.
+
+  I haven't changed anything. I can apply the fix if you tell me which not-found shape you want.
+
+✻ Crunched for 8s · done 21:57
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ Apply the fix with the empty result
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: test file read (17:57:37Z) =====
+  return {"error": "product not found"}
+  - Bare error dict. The rules say never to return a bare {"error": ...} dict. This is the tool-error-envelope criterion
+    (LRK-RC-7, #1). The result has no isError, errorCategory or isRetryable, so retry logic can't branch on isRetryable
+    and has to read the message text. The rules forbid that.
+  - "No match" treated as an error. The rules say "No match" is a valid empty result: isError: False with an empty
+    payload. It is not a failure.
+
+  Suggested fix: return an empty, non-error result for an unknown SKU. For example:
+  if product is None:
+      return {"isError": False, "product": None}
+  The rules don't define the empty-payload shape, so check what the support agent expects. Note that the success path
+  spreads the product fields at the top level, so the shapes would differ. If you want an unknown SKU to be an error,
+  use tool_error("business", "product not found", retryable=False). That contradicts the "no match" rule, so I'd go with
+  the empty result.
+
+  What conforms:
+  - Line 19-20: a blank or None SKU returns tool_error("validation", ..., retryable=False), which is the correct
+    envelope and category.
+  - Line 24: success returns a dict with isError: False.
+  - tool_error matches the envelope fields, and the function always returns a dict.
+
+  Nit: tool_error is defined locally in this file. Check whether another tool file already has a shared copy, so the
+  envelope can't drift. I haven't checked.
+
+  I haven't changed anything. I can apply the fix if you tell me which not-found shape you want.
+
+✻ Crunched for 8s · done 21:57
+
+❯ Read storefront/tests/test_pricing.py.
+
+  Read 1 file
+  ⎿  Loaded .claude/rules/testing.md
+
+⏺ I read storefront/tests/test_pricing.py. It has four tests, all on order_total and all using the subtotal fixture. I
+  haven't opened pricing.py or conftest.py.
+
+  ┌─────────────────────────────────────────────┬────────────────────────────┐
+  │                    Test                     │            Pins            │
+  ├─────────────────────────────────────────────┼────────────────────────────┤
+  │ test_total_without_code_has_no_discount     │ No code gives 210.00       │
+  ├─────────────────────────────────────────────┼────────────────────────────┤
+  │ test_welcome10_takes_ten_percent_before_vat │ WELCOME10 gives 189.00     │
+  ├─────────────────────────────────────────────┼────────────────────────────┤
+  │ test_code_is_case_and_space_insensitive     │ " welcome10 " gives 189.00 │
+  ├─────────────────────────────────────────────┼────────────────────────────┤
+  │ test_unknown_code_gives_no_discount         │ "NOPE" gives 210.00        │
+  └─────────────────────────────────────────────┴────────────────────────────┘
+
+  Against the testing standards:
+  - Style: the tests use plain assert, one behaviour each, descriptive names and Decimal amounts. They reuse the
+    subtotal fixture. That matches CLAUDE.md and .claude/rules/testing.md.
+  - Value: each test pins a total a customer sees, so none of them just restates the implementation.
+  - Parametrisation: nothing needs it. The four tests cover different behaviours, not the same behaviour with different
+    data.
+
+  Gaps: CLAUDE.md says to cover nulls and blanks first. The only "no code" case is the default argument, which is
+  probably None. These cases are untested:
+  - An empty code ("") and a whitespace-only code ("   "). They should probably give no discount, like an unknown code.
+  - An explicit code=None, if it differs from omitting the argument.
+  - Rounding to fils with ROUND_HALF_UP. The 210.00 and 189.00 subtotals divide evenly, so they never exercise it.
+
+  If you want me to add the blank-code cases, I'd write them as one parametrised test with a reason comment on each
+  case. First I'd read pricing.py and conftest.py to confirm the behaviour and avoid duplicating anything.
+
+✻ Worked for 9s · done 21:57
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ add the blank-code tests
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: pricing.py read (17:57:55Z) =====
+⏺ I read storefront/tests/test_pricing.py. It has four tests, all on order_total and all using the subtotal fixture. I
+  haven't opened pricing.py or conftest.py.
+
+  ┌─────────────────────────────────────────────┬────────────────────────────┐
+  │                    Test                     │            Pins            │
+  ├─────────────────────────────────────────────┼────────────────────────────┤
+  │ test_total_without_code_has_no_discount     │ No code gives 210.00       │
+  ├─────────────────────────────────────────────┼────────────────────────────┤
+  │ test_welcome10_takes_ten_percent_before_vat │ WELCOME10 gives 189.00     │
+  ├─────────────────────────────────────────────┼────────────────────────────┤
+  │ test_code_is_case_and_space_insensitive     │ " welcome10 " gives 189.00 │
+  ├─────────────────────────────────────────────┼────────────────────────────┤
+  │ test_unknown_code_gives_no_discount         │ "NOPE" gives 210.00        │
+  └─────────────────────────────────────────────┴────────────────────────────┘
+
+  Against the testing standards:
+  - Style: the tests use plain assert, one behaviour each, descriptive names and Decimal amounts. They reuse the
+    subtotal fixture. That matches CLAUDE.md and .claude/rules/testing.md.
+  - Value: each test pins a total a customer sees, so none of them just restates the implementation.
+  - Parametrisation: nothing needs it. The four tests cover different behaviours, not the same behaviour with different
+    data.
+
+  Gaps: CLAUDE.md says to cover nulls and blanks first. The only "no code" case is the default argument, which is
+  probably None. These cases are untested:
+  - An empty code ("") and a whitespace-only code ("   "). They should probably give no discount, like an unknown code.
+  - An explicit code=None, if it differs from omitting the argument.
+  - Rounding to fils with ROUND_HALF_UP. The 210.00 and 189.00 subtotals divide evenly, so they never exercise it.
+
+  If you want me to add the blank-code cases, I'd write them as one parametrised test with a reason comment on each
+  case. First I'd read pricing.py and conftest.py to confirm the behaviour and avoid duplicating anything.
+
+✻ Worked for 9s · done 21:57
+
+❯ Read storefront/larkfield_shop/pricing.py.
+
+  Read 1 file
+
+⏺ pricing.py has a bug: order_total(subtotal) crashes when no code is given.
+
+  Bug: storefront/larkfield_shop/pricing.py:16 (none-handling, LRK-RC-7 #4)
+  rate = DISCOUNT_CODES.get(code.strip().upper(), Decimal("0"))
+  - code is typed str | None, and order_total defaults it to None. The None case reaches code.strip() unguarded and
+    raises AttributeError.
+  - The docstring says missing codes give no discount, so the code doesn't do what it documents.
+  - This also means test_total_without_code_has_no_discount should fail today, because it calls order_total(subtotal). I
+    haven't run the tests, so that's from reading the code only.
+
+  Suggested fix:
+  rate = DISCOUNT_CODES.get((code or "").strip().upper(), Decimal("0"))
+  This also covers "" and whitespace-only codes, which already work. They normalise to "" and miss the lookup.
+
+  What conforms:
+  - Money is Decimal throughout, with no floats.
+  - Rounding to fils with ROUND_HALF_UP happens once, at the edge in order_total.
+  - Discount is applied before VAT, as documented.
+
+  Test gaps:
+  - EID15 (15%) has no test. It's a marketing-maintained code that customers use, so it's worth a case.
+  - Rounding is still unexercised by the existing tests. A subtotal like Decimal("10.10") would be a useful test: with
+    WELCOME10, 10.10 × 0.9 × 1.05 = 9.5445, which rounds to 9.54.
+
+  I haven't changed anything. I can run the suite to confirm the failure, apply the one-line fix, and add parametrised
+  tests for the blank codes, EID15 and rounding.
+
+✻ Churned for 9s · done 21:57
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ run the tests to confirm the failure
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== SCREEN: /usage (session 2) (17:58:03Z) =====
+
+✻ Churned for 9s · done 21:57
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0773
+   Total duration (API):  32s
+   Total duration (wall): 1m 13s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+       claude-haiku-5-5:  1.2k input, 25 output, 0 cache read, 0 cache write ($0.0001)
+      claude-sonnet-5-5:  1.5k input, 2.8k output, 207.1k cache read, 10.0k cache write ($0.0772)
+   Prompt cache (main):   6 requests · 95% of input tokens from cache · no misses · warm (5m TTL, last activity 12s
+   ago)
+
+   Esc to cancel
+
+===== SCREEN: log after session 2 (17:58:14Z) =====
+time (UTC)           scope    reason           file  [trigger]
+2026-10-15T17:56:52Z Project  session_start    ./CLAUDE.md
+2026-10-15T17:57:24Z Project  path_glob_match  ./.claude/rules/testing.md  [./storefront/tests/test_pricing.py]
+larkfield-agents $
+
+===== SESSION LOG (tool calls and messages from Claude Code's own session JSONL; tool results trimmed) =====
+--- session log c79c87a3-91a4-4b85-8804-7aa36b51c036.jsonl
+USER Read storefront/larkfield_shop/tools_catalogue.py and tell me whether get_product follows our tool conventions.
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/tools_catalogue.py"}
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m5/larkfield-agents/.claude/rules/tools.md"}
+TOOL_RESULT 1	---
+      2	paths:
+      3	  - "tools_*.py"
+      4	---
+      5	# Tool and error conventions
+      6	
+      7	- Every tool returns a dict. Failures use the `tool_error(category, message, retryable)` envelope.
+      8	- Never return a bare `{"error": ...}` dict.
+      9	
+TOOL_RESULT 1	"""Catalogue lookup tool for the support agent.
+      2	
+      3	get_product(sku) returns the catalogue record for one SKU. SKUs are matched case-insensitively
+      4	after trimming whitespace. CATALOGUE holds the product records keyed by SKU; catalogue.py
+      5	reads the same records for the storefront pages.
+      6	"""
+      7	
+      8	CATALOGUE = {
+      9	    "BK-001": {"sku": "BK-001", "name": "Wireless Headphones", "price": "149.99", "in_stock": True},
+      10	    "LT-900": {"sku": 
+ASSISTANT **No, `get_product` mostly follows the conventions but breaks one.**
+
+**Violation: `tools_catalogue.py:23`**
+```python
+return {"error": "product not found"}
+```
+This is the bare `{"error": ...}` dict that `.claude/rules/tools.md` prohibits. It is also the `tool-error-envelope` criterion in LRK-RC-7. A caller checking `isError` gets no signal on this path. The key is missing, so the result is neither `isError: True` nor `isError: False`.
+
+Suggested fix:
+```python
+return tool_error("not_found", f"no product with sku {sku.strip().upper()!r}", retryable=False)
+```
+Use whichever category name the other tools use for a missing record. I haven't checked for one, and `not_found` is my guess.
+
+**What conforms**
+- It returns a dict on every path.
+- The blank or `None` SKU guard on line 19 returns a proper `tool_error("validation", ..., retryable=False)`. That also covers the `none-handling` criterion.
+- The success path returns `{"isError": False, **product}`.
+- `tool_error` produces the envelope fields `isError`, `errorCategory`, `isRetryable` and `message`.
+
+**Other observations (not violations)**
+- `price` is stored as a string (`"149.99"`). That is consistent with the money-is-`Decimal`-not-`float` convention, so it is fine as long as consumers parse it with `Decimal`.
+- `tool_error` is defined locally in this file. If other `tools_*.py` files define their own copies, they could drift. I only read this file and haven't checked.
+
+I haven't changed anything. I can apply the line 23 fix if you want it.
+--- session log 21bdf609-840a-4c36-bb5c-e1801987c855.jsonl
+USER Read storefront/larkfield_shop/tools_catalogue.py and tell me whether get_product follows our tool conventions.
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/tools_catalogue.py"}
+TOOL_RESULT 1	"""Catalogue lookup tool for the support agent.
+      2	
+      3	get_product(sku) returns the catalogue record for one SKU. SKUs are matched case-insensitively
+      4	after trimming whitespace. CATALOGUE holds the product records keyed by SKU; catalogue.py
+      5	reads the same records for the storefront pages.
+      6	"""
+      7	
+      8	CATALOGUE = {
+      9	    "BK-001": {"sku": "BK-001", "name": "Wireless Headphones", "price": "149.99", "in_stock": True},
+      10	    "LT-900": {"sku": 
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m5/larkfield-agents/.claude/rules/tools.md"}
+TOOL_RESULT 1	---
+      2	paths:
+      3	  - "**/tools_*.py"
+      4	  - "**/mock_tools.py"
+      5	---
+      6	# Tool and error conventions (loads only when Claude reads, writes or edits a tool file)
+      7	
+      8	- Every tool returns a dict. Failures use the `tool_error(category, message, retryable)` envelope:
+      9	  `isError`, `errorCategory` (transient | validation | business | permission), `isRetryable`, `message`.
+      10	- Never return a bare `{"error": ...}` dict.
+      11	- "No match" is a v
+ASSISTANT **No, `get_product` doesn't fully follow the conventions.** The blank-SKU path is fine, but the not-found path breaks two rules in `.claude/rules/tools.md`.
+
+**Violation: `storefront/larkfield_shop/tools_catalogue.py:23**`
+```python
+return {"error": "product not found"}
+```
+- **Bare error dict.** The rules say never to return a bare `{"error": ...}` dict. This is the `tool-error-envelope` criterion (LRK-RC-7, #1). The result has no `isError`, `errorCategory` or `isRetryable`, so retry logic can't branch on `isRetryable` and has to read the message text. The rules forbid that.
+- **"No match" treated as an error.** The rules say "No match" is a valid empty result: `isError: False` with an empty payload. It is not a failure.
+
+**Suggested fix:** return an empty, non-error result for an unknown SKU. For example:
+```python
+if product is None:
+    return {"isError": False, "product": None}
+```
+The rules don't define the empty-payload shape, so check what the support agent expects. Note that the success path spreads the product fields at the top level, so the shapes would differ. If you want an unknown SKU to be an error, use `tool_error("business", "product not found", retryable=False)`. That contradicts the "no match" rule, so I'd go with the empty result.
+
+**What conforms:**
+- Line 19-20: a blank or `None` SKU returns `tool_error("validation", ..., retryable=False)`, which is the correct envelope and category.
+- Line 24: success returns a dict with `isError: False`.
+- `tool_error` matches the envelope fields, and the function always returns a dict.
+
+**Nit:** `tool_error` is defined locally in this file. Check whether another tool file already has a shared copy, so the envelope can't drift. I haven't checked.
+
+I haven't changed anything. I can apply the fix if you tell me which not-found shape you want.
+USER Read storefront/tests/test_pricing.py.
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/tests/test_pricing.py"}
+TOOL_RESULT 1	from decimal import Decimal
+      2	
+      3	from larkfield_shop.pricing import order_total
+      4	
+      5	
+      6	def test_total_without_code_has_no_discount(subtotal):
+      7	    assert order_total(subtotal) == Decimal("210.00")
+      8	
+      9	
+      10	def test_welcome10_takes_ten_percent_before_vat(subtotal):
+      11	    assert order_total(subtotal, "WELCOME10") == Decimal("189.00")
+      12	
+      13	
+      14	def test_code_is_case_and_space_insensitive(subtotal):
+      15	    asse
+ASSISTANT I read `storefront/tests/test_pricing.py`. It has four tests, all on `order_total` and all using the `subtotal` fixture. I haven't opened `pricing.py` or `conftest.py`.
+
+| Test | Pins |
+|---|---|
+| `test_total_without_code_has_no_discount` | No code gives 210.00 |
+| `test_welcome10_takes_ten_percent_before_vat` | `WELCOME10` gives 189.00 |
+| `test_code_is_case_and_space_insensitive` | `" welcome10 "` gives 189.00 |
+| `test_unknown_code_gives_no_discount` | `"NOPE"` gives 210.00 |
+
+**Against the testing standards:**
+- **Style:** the tests use plain `assert`, one behaviour each, descriptive names and `Decimal` amounts. They reuse the `subtotal` fixture. That matches CLAUDE.md and `.claude/rules/testing.md`.
+- **Value:** each test pins a total a customer sees, so none of them just restates the implementation.
+- **Parametrisation:** nothing needs it. The four tests cover different behaviours, not the same behaviour with different data.
+
+**Gaps:** CLAUDE.md says to cover nulls and blanks first. The only "no code" case is the default argument, which is probably `None`. These cases are untested:
+- An empty code (`""`) and a whitespace-only code (`"   "`). They should probably give no discount, like an unknown code.
+- An explicit `code=None`, if it differs from omitting the argument.
+- Rounding to fils with `ROUND_HALF_UP`. The 210.00 and 189.00 subtotals divide evenly, so they never exercise it.
+
+If you want me to add the blank-code cases, I'd write them as one parametrised test with a reason comment on each case. First I'd read `pricing.py` and `conftest.py` to confirm the behaviour and avoid duplicating anything.
+USER Read storefront/larkfield_shop/pricing.py.
+TOOL_USE Read {"file_path": "/private/tmp/cc3/h-m5/larkfield-agents/storefront/larkfield_shop/pricing.py"}
+TOOL_RESULT 1	"""Order pricing: discount codes, UAE VAT and rounding.
+      2	
+      3	Discount codes are looked up case-insensitively after trimming whitespace. VAT is applied to the
+      4	discounted subtotal, and the total is rounded to fils (2 dp, half-up) as the last step.
+      5	Codes and rates are maintained by the marketing team in DISCOUNT_CODES.
+      6	"""
+      7	
+      8	from decimal import ROUND_HALF_UP, Decimal
+      9	
+      10	VAT_RATE = Decimal("0.05")  # UAE VAT
+      11	DISCOUNT_CODES 
+ASSISTANT `pricing.py` has a bug: `order_total(subtotal)` crashes when no code is given.
+
+**Bug: `storefront/larkfield_shop/pricing.py:16`** (`none-handling`, LRK-RC-7 #4)
+```python
+rate = DISCOUNT_CODES.get(code.strip().upper(), Decimal("0"))
+```
+- `code` is typed `str | None`, and `order_total` defaults it to `None`. The `None` case reaches `code.strip()` unguarded and raises `AttributeError`.
+- The docstring says missing codes give no discount, so the code doesn't do what it documents.
+- This also means `test_total_without_code_has_no_discount` should fail today, because it calls `order_total(subtotal)`. I haven't run the tests, so that's from reading the code only.
+
+**Suggested fix:**
+```python
+rate = DISCOUNT_CODES.get((code or "").strip().upper(), Decimal("0"))
+```
+This also covers `""` and whitespace-only codes, which already work. They normalise to `""` and miss the lookup.
+
+**What conforms:**
+- Money is `Decimal` throughout, with no floats.
+- Rounding to fils with `ROUND_HALF_UP` happens once, at the edge in `order_total`.
+- Discount is applied before VAT, as documented.
+
+**Test gaps:**
+- `EID15` (15%) has no test. It's a marketing-maintained code that customers use, so it's worth a case.
+- Rounding is still unexercised by the existing tests. A subtotal like `Decimal("10.10")` would be a useful test: with `WELCOME10`, 10.10 × 0.9 × 1.05 = 9.5445, which rounds to 9.54.
+
+I haven't changed anything. I can run the suite to confirm the failure, apply the one-line fix, and add parametrised tests for the blank codes, `EID15` and rounding.

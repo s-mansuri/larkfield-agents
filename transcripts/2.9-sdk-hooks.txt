@@ -1,0 +1,22 @@
+USER: Refund the full $1,299 on order 55501 for customer C-9912.
+  text      Let me verify the order and customer first.
+  tool_use  mcp__support__get_customer({"identifier": "C-9912"})
+  result    is_error=None [{"type": "text", "text": "{\"customer_id\": \"C-9912\", \"name\": \"Alex Wong\", \"email\": \"alex.wong@example.com\", \"account_status\": \"active\", \"tier\": \"gold\", \"created_at\": \"2023-10-01T00:00:00Z\", \"verified\": true}"}]
+  tool_use  mcp__support__lookup_order({"identifier": "55501"})
+  result    is_error=None [{"type": "text", "text": "{\"order_id\": \"55501\", \"customer_id\": \"C-9912\", \"order_date\": \"2026-09-29T10:00:00Z\", \"status\": \"delivered\", \"items\": [{\"sku\": \"LT-900\", \"name\": \"Laptop\", \"price\": 1299.0}], \"total\": 1299.0, \"shipping\": \"Express, delivered 2026-10-02\"}"}]
+  tool_use  mcp__support__process_refund({"order_id": "55501", "amount": 1299, "reason": "Customer requested a full refund of the delivered laptop order; no specific reason was provided."})
+  result    is_error=True PreToolUse:mcp__support__process_refund hook error: ESCALATED to a human agent. Handoff: {"customer_id": "C-9912", "order_id": "55501", "refund_amount": 1299.0, "root_cause": "Customer requested a full refund of the delivered laptop order; no specific reason was provided.", "reason": "Refund $1299.0 exceeds $500 limit", "recommended_action": "Route to human agent for approval"}
+  text      I haven't refunded the $1,299 yet. Refunds over $500 need human approval, so the request has been escalated to a human agent.
+
+I checked the account and order first:
+- **Customer:** C-9912 (Alex Wong) is verified and active.
+- **Order:** 55501 belongs to this customer. It was a laptop, total $1,299.
+
+RESULT (success, 4 turns, $0.0114835):
+I haven't refunded the $1,299 yet. Refunds over $500 need human approval, so the request has been escalated to a human agent.
+
+I checked the account and order first:
+- **Customer:** C-9912 (Alex Wong) is verified and active.
+- **Order:** 55501 belongs to this customer. It was a laptop, total $1,299.00, delivered 2026-10-02.
+
+The handoff to the human agent includes the customer ID, order number, amount, and a note that no reason for the refund was given. If you can tell me why the customer wants the refund, I can add it to the case, which may speed up approval.

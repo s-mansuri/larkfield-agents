@@ -1,0 +1,22 @@
+**larkfield_billing/orders_db.py:6** · critical · security
+The customer email is put into the SQL string with an f-string. An email such as `x' OR '1'='1` would return every customer's orders, so this is a SQL injection hole.
+Fix: Use a parameterized query: conn.execute("SELECT id, status, total_fils FROM orders WHERE email = ?", (customer_email,)).fetchall() 
+
+**larkfield_billing/checkout.py:14** · critical · correctness
+The function and its docstring say the result is in AED, but every part of the sum is in fils. The value returned is 100 times the AED amount, so a caller that charges it as AED overcharges the customer 100-fold.
+Fix: Either return the fils total and rename the function to order_total_fils with a matching docstring, or convert explicitly (e.g. return Decimal(total) / 100) and keep the AED contract. 
+
+**larkfield_billing/customers.py:19** · major · correctness
+find_customer returns None for guest checkouts, and its docstring says callers must handle that. loyalty_discount indexes row['tier'] without checking, so it raises TypeError for any guest.
+Fix: Add `if row is None: return 0.0` before the lookup. 
+
+**larkfield_billing/shipping.py:12** · major · documentation
+The docstring says the function returns 0 for countries that are not listed, but the dict lookup raises KeyError. That also makes checkout fail for those countries.
+Fix: Make the code match the doc with `return SHIPPING_RATES_FILS.get(country_code, 0)`, or update the docstring to say it raises KeyError if that is the intended behaviour. 
+
+**larkfield_billing/export.py:7** · major · resource
+The file is opened but never closed. This leaks the handle, and buffered rows may never reach disk before finance reads the export.
+Fix: Use `with open(path, "w", newline="") as handle:` around the writer code. 
+
+precision 1.00  recall 0.83  false positives []  actionable 0.60
+missed: P4

@@ -1,0 +1,2 @@
+In storefront/larkfield_shop/migrate_customers.py, normalise phone numbers to international
+format, convert created_at to ISO, and de-duplicate customers by email.

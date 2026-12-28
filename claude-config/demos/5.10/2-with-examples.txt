@@ -1,0 +1,9 @@
+The phone normalisation in storefront/larkfield_shop/migrate_customers.py is being read
+differently from what we need. Here is the transformation as input -> output pairs:
+
+  "050 123 4567"   -> "+971501234567"   (UAE local mobile: drop the leading 0, add +971)
+  "00971501234567" -> "+971501234567"   (00 is the international prefix, not part of the number)
+  None or ""       -> None              (missing stays missing; never "+971" on its own)
+
+Numbers that already start with + keep their own country code; only spaces and dashes go.
+Change normalise_phone only, then run: python -m pytest -q tests/test_migrate_customers.py -k "e164 or missing_phone"

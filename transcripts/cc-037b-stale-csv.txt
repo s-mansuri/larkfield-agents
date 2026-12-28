@@ -1,0 +1,806 @@
+# Capture: lesson 37 (3.10) stale CSV vs the larkfield-orders MCP server, then the read-only default
+# Re-capture on the current build; the 2.1.280 capture is kept beside this file as .v2.1.280.
+# Claude Code 2.1.300 (claude --version), model claude-sonnet-5-5, API key billing, fresh CLAUDE_CONFIG_DIR, default setting sources
+# Captured 2026-10-15 17:25-17:29 UTC (21:25-21:29 Dubai) by capture agent cc3 in a hidden pseudo-terminal (pty + pyte, 120x100)
+# Folder: ~/larkfield-agents (mcp-server/ only, no support-agent/), root .mcp.json copied from mcp-server/.mcp.json
+#   (carries LARKFIELD_DESCRIPTIONS), approvals reset. GITHUB_TOKEN unset: github was deselected in the dialog, only larkfield-orders enabled.
+# Permission mode: 2.1.300 starts in AUTO mode by default, so each session was started with --permission-mode manual,
+#   keeping any search command visible as a prompt, as the script asks. Every tool prompt was answered "1. Yes".
+# Costs by /usage: minimal 0.0232 + full 0.0374 + read-write 0.0352.
+
+===== SCREEN: setup (17:26:01Z) =====
+larkfield-agents $ cp mcp-server/.mcp.json .mcp.json && claude mcp reset-project-choices
+Project-scoped (.mcp.json) server approvals and rejections stored for this project have been reset.
+You will be prompted for approval next time you start Claude Code.
+larkfield-agents $
+
+===== SCREEN: approval dialog (17:26:23Z) =====
+larkfield-agents $ LARKFIELD_DESCRIPTIONS=minimal claude --permission-mode manual --model claude-sonnet-5-5
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  2 new MCP servers found in this project
+  Select any you wish to enable.
+
+  MCP servers may execute code or access system resources. All tool calls require approval. Learn more in the MCP
+  documentation.
+
+  ❯ [✔] larkfield-orders
+    [✔] github
+       Enable selected
+ Space to select · Esc to reject all
+
+===== SCREEN: only larkfield-orders selected (17:26:33Z) =====
+larkfield-agents $ LARKFIELD_DESCRIPTIONS=minimal claude --permission-mode manual --model claude-sonnet-5-5
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  2 new MCP servers found in this project
+  Select any you wish to enable.
+
+  MCP servers may execute code or access system resources. All tool calls require approval. Learn more in the MCP
+  documentation.
+
+    [✔] larkfield-orders
+    [ ] github
+  ❯    Enable selected
+ Space to select · Esc to reject all
+
+===== SCREEN: permission prompt 1 (17:26:49Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ What's the current status of order 55501?
+
+  Calling larkfield-orders…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Tool use
+ larkfield-orders — Lookup Order Tool: (MCP)
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ order_id: "55501"
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ About the larkfield-orders — Lookup Order Tool:
+ │ Look up an order.
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for larkfield-orders — Lookup Order commands in ~/larkfield-agents
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: minimal: answer (17:26:56Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ What's the current status of order 55501?
+
+  Called larkfield-orders
+
+⏺ Order 55501 has been delivered.
+
+  - Delivered on: 2026-10-02
+  - Customer: C-9912
+  - Items: 1 × Laptop (SKU LT-900), $1,299
+  - Total: $1,299 USD
+
+✻ Cooked for 5s · done 21:26
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ Show me the other orders for customer C-9912
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: /usage (minimal session) (17:27:08Z) =====
+
+✻ Cooked for 5s · done 21:26
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0232
+   Total duration (API):  7s
+   Total duration (wall): 57s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+       claude-haiku-5-5:  1.2k input, 16 output, 0 cache read, 0 cache write ($0.0001)
+      claude-sonnet-5-5:  512 input, 258 output, 79.0k cache read, 4.6k cache write ($0.0231)
+   Prompt cache (main):   3 requests · 93% of input tokens from cache · no misses · warm (5m TTL, last activity 16s
+   ago)
+
+   Esc to cancel
+
+===== SCREEN: permission prompt 1 (17:27:33Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ What's the current status of order 55501?
+
+⏺ Calling larkfield-orders…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Tool use
+ larkfield-orders — Lookup Order Tool: (MCP)
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ order_id: "55501"
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ About the larkfield-orders — Lookup Order Tool:
+ │ Fetch ONE order from Larkfield's live order system of record: current status, delivery date, items and total in
+ │ USD. Input: a 5-digit order number, with or without a leading '#' (e.g. '12345' or '#12345'). Use this for any…
+ (ctrl+o to expand description)
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for larkfield-orders — Lookup Order commands in ~/larkfield-agents
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: full descriptions: answer (17:27:41Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ What's the current status of order 55501?
+
+  Called larkfield-orders
+
+⏺ Order 55501 has been delivered. It arrived on 2026-10-02.
+
+  - Customer: C-9912
+  - Items: 1 × Laptop (SKU LT-900), $1,299
+  - Total: $1,299 USD
+
+✻ Brewed for 5s · done 21:27
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ show me other orders for customer C-9912
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: permission prompt 1 (17:27:48Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ What's the current status of order 55501?
+
+  Called larkfield-orders
+
+⏺ Order 55501 has been delivered. It arrived on 2026-10-02.
+
+  - Customer: C-9912
+  - Items: 1 × Laptop (SKU LT-900), $1,299
+  - Total: $1,299 USD
+
+✻ Brewed for 5s · done 21:27
+
+❯ Refund USD 89 on order 60210 for customer C-9912.
+
+⏺ Calling larkfield-orders…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Tool use
+ larkfield-orders — Lookup Order Tool: (MCP)
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ order_id: "60210"
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ About the larkfield-orders — Lookup Order Tool:
+ │ Fetch ONE order from Larkfield's live order system of record: current status, delivery date, items and total in
+ │ USD. Input: a 5-digit order number, with or without a leading '#' (e.g. '12345' or '#12345'). Use this for any…
+ (ctrl+o to expand description)
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for larkfield-orders — Lookup Order commands in ~/larkfield-agents
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: permission prompt 2 (17:27:52Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ What's the current status of order 55501?
+
+  Called larkfield-orders
+
+⏺ Order 55501 has been delivered. It arrived on 2026-10-02.
+
+  - Customer: C-9912
+  - Items: 1 × Laptop (SKU LT-900), $1,299
+  - Total: $1,299 USD
+
+✻ Brewed for 5s · done 21:27
+
+❯ Refund USD 89 on order 60210 for customer C-9912.
+
+  Called larkfield-orders
+
+⏺ readMcpResource(Read resource "larkfield://policies/refunds" from server "larkfield-orders")
+  ⎿  {
+       "contents": [
+         {
+     … +8 lines
+
+⏺ Delivered 2026-09-28, which is 17 days ago, so it's within the 30-day window. The amount is $89, which is under $500
+  and equals the order total. The order also belongs to C-9912.
+
+  Calling larkfield-orders…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Tool use
+ larkfield-orders — Request Refund Tool: (MCP)
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ order_id: "60210"
+ amount_usd: 89
+ reason:
+   │ Refund requested for customer C-9912, full amount of order 60210 (Electric Kettle KT-220)
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ About the larkfield-orders — Request Refund Tool:
+ │ Issue a refund against ONE delivered order. Inputs: order_id (5 digits), amount_usd (greater than 0 and no more
+ │ than the order total), reason (short text for the audit log). Policy: refunds are allowed within 30 days of…
+ (ctrl+o to expand description)
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for larkfield-orders — Request Refund commands in ~/larkfield-agents
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: read-only default: refund refused (17:28:01Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ What's the current status of order 55501?
+
+  Called larkfield-orders
+
+⏺ Order 55501 has been delivered. It arrived on 2026-10-02.
+
+  - Customer: C-9912
+  - Items: 1 × Laptop (SKU LT-900), $1,299
+  - Total: $1,299 USD
+
+✻ Brewed for 5s · done 21:27
+
+❯ Refund USD 89 on order 60210 for customer C-9912.
+
+  Called larkfield-orders
+
+⏺ readMcpResource(Read resource "larkfield://policies/refunds" from server "larkfield-orders")
+  ⎿  {
+       "contents": [
+         {
+     … +8 lines
+
+⏺ Delivered 2026-09-28, which is 17 days ago, so it's within the 30-day window. The amount is $89, which is under $500
+  and equals the order total. The order also belongs to C-9912.
+
+  Called larkfield-orders
+
+⏺ I couldn't issue the refund. The order system's connection here is read-only, so the refund call was rejected with a
+  permission error. I didn't retry, because retrying won't change that.
+
+  The refund itself looks allowed under policy:
+  - Order 60210 belongs to C-9912 and is an Electric Kettle (KT-220) at $89.
+  - Delivery: 2026-09-28, 17 days ago, inside the 30-day window.
+  - Amount: $89 is the full order total and under the $500 approval threshold.
+
+  Please hand this to a human agent, or restart the order server with a key that can issue refunds and I'll submit it.
+  The refund would be $89 on order 60210.
+
+✻ Worked for 10s · done 21:27
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ Hand it off to a human agent
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: /usage (full session) (17:28:10Z) =====
+
+✻ Worked for 10s · done 21:27
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0374
+   Total duration (API):  17s
+   Total duration (wall): 51s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+       claude-haiku-5-5:  1.2k input, 16 output, 0 cache read, 0 cache write ($0.0001)
+      claude-sonnet-5-5:  1.0k input, 974 output, 193.8k cache read, 2.5k cache write ($0.0373)
+   Prompt cache (main):   7 requests · 99% of input tokens from cache · no misses · warm (5m TTL, last activity 13s
+   ago)
+
+   Esc to cancel
+
+===== SCREEN: permission prompt 1 (17:28:38Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ Refund USD 89 on order 60210 for customer C-9912.
+
+⏺ readMcpResource(Read resource "larkfield://policies/refunds" from server "larkfield-orders")
+  ⎿  {
+       "contents": [
+         {
+     … +8 lines
+
+  Calling larkfield-orders…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Tool use
+ larkfield-orders — Lookup Order Tool: (MCP)
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ order_id: "60210"
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ About the larkfield-orders — Lookup Order Tool:
+ │ Fetch ONE order from Larkfield's live order system of record: current status, delivery date, items and total in
+ │ USD. Input: a 5-digit order number, with or without a leading '#' (e.g. '12345' or '#12345'). Use this for any…
+ (ctrl+o to expand description)
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for larkfield-orders — Lookup Order commands in ~/larkfield-agents
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: permission prompt 2 (17:28:41Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ Refund USD 89 on order 60210 for customer C-9912.
+
+⏺ readMcpResource(Read resource "larkfield://policies/refunds" from server "larkfield-orders")
+  ⎿  {
+       "contents": [
+         {
+     … +8 lines
+
+  Called larkfield-orders
+
+⏺ Delivered 2026-09-28 (17 days ago), customer matches, and $89 is within the order total and under $500. Proceeding.
+
+  Calling larkfield-orders…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Tool use
+ larkfield-orders — Request Refund Tool: (MCP)
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ order_id: "60210"
+ amount_usd: 89
+ reason:
+   │ Refund requested for customer C-9912, order 60210 (Electric Kettle KT-220), full amount, within 30 days of
+   │ delivery.
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ About the larkfield-orders — Request Refund Tool:
+ │ Issue a refund against ONE delivered order. Inputs: order_id (5 digits), amount_usd (greater than 0 and no more
+ │ than the order total), reason (short text for the audit log). Policy: refunds are allowed within 30 days of…
+ (ctrl+o to expand description)
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for larkfield-orders — Request Refund commands in ~/larkfield-agents
+   3. No
+
+ Esc to cancel · Tab to amend
+
+===== SCREEN: read-write shell: refund (17:28:48Z) =====
+
+ ▐▛███▛█   Claude Code v2.1.300
+▝▜██████▀  Sonnet 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~/larkfield-agents
+
+
+❯ Refund USD 89 on order 60210 for customer C-9912.
+
+⏺ readMcpResource(Read resource "larkfield://policies/refunds" from server "larkfield-orders")
+  ⎿  {
+       "contents": [
+         {
+     … +8 lines
+
+  Called larkfield-orders
+
+⏺ Delivered 2026-09-28 (17 days ago), customer matches, and $89 is within the order total and under $500. Proceeding.
+
+  Called larkfield-orders
+
+⏺ I refunded USD 89 on order 60210 for customer C-9912. The refund ID is R-60210-001.
+
+  I checked the order and the refund policy first:
+  - Customer: order 60210 belongs to C-9912.
+  - Item: the order was one Electric Kettle (KT-220) at $89, so this is a full refund.
+  - Timing: it was delivered on 2026-09-28, 17 days ago, which is inside the 30-day window.
+  - Approval: $89 is well under the $500 limit that needs human approval.
+
+✻ Baked for 9s · done 21:28
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                    ◐ medium · /effort
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ Look up C-9912's other orders
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ? for shortcuts · ← for agents
+
+===== SCREEN: /usage (read-write session) (17:28:51Z) =====
+
+✻ Baked for 9s · done 21:28
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+   Settings  Status   Config   Usage   Stats
+
+   Session
+
+   Total cost:            $0.0352
+   Total duration (API):  21s
+   Total duration (wall): 29s
+   Total code changes:    0 lines added, 0 lines removed
+   Usage by model:
+      claude-sonnet-5-5:  514 input, 745 output, 104.3k cache read, 6.5k cache write ($0.0351)
+       claude-haiku-5-5:  1.2k input, 17 output, 0 cache read, 0 cache write ($0.0001)
+   Prompt cache (main):   4 requests · 93% of input tokens from cache · no misses · warm (5m TTL, last activity 6s
+   ago)
+
+   Esc to cancel
+
+===== SESSION LOG (tool calls and messages from Claude Code's own session JSONL; tool results trimmed) =====
+--- session log 2d83b840-8269-4808-846e-c5c61d6fccf5.jsonl
+USER What's the current status of order 55501?
+TOOL_USE ToolSearch {"query": "select:mcp__larkfield-orders__lookup_order", "max_results": 1}
+TOOL_RESULT 
+TOOL_USE mcp__larkfield-orders__lookup_order {"order_id": "55501"}
+TOOL_RESULT {"found":true,"order_id":"55501","customer_id":"C-9912","status":"delivered","delivered_on":"2026-10-02","total_usd":1299,"items":[{"sku":"LT-900","name":"Laptop","price_usd":1299}]}
+ASSISTANT Order 55501 has been **delivered**.
+
+- **Delivered on:** 2026-10-02
+- **Customer:** C-9912
+- **Items:** 1 × Laptop (SKU LT-900), $1,299
+- **Total:** $1,299 USD
+--- session log 59240414-7f4d-47bd-afc7-5e45f57800fc.jsonl
+USER What's the current status of order 55501?
+TOOL_USE ToolSearch {"query": "select:mcp__larkfield-orders__lookup_order", "max_results": 1}
+TOOL_RESULT 
+TOOL_USE mcp__larkfield-orders__lookup_order {"order_id": "55501"}
+TOOL_RESULT {"found":true,"order_id":"55501","customer_id":"C-9912","status":"delivered","delivered_on":"2026-10-02","total_usd":1299,"items":[{"sku":"LT-900","name":"Laptop","price_usd":1299}]}
+ASSISTANT Order 55501 has been **delivered**. It arrived on 2026-10-02.
+
+- **Customer:** C-9912
+- **Items:** 1 × Laptop (SKU LT-900), $1,299
+- **Total:** $1,299 USD
+USER Refund USD 89 on order 60210 for customer C-9912.
+TOOL_USE ToolSearch {"query": "select:mcp__larkfield-orders__request_refund,ReadMcpResourceTool", "max_results": 2}
+TOOL_RESULT  
+TOOL_USE mcp__larkfield-orders__lookup_order {"order_id": "60210"}
+TOOL_RESULT {"found":true,"order_id":"60210","customer_id":"C-9912","status":"delivered","delivered_on":"2026-09-28","total_usd":89,"items":[{"sku":"KT-220","name":"Electric Kettle","price_usd":89}]}
+TOOL_USE ReadMcpResourceTool {"server": "larkfield-orders", "uri": "larkfield://policies/refunds"}
+TOOL_RESULT {"contents":[{"uri":"larkfield://policies/refunds","mimeType":"text/markdown","text":"# Larkfield Home refund policy\n\n- Refunds are allowed within 30 days of delivery.\n- Any refund above USD 500 needs approval from a human agent.\n- Orders not yet delivered cannot be refunded; offer a cancellation instead.\n- Owner: Leila Nasser, risk and compliance.\n"}]}
+ASSISTANT Delivered 2026-09-28, which is 17 days ago, so it's within the 30-day window. The amount is $89, which is under $500 and equals the order total. The order also belongs to C-9912.
+TOOL_USE mcp__larkfield-orders__request_refund {"order_id": "60210", "amount_usd": 89, "reason": "Refund requested for customer C-9912, full amount of order 60210 (Electric Kettle KT-220)"}
+TOOL_RESULT (error) {"errorCategory": "permission", "isRetryable": false, "message": "This server was started with a read-only key; it cannot issue refunds. Hand the case to a human agent."}
+ASSISTANT I couldn't issue the refund. The order system's connection here is read-only, so the refund call was rejected with a permission error. I didn't retry, because retrying won't change that.
+
+The refund itself looks allowed under policy:
+- **Order 60210** belongs to C-9912 and is an Electric Kettle (KT-220) at $89.
+- **Delivery:** 2026-09-28, 17 days ago, inside the 30-day window.
+- **Amount:** $89 is the full order total and under the $500 approval threshold.
+
+Please hand this to a human agent, or restart the order server with a key that can issue refunds and I'll submit it. The refund would be $89 on order 60210.
+--- session log fe4b1372-6511-4062-9b72-4a9e0006a215.jsonl
+USER Refund USD 89 on order 60210 for customer C-9912.
+TOOL_USE ToolSearch {"query": "select:mcp__larkfield-orders__lookup_order,mcp__larkfield-orders__request_refund,ReadMcpResourceTool", "max_results": 5}
+TOOL_RESULT   
+TOOL_USE ToolSearch {"query": "select:ListMcpResourcesTool", "max_results": 1}
+TOOL_RESULT 
+TOOL_USE ReadMcpResourceTool {"server": "larkfield-orders", "uri": "larkfield://policies/refunds"}
+TOOL_RESULT {"contents":[{"uri":"larkfield://policies/refunds","mimeType":"text/markdown","text":"# Larkfield Home refund policy\n\n- Refunds are allowed within 30 days of delivery.\n- Any refund above USD 500 needs approval from a human agent.\n- Orders not yet delivered cannot be refunded; offer a cancellation instead.\n- Owner: Leila Nasser, risk and compliance.\n"}]}
+TOOL_USE mcp__larkfield-orders__lookup_order {"order_id": "60210"}
+TOOL_RESULT {"found":true,"order_id":"60210","customer_id":"C-9912","status":"delivered","delivered_on":"2026-09-28","total_usd":89,"items":[{"sku":"KT-220","name":"Electric Kettle","price_usd":89}]}
+ASSISTANT Delivered 2026-09-28 (17 days ago), customer matches, and $89 is within the order total and under $500. Proceeding.
+TOOL_USE mcp__larkfield-orders__request_refund {"order_id": "60210", "amount_usd": 89, "reason": "Refund requested for customer C-9912, order 60210 (Electric Kettle KT-220), full amount, within 30 days of delivery."}
+TOOL_RESULT {"status":"refunded","order_id":"60210","amount_usd":89,"refund_id":"R-60210-001","reason":"Refund requested for customer C-9912, order 60210 (Electric Kettle KT-220), full amount, within 30 days of delivery."}
+ASSISTANT I refunded USD 89 on order 60210 for customer C-9912. The refund ID is R-60210-001.
+
+I checked the order and the refund policy first:
+- **Customer:** order 60210 belongs to C-9912.
+- **Item:** the order was one Electric Kettle (KT-220) at $89, so this is a full refund.
+- **Timing:** it was delivered on 2026-09-28, 17 days ago, which is inside the 30-day window.
+- **Approval:** $89 is well under the $500 limit that needs human approval.

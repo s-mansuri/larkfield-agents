@@ -1,0 +1,11 @@
+# larkfield-agents: pinned versions used for the offline suites and the live run of 2026-10-12.
+# Python 3.14.6. Install into a virtualenv outside the repo:
+#   python -m venv ~/venvs/larkfield && ~/venvs/larkfield/bin/pip install -r requirements.txt
+anthropic==1.13.0
+claude-agent-sdk==0.2.165     # bundles Claude Code CLI 2.1.294
+mcp[cli]==2.3.0               # MCP Python SDK v2 (MCPServer, not FastMCP)
+pydantic==2.14.1
+jsonschema==4.26.0
+httpx==0.28.1
+anyio==4.15.1
+pytest==9.1.1

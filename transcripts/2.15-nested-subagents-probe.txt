@@ -1,0 +1,24 @@
+# Nested subagents probe, 2026-10-15, claude-agent-sdk 0.2.165 (bundled Claude Code CLI 2.1.294), Haiku 5.5
+# research-system/nesting_probe.py; run 1 with the platform default depth, run 2 with DEPTH=1
+
+## Run 1: default depth
+[tool_use] Agent parent=None input={"description": "Ask relay for code word", "subagent_type": "relay", "prompt": "Please ask the leaf agent for the code word and return its answer verbatim.", "r
+[hook] SubagentStart agent_type=relay
+[tool_use] Agent parent=toolu_01Dti7PDM5ac27DVHvLUivXz input={"subagent_type": "leaf", "description": "Ask leaf for code word", "prompt": "Please provide the code word. Reply with the code word only."}
+[hook] SubagentStart agent_type=leaf
+[tool_use] SubagentHandback parent=toolu_012ShUqSHdUbX21SqLtYagWq input={"message": "CODEWORD-HELIOTROPE"}
+[tool_use] Agent parent=toolu_01Dti7PDM5ac27DVHvLUivXz input={"subagent_type": "leaf", "description": "Get code word from leaf", "prompt": "Please provide the code word. Reply with the code word only.", "run_in_background
+[hook] SubagentStart agent_type=leaf
+[tool_use] SubagentHandback parent=toolu_01Dti7PDM5ac27DVHvLUivXz input={"message": "CODEWORD-HELIOTROPE"}
+[result] success cost=$0.002497165 text='The relay agent returned the code word: **CODEWORD-HELIOTROPE**'
+DEPTH=default subagent starts: ['relay', 'leaf', 'leaf']
+nested leaf started: True
+
+## Run 2: CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1
+[tool_use] Agent parent=None input={"description": "Ask relay for code word", "subagent_type": "relay", "prompt": "Please ask the leaf agent for the code word and return its answer verbatim.", "r
+[hook] SubagentStart agent_type=relay
+[tool_use] Agent parent=None input={"description": "Ask relay for code word", "subagent_type": "relay", "prompt": "Please ask the leaf agent for the code word and return its answer verbatim.", "r
+[hook] SubagentStart agent_type=relay
+[result] success cost=$0.0006436149999999999 text='I couldn\'t get the code word. The `relay` agent refused to start, so nothing was returned from the leaf agent.\n\nThe error on both attempts was: "Agent \'relay\' would be spawned with zero tools — refusing. Its tools list resolved to nothing: recognized but matched no tools in this session [Agent]. Fix'
+DEPTH=1 subagent starts: ['relay', 'relay']
+nested leaf started: False

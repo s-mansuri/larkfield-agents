@@ -1,0 +1,78 @@
+# Lesson 5.13, Action route. Copy to .github/workflows/ in the course repository.
+# anthropics/claude-code-action@v1 installs Claude Code, authenticates, restores CLAUDE.md and
+# .claude/ from the PR base branch, and gives Claude an MCP tool that posts inline comments.
+# The Action posts the comments; --json-schema returns a verdict the gate step reads.
+name: Claude PR review (Action)
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+concurrency:
+  group: claude-review-action-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write          # required for the Action's GitHub App authentication
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Prior findings and existing tests for the reviewer's context
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .review
+          python3 ci/review_pr.py collect-prior --repo "${{ github.repository }}" \
+            --pr "${{ github.event.pull_request.number }}" --author "claude[bot]" > .review/prior-findings.json
+          python3 ci/review_pr.py list-tests > .review/existing-tests.txt
+
+      - name: Independent review
+        id: review
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            You are the independent reviewer for this pull request; you did not write it.
+            Review it against the "Review criteria" section of CLAUDE.md and nothing else.
+            Read the diff with `gh pr diff`. Read .review/prior-findings.json (comments earlier
+            runs posted) and .review/existing-tests.txt (tests that already exist).
+
+            - For each NEW issue on a line this PR adds, post one inline comment with
+              mcp__github_inline_comment__create_inline_comment and confirmed: true. Start the
+              comment with [blocking] or [should-fix] and the rule name from CLAUDE.md.
+            - Never comment again on a prior finding. If it is still present, list its id in
+              still_open_prior_ids; if it is fixed, list it in resolved_prior_ids.
+            - Suggest at most three tests in the final summary, none already in existing-tests.txt.
+            - No style comments. If unsure an issue is real, leave it out.
+            Finish by returning the structured verdict.
+          claude_args: |
+            --model claude-opus-5-5
+            --max-turns 25
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr diff:*),Bash(gh pr view:*),Read,Grep,Glob"
+            --json-schema '{"type":"object","additionalProperties":false,"required":["criteria_version","new_findings_posted","blocking_open","still_open_prior_ids","resolved_prior_ids"],"properties":{"criteria_version":{"type":"string"},"new_findings_posted":{"type":"integer","minimum":0},"blocking_open":{"type":"integer","minimum":0},"still_open_prior_ids":{"type":"array","items":{"type":"string"}},"resolved_prior_ids":{"type":"array","items":{"type":"string"}}}}'
+
+      - name: Gate on the verdict
+        env:
+          VERDICT: ${{ steps.review.outputs.structured_output }}
+        run: |
+          expected="$(sed -n 's/^Review criteria version: *//p' CLAUDE.md)"
+          got="$(echo "$VERDICT" | jq -r '.criteria_version')"
+          if [ "$got" != "$expected" ]; then
+            echo "::error::reviewer reported criteria '$got', CLAUDE.md says '$expected': CLAUDE.md did not load"
+            exit 1
+          fi
+          blocking="$(echo "$VERDICT" | jq -r '.blocking_open')"
+          echo "new findings: $(echo "$VERDICT" | jq -r '.new_findings_posted'), blocking open: $blocking"
+          [ "$blocking" = "0" ]

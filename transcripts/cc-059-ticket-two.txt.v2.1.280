@@ -1,0 +1,601 @@
+# Lesson 59, slide ticket-two (was ticket-two-recording-pending)
+# Captured 2026-10-12 (UTC) by capture agent cc1, headless pseudo-terminal (pexpect + pyte, 120x40), ANSI stripped.
+# 2.1.280 (Claude Code). Model: claude-sonnet-5-5, --setting-sources project,local. Branch demo/5.8 with ticket one committed;
+#   demos/ moved out of the working tree (it shows as deleted in git status, which the plan noticed: see below).
+# Direct lane: --permission-mode acceptEdits, the slide's one-line request; four Bash prompts approved (listed).
+#   Then pytest tests/test_time_handling.py; then git checkout -- storefront/.
+# Plan lane: default mode, Shift+Tab to plan mode, the lesson's planning prompt pasted. Explore ran as a background
+#   agent. The plan dialog offered "1. Yes, and use auto mode / 2. Yes, manually approve edits / 3. Tell Claude what
+#   to change"; option 1 was chosen (no accept-edits option was offered). Then the bash-mode test command.
+# Observed: the DIRECT lane caught both couplings (removed returns.py's .replace(tzinfo=None) and kept the Z) and
+#   test_time_handling.py passed, 6 passed. The plan named both couplings and proposed one clock helper; its step 1
+#   mentions demos/5.8/solution/clock.py "deleted in the working tree" (it read git status: a hint the setup leaked).
+#   Implementing the plan, Claude added 7 tests to tests/test_time_handling.py (13 passed afterwards).
+# The full plan is reproduced from the plan file Claude Code wrote (cfg/plans/*.md), because the dialog scrolls.
+# Cost (from /cost): direct $0.2551, plan lane $0.82.
+
+===== DIRECT LANE =====
+  ⎿  Added 1 line, removed 1 line
+       5  stock and no back-ordering.
+       6  """
+       7
+       8 -from datetime import datetime
+       8 +from datetime import datetime, timezone
+       9
+      10
+      11  class Inventory:
+
+⏺ Update(~/larkfield-agents/storefront/larkfield_shop/inventory.py)
+  ⎿  Added 1 line, removed 1 line
+      20          if qty <= 0:
+      21              raise ValueError("restock quantity must be positive")
+      22          self._stock[sku] = self.available(sku) + qty
+      23 -        self.last_restock[sku] = datetime.utcnow()
+      23 +        self.last_restock[sku] = datetime.now(timezone.utc)
+      24
+      25      def sell(self, sku: str, qty: int) -> None:
+      26          if qty > self.available(sku):
+
+  Ran 2 shell commands
+
+⏺ I replaced every datetime.utcnow() in storefront/larkfield_shop with datetime.now(timezone.utc). That covers
+  returns.py, orders.py, reports.py, invoices.py and inventory.py. The time and inventory tests pass (9 passed).
+
+  Two edits went beyond a plain swap:
+  - orders.py: the created_at default is now lambda: datetime.now(timezone.utc), and I removed the "naive UTC" comment.
+  - returns.py: parse_courier_timestamp no longer strips the timezone with .replace(tzinfo=None). With an aware now and
+    a naive delivered_at, within_return_window would raise a TypeError.
+
+  The full suite shows 15 failures, all in tests/test_migrate_customers.py, a file I didn't touch. I didn't check
+  whether they failed before my change.
+
+✻ Brewed for 41s · done 23:27
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯ commit this
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle) · ← for agents
+
+$ git diff storefront
+ storefront/larkfield_shop/inventory.py | 4 ++--
+ storefront/larkfield_shop/invoices.py  | 6 +++---
+ storefront/larkfield_shop/orders.py    | 6 +++---
+ storefront/larkfield_shop/reports.py   | 4 ++--
+ storefront/larkfield_shop/returns.py   | 6 +++---
+ 5 files changed, 13 insertions(+), 13 deletions(-)
+diff --git a/storefront/larkfield_shop/inventory.py b/storefront/larkfield_shop/inventory.py
+index 1d70352..f9f2eb8 100644
+--- a/storefront/larkfield_shop/inventory.py
++++ b/storefront/larkfield_shop/inventory.py
+@@ -5,7 +5,7 @@ replenished, for the weekly stock report. Quantities are whole units; there is n
+ stock and no back-ordering.
+ """
+ 
+-from datetime import datetime
++from datetime import datetime, timezone
+ 
+ 
+ class Inventory:
+@@ -20,7 +20,7 @@ class Inventory:
+         if qty <= 0:
+             raise ValueError("restock quantity must be positive")
+         self._stock[sku] = self.available(sku) + qty
+-        self.last_restock[sku] = datetime.utcnow()
++        self.last_restock[sku] = datetime.now(timezone.utc)
+ 
+     def sell(self, sku: str, qty: int) -> None:
+         if qty > self.available(sku):
+diff --git a/storefront/larkfield_shop/invoices.py b/storefront/larkfield_shop/invoices.py
+index 1060251..dd29f58 100644
+--- a/storefront/larkfield_shop/invoices.py
++++ b/storefront/larkfield_shop/invoices.py
+@@ -1,14 +1,14 @@
+ """Supplier invoices: payment due dates and the timestamps sent to the finance system."""
+ 
+-from datetime import datetime, timedelta
++from datetime import datetime, timedelta, timezone
+ 
+ PAYMENT_TERMS = timedelta(days=30)
+ 
+ 
+ def due_date(issued_at: datetime | None = None) -> datetime:
+-    return (issued_at or datetime.utcnow()) + PAYMENT_TERMS
++    return (issued_at or datetime.now(timezone.utc)) + PAYMENT_TERMS
+ 
+ 
+ def stamp(issued_at: datetime | None = None) -> str:
+     """ISO 8601 UTC with a Z suffix: the finance system rejects '+00:00'."""
+-    return (issued_at or datetime.utcnow()).strftime("%Y-%m-%dT%H:%M:%SZ")
++    return (issued_at or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
+diff --git a/storefront/larkfield_shop/orders.py b/storefront/larkfield_shop/orders.py
+index 76398d5..541e89b 100644
+--- a/storefront/larkfield_shop/orders.py
++++ b/storefront/larkfield_shop/orders.py
+@@ -1,7 +1,7 @@
+ """Orders: the order record, its timestamps and delivery marking."""
+ 
+ from dataclasses import dataclass, field
+-from datetime import datetime
++from datetime import datetime, timezone
+ from decimal import Decimal
+ 
+ 
+@@ -10,10 +10,10 @@ class Order:
+     order_id: str
+     customer_id: str
+     subtotal: Decimal
+-    created_at: datetime = field(default_factory=datetime.utcnow)  # naive UTC
++    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+     delivered_at: datetime | None = None
+ 
+ 
+ def mark_delivered(order: Order, when: datetime | None = None) -> Order:
+-    order.delivered_at = when or datetime.utcnow()
++    order.delivered_at = when or datetime.now(timezone.utc)
+     return order
+diff --git a/storefront/larkfield_shop/reports.py b/storefront/larkfield_shop/reports.py
+index 53bb0f3..bd79ac9 100644
+--- a/storefront/larkfield_shop/reports.py
++++ b/storefront/larkfield_shop/reports.py
+@@ -1,10 +1,10 @@
+ """Weekly reports: orders placed in the last seven days."""
+ 
+-from datetime import datetime, timedelta
++from datetime import datetime, timedelta, timezone
+ 
+ from .orders import Order
+ 
+ 
+ def orders_last_7_days(orders: list[Order], now: datetime | None = None) -> list[Order]:
+-    cutoff = (now or datetime.utcnow()) - timedelta(days=7)
++    cutoff = (now or datetime.now(timezone.utc)) - timedelta(days=7)
+     return [o for o in orders if o.created_at >= cutoff]
+diff --git a/storefront/larkfield_shop/returns.py b/storefront/larkfield_shop/returns.py
+index ed09771..05de647 100644
+--- a/storefront/larkfield_shop/returns.py
++++ b/storefront/larkfield_shop/returns.py
+@@ -5,15 +5,15 @@ returned for RETURN_WINDOW after delivery; within_return_window() is what the re
+ the support agent both call.
+ """
+ 
+-from datetime import datetime, timedelta
++from datetime import datetime, timedelta, timezone
+ 
+ RETURN_WINDOW = timedelta(days=14)
+ 
+ 
+ def parse_courier_timestamp(value: str) -> datetime:
+-    return datetime.fromisoformat(value.replace("Z", "+00:00")).replace(tzinfo=None)
++    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+ 
+ 
+ def within_return_window(delivered_at: datetime, now: datetime | None = None) -> bool:
+-    now = now or datetime.utcnow()
++    now = now or datetime.now(timezone.utc)
+     return now - delivered_at <= RETURN_WINDOW
+
+
+$ cd storefront && python -m pytest -q tests/test_time_handling.py; cd ..
+......                                                                                                           [100%]
+6 passed in 0.00s
+
+
+$ git checkout -- storefront/ && git status --short storefront
+
+
+===== PLAN LANE: status bar after Shift+Tab =====
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏸ plan mode on (shift+tab to cycle) · ← for agents
+
+===== plan dialog =====
+
+  ⎿  /plan to preview
+▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Ready to code?
+
+   Here is Claude's plan:
+  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+   Plan: migrate storefront/ to timezone-aware UTC
+
+   Context
+
+   Convention (CLAUDE.md): time is timezone-aware UTC, no datetime.utcnow(), inbound timestamps parsed to aware
+   datetimes, outbound use the Z suffix (finance requires it on invoice stamps). Pytest treats deprecation warnings
+   as errors, so utcnow() is also a latent test failure. An Explore subagent (medium) surveyed storefront/; line
+   numbers below were spot-checked with grep. There is no shared clock helper; every module calls datetime directly.
+   catalogue.py, pricing.py, tools_catalogue.py have no datetime use.
+
+   Findings (paths under storefront/larkfield_shop/)
+
+   utcnow() (7 sites, all naive and deprecated)
+
+   ┌──────────────┬──────┬────────────────────────────────────────────────────────────────┐
+   │     file     │ line │                          what it does                          │
+   ├──────────────┼──────┼────────────────────────────────────────────────────────────────┤
+   │ returns.py   │ 18   │ now = now or datetime.utcnow() in within_return_window         │
+   ├──────────────┼──────┼────────────────────────────────────────────────────────────────┤
+   │ orders.py    │ 13   │ Order.created_at default factory datetime.utcnow ("naive UTC") │                           ↓
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   Claude has written up a plan and is ready to execute. Would you like to proceed?
+
+   ❯ 1. Yes, and use auto mode
+     2. Yes, manually approve edits
+     3. Tell Claude what to change
+        shift+tab to approve with this feedback
+
+   ctrl+g to edit in nano ·
+   …
+   …/cfg/cc-home/plans/pasted-content-id-feae-use-the-zippy-eclipse.md
+
+===== the plan file, verbatim =====
+# Plan: migrate storefront/ to timezone-aware UTC
+
+## Context
+Convention (CLAUDE.md): time is timezone-aware UTC, no `datetime.utcnow()`, inbound timestamps parsed to aware datetimes, outbound use the `Z` suffix (finance requires it on invoice stamps). Pytest treats deprecation warnings as errors, so `utcnow()` is also a latent test failure. An Explore subagent (medium) surveyed `storefront/`; line numbers below were spot-checked with grep. There is no shared clock helper; every module calls `datetime` directly. `catalogue.py`, `pricing.py`, `tools_catalogue.py` have no datetime use.
+
+## Findings (paths under `storefront/larkfield_shop/`)
+
+### `utcnow()` (7 sites, all naive and deprecated)
+| file | line | what it does |
+|---|---|---|
+| returns.py | 18 | `now = now or datetime.utcnow()` in `within_return_window` |
+| orders.py | 13 | `Order.created_at` default factory `datetime.utcnow` ("naive UTC") |
+| orders.py | 18 | `mark_delivered`: `when or datetime.utcnow()` |
+| invoices.py | 9 | `due_date`: `(issued_at or utcnow()) + PAYMENT_TERMS` |
+| invoices.py | 14 | `stamp`: `(issued_at or utcnow()).strftime(...Z)` |
+| reports.py | 9 | `orders_last_7_days` cutoff `(now or utcnow()) - 7d` |
+| inventory.py | 23 | `restock` stores `last_restock[sku] = utcnow()` |
+
+### Parse / format
+| file | line | what it does | status |
+|---|---|---|---|
+| returns.py | 14 | `fromisoformat(v.replace("Z","+00:00")).replace(tzinfo=None)` | parse OK, then strips the offset: violation |
+| invoices.py | 14 | `strftime("%Y-%m-%dT%H:%M:%SZ")` | Z present, but hardcoded: mislabels a non-UTC aware input |
+| migrate_customers.py | 28 | `strptime(raw, "%m/%d/%Y %H:%M").isoformat()` | naive, no UTC conversion, no Z, raises on `None` |
+| migrate_customers.py | 40 | `to_iso(row["created_at"])` | inherits line 28 |
+| tests/test_time_handling.py | 15 | `strftime(...Z)` on `now(timezone.utc)` | conforms |
+
+### Comparisons / arithmetic
+| file | line | what it does | status |
+|---|---|---|---|
+| returns.py | 19 | `now - delivered_at <= RETURN_WINDOW` | works only while both naive; `TypeError` once either is aware |
+| reports.py | 9-10 | `cutoff = now - 7d`; `o.created_at >= cutoff` | same fragility |
+| invoices.py | 9 | `issued_at + PAYMENT_TERMS` | keeps input's naivety |
+| tests/test_time_handling.py | 37-38 | `due_date() - 30d`, `due_date(issued) - issued` | naive via `due_date` |
+
+No min/max/sort over datetimes. `inventory.last_restock` is stored but never compared. No `datetime.now()` without tz, no naive `datetime(...)`, no `fromtimestamp`. `replace(tzinfo=None)` only at returns.py:14.
+
+### Existing tests
+- `tests/test_time_handling.py`: return window (18-23), weekly report (26-28), invoice Z stamp (31-33), due date (36-38), restock (41-45).
+- `tests/test_migrate_customers.py`: `created_at` to UTC ISO (32-41), missing -> `None` (44), dedupe/null rows (48-59), perf (62-71). Per the agent these disagree with the implementation today (see open items).
+- Gaps: `orders.mark_delivered`, aware inputs to `stamp`/`due_date`, aware result from `parse_courier_timestamp`, non-Z/offset courier input.
+
+## Migration plan
+
+1. **Add `larkfield_shop/clock.py`** with `utcnow() -> datetime` returning `datetime.now(timezone.utc)`, `parse_utc(value: str) -> datetime` (accepts `Z` or offset, naive input rejected or assumed UTC per decision below, always returns aware UTC via `astimezone(timezone.utc)`), and `format_z(dt) -> str` (converts to UTC first, then `%Y-%m-%dT%H:%M:%SZ`). One place for the convention; `demos/5.8/solution/clock.py` was deleted in the working tree, so check git history for a prior design before writing a new one.
+2. **Replace the 7 `utcnow()` sites** with `clock.utcnow()`. For `orders.py:13` use `field(default_factory=clock.utcnow)` and drop the "naive UTC" comment.
+3. **returns.py**: `parse_courier_timestamp` returns `parse_utc(value)` (no `replace(tzinfo=None)`); `within_return_window` comparison is now aware vs aware.
+4. **invoices.py**: `stamp` calls `format_z(issued_at or clock.utcnow())` so non-UTC aware inputs are converted, not mislabelled; `due_date` stays aware via `clock.utcnow()`.
+5. **reports.py / inventory.py**: swap to `clock.utcnow()`; no logic change beyond awareness.
+6. **migrate_customers.py**: `to_iso` handles `None` -> `None`, parses the legacy format (confirm DD/MM vs MM/DD below), attaches the legacy zone (Dubai, UTC+4 per tests), converts to UTC, emits `Z`. Leave the dedupe policy and phone handling out of this change unless the user wants them in.
+7. **Tests**: update `test_time_handling.py` assertions to aware datetimes; add only high-value cases not already covered: `mark_delivered` default is aware, `stamp` converts a non-UTC aware input to the correct `Z` time, `parse_courier_timestamp` returns aware and handles `+00:00` and offset input, `to_iso(None)`. Parametrise; reuse fixtures in `tests/conftest.py`. Add a guard test (or grep check) that no `utcnow(` remains in `larkfield_shop/`.
+8. **Order of work** (each step keeps tests green): clock.py + its tests, then returns/reports together (they compare each other's data), then orders, invoices, inventory, then migrate_customers as a separate commit.
+
+## Open items to confirm before implementing
+- `to_iso` format: docstring example `"05/03/2026 09:00"` is ambiguous; code uses MM/DD, the agent reports tests expect DD/MM and Dubai local time. Need the intended source format and zone.
+- `migrate` keeps the first row per email but the dedupe test expects most recent: separate behaviour bug, in or out of scope?
+- Naive inputs to `parse_utc`/`stamp`: reject (raise) or assume UTC?
+
+## Verification
+- From `storefront/`: `python -m pytest -q` (deprecation warnings are errors, so any leftover `utcnow()` fails).
+- `grep -rn "utcnow\|replace(tzinfo=None)" storefront/larkfield_shop` returns nothing.
+- Manual check: `stamp(datetime(2026,3,5,13,0,tzinfo=timezone(timedelta(hours=4))))` -> `2026-03-05T09:00:00Z`.
+- Run `/team-review` (criteria LRK-RC-7: `utc-aware-datetime`, `none-handling`, `test-quality`) on the final diff.
+
+
+===== implementation =====
+
+  ⎿  Added 1 line, removed 1 line
+      75
+      76  def test_no_utcnow_left_in_storefront():
+      77      package = Path(larkfield_shop.__file__).parent
+      78 -    offenders = [p.name for p in package.glob("*.py") if "utcnow(" in p.read_text() and p.name != "cloc
+         -k.py"]
+      78 +    offenders = [p.name for p in package.glob("*.py") if "datetime.utcnow" in p.read_text()]
+      79      assert offenders == []
+
+  Ran 1 shell command
+
+⏺ The storefront now uses timezone-aware UTC everywhere. The time tests and the date-conversion (to_iso) tests pass, but
+  10 tests in test_migrate_customers.py still fail. Those are phone normalisation and dedupe, which this migration
+  didn't touch. Before my changes the suite had 21 failures, mostly the utcnow() deprecation errors. Nothing is
+  committed.
+
+  - New helper: larkfield_shop/clock.py holds utcnow(), parse_utc() and format_z(). Naive datetimes raise ValueError
+    rather than being guessed as UTC.
+  - utcnow() sites: all 7 now call clock.utcnow(), in returns, orders, invoices, reports and inventory.
+  - Courier timestamps: returns.py no longer strips the offset, so parse_courier_timestamp returns an aware UTC
+    datetime.
+  - Invoice stamps: invoices.stamp converts any aware input to UTC before writing the Z suffix, so a +04:00 time can no
+    longer be mislabelled.
+  - Legacy dates: migrate_customers.to_iso now reads DD/MM/YYYY, treats the time as Dubai local (UTC+4), converts to UTC
+    with a Z suffix, and returns None for null or blank input.
+  - Tests: in tests/test_time_handling.py I added coverage for aware courier parsing, offset conversion in stamp, naive
+    input being rejected, and mark_delivered returning aware times. A guard test fails if datetime.utcnow reappears in
+    the package.
+
+  I left the phone and dedupe fixes out of scope, as planned. Phone normalisation doesn't return None for blanks or drop
+  the trunk 0, and migrate keeps the first row per email while the test expects the most recent. Say if you want those
+  fixed too.
+
+✻ Crunched for 2m 2s · done 23:30
+
+────────────────────────────────────────────────────────────────────────────────────── migrate-storefront-utc-timezone ─
+❯ commit this
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+===== bash-mode test run =====
+  10 tests in test_migrate_customers.py still fail. Those are phone normalisation and dedupe, which this migration
+  didn't touch. Before my changes the suite had 21 failures, mostly the utcnow() deprecation errors. Nothing is
+  committed.
+
+  - New helper: larkfield_shop/clock.py holds utcnow(), parse_utc() and format_z(). Naive datetimes raise ValueError
+    rather than being guessed as UTC.
+  - utcnow() sites: all 7 now call clock.utcnow(), in returns, orders, invoices, reports and inventory.
+  - Courier timestamps: returns.py no longer strips the offset, so parse_courier_timestamp returns an aware UTC
+    datetime.
+  - Invoice stamps: invoices.stamp converts any aware input to UTC before writing the Z suffix, so a +04:00 time can no
+    longer be mislabelled.
+  - Legacy dates: migrate_customers.to_iso now reads DD/MM/YYYY, treats the time as Dubai local (UTC+4), converts to UTC
+    with a Z suffix, and returns None for null or blank input.
+  - Tests: in tests/test_time_handling.py I added coverage for aware courier parsing, offset conversion in stamp, naive
+    input being rejected, and mark_delivered returning aware times. A guard test fails if datetime.utcnow reappears in
+    the package.
+
+  I left the phone and dedupe fixes out of scope, as planned. Phone normalisation doesn't return None for blanks or drop
+  the trunk 0, and migrate keeps the first row per email while the test expects the most recent. Say if you want those
+  fixed too.
+
+✻ Crunched for 2m 2s · done 23:30
+
+! cd storefront && python -m pytest -q --ignore=tests/test_migrate_customers.py
+  ⎿  (eval):cd:1: no such file or directory: storefront
+
+
+⏺ The cd failed because the shell is already in storefront/. I'll run the tests from here.
+
+  Ran 1 shell command
+
+⏺ All 20 tests pass with test_migrate_customers.py excluded. The cd storefront in your command failed only because the
+  shell was already in storefront/.
+
+✻ Brewed for 3s · done 23:30
+
+────────────────────────────────────────────────────────────────────────────────────── migrate-storefront-utc-timezone ─
+❯ commit this
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ auto mode on (shift+tab to cycle) · ← for agents
+
+$ diff -r ~/demos-held/5.8/solution storefront/larkfield_shop | head -40
+Only in storefront/larkfield_shop: __init__.py
+Only in storefront/larkfield_shop: __pycache__
+Only in storefront/larkfield_shop: catalogue.py
+diff -r ~/demos-held/5.8/solution/clock.py storefront/larkfield_shop/clock.py
+1c1
+< """One place for time (reference AFTER for lesson 5.8, task 2).
+---
+> """Timezone-aware UTC helpers: the one place the project's time convention lives."""
+3,7d2
+< The plan the migration should arrive at: every 'now' is timezone-aware UTC, inbound timestamps are
+< parsed to aware datetimes, and the one outbound format other systems depend on (Z suffix) is
+< produced here rather than by isoformat(), which would emit '+00:00'.
+< """
+< 
+11c6
+< def utc_now() -> datetime:
+---
+> def utcnow() -> datetime:
+15c10,17
+< def parse_iso_utc(value: str) -> datetime:
+---
+> def _require_aware(value: datetime) -> datetime:
+>     if value.tzinfo is None or value.utcoffset() is None:
+>         raise ValueError("naive datetime: attach a timezone before using it")
+>     return value
+> 
+> 
+> def parse_utc(value: str) -> datetime:
+>     """Parse ISO 8601 (Z suffix or numeric offset) to an aware UTC datetime."""
+17,19c19
+<     if parsed.tzinfo is None:
+<         raise ValueError(f"timestamp without an offset: {value!r}")
+<     return parsed.astimezone(timezone.utc)
+---
+>     return _require_aware(parsed).astimezone(timezone.utc)
+22,23c22,24
+< def to_iso_z(value: datetime) -> str:
+<     return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+---
+> def format_z(value: datetime) -> str:
+
+
+$ git diff --stat storefront; git status --short storefront
+ storefront/larkfield_shop/inventory.py         |  4 +++-
+ storefront/larkfield_shop/invoices.py          |  6 ++++--
+ storefront/larkfield_shop/migrate_customers.py | 11 +++++++++--
+ storefront/larkfield_shop/orders.py            |  6 ++++--
+ storefront/larkfield_shop/reports.py           |  3 ++-
+ storefront/larkfield_shop/returns.py           |  6 ++++--
+ storefront/tests/test_time_handling.py         | 36 +++++++++++++++++++++++++++++++++++-
+ 7 files changed, 61 insertions(+), 11 deletions(-)
+ M storefront/larkfield_shop/inventory.py
+ M storefront/larkfield_shop/invoices.py
+ M storefront/larkfield_shop/migrate_customers.py
+ M storefront/larkfield_shop/orders.py
+ M storefront/larkfield_shop/reports.py
+ M storefront/larkfield_shop/returns.py
+ M storefront/tests/test_time_handling.py
+?? storefront/larkfield_shop/clock.py
+
+
+$ cd storefront && python -m pytest -q tests/test_time_handling.py
+.............                                                                                                    [100%]
+13 passed in 0.01s
+
+
+===== permission prompts (all approved) =====
+--- APPROVED ---
+
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/larkfield-agents
+
+
+❯ Replace the deprecated datetime.utcnow() with datetime.now(timezone.utc) in storefront/larkfield_shop.
+
+⏺ Finding utcnow usages and datetime imports
+  ⎿  $ cd storefront/larkfield_shop && for f in returns orders reports invoices inventory; do echo "=== $f"; cat -n
+     $f.py; done; ls; git status --short . ; ls ../tests
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+
+   │ cd storefront/larkfield_shop && for f in returns orders reports invoices inventory; do echo "=== $f"; cat -n
+   │ $f.py; done; ls; git status --short . ; ls ../tests
+   Show the affected source files
+
+ Contains simple_expansion
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and switch to auto mode · auto mode handles these prompts for you
+   3. No
+
+ Esc to cancel · Tab to amend
+
+--- APPROVED ---
+
+ ▐▛███▛█   Claude Code v2.1.280
+▝▜██████▀  claude-sonnet-5-5 · API Usage Billing
+  ▝▝ ▝▝    ~/larkfield-agents
+
+
+❯ Replace the deprecated datetime.utcnow() with datetime.now(timezone.utc) in storefront/larkfield_shop.
+
+⏺ Reading time-related tests and fixtures
+  ⎿  $ cd ../larkfield_shop && sed -i 's/from datetime import datetime, timedelta$/from datetime import datetime,
+     timedelta, timezone/' returns.py reports.py invoices.py \
+     && sed -i 's/from datetime import datetime$/from datetime import datetime, timezone/' orders.py inventory.py \
+     && sed -i 's/datetime…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+
+   │ cd ../larkfield_shop && sed -i 's/from datetime import datetime, timedelta$/from datetime import datetime,
+   │ timedelta, timezone/' returns.py reports.py invoices.py \
+   │ && sed -i 's/from datetime import datetime$/from datetime import datetime, timezone/' orders.py inventory.py \
+   │ && sed -i 's/datetime\.utcnow()/datetime.now(timezone.utc)/g' returns.py orders.py reports.py invoices.py
+   │ inventory.py \
+   │ && sed -i 's/field(default_factory=datetime.utcnow)  # naive UTC/field(default_factory=lambda:
+   │ datetime.now(timezone.utc))/' orders.py \
+   │ && sed -i 's/\.replace("Z", "+00:00"))\.replace(tzinfo=None)/.replace("Z", "+00:00"))/' returns.py \
+   │ && git diff . && cd .. && python -m pytest -q
+   Apply replacements, show diff, run tests
+
+ Multiple directory changes in one command require approval for clarity
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and switch to auto mode · auto mode handles these prompts for you
+   3. No
+
+ Esc to cancel · Tab to amend
+
+--- APPROVED ---
+       8 -from datetime import datetime
+       8 +from datetime import datetime, timezone
+       9
+      10
+      11  class Inventory:
+
+⏺ Update(~/larkfield-agents/storefront/larkfield_shop/inventory.py)
+  ⎿  Added 1 line, removed 1 line
+      20          if qty <= 0:
+      21              raise ValueError("restock quantity must be positive")
+      22          self._stock[sku] = self.available(sku) + qty
+      23 -        self.last_restock[sku] = datetime.utcnow()
+      23 +        self.last_restock[sku] = datetime.now(timezone.utc)
+      24
+      25      def sell(self, sku: str, qty: int) -> None:
+      26          if qty > self.available(sku):
+
+  Running 1 shell command…
+  ⎿  $ cd …
+     ~/larkfield-agents/storefront && grep -rn "utcnow" larkfield_shop; python -m
+     pytest -q 2>&1 | tail -15
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+
+   │ cd …
+   │ ~/larkfield-agents/storefront && grep -rn "utcnow" larkfield_shop; python -m
+   │ pytest -q 2>&1 | tail -15
+   Confirm no utcnow remains and run tests
+
+ This command requires approval
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don’t ask again for: python -m pytest -q
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ Esc to cancel · Tab to amend
+
+--- APPROVED ---
+       6  """
+       7
+       8 -from datetime import datetime
+       8 +from datetime import datetime, timezone
+       9
+      10
+      11  class Inventory:
+
+⏺ Update(~/larkfield-agents/storefront/larkfield_shop/inventory.py)
+  ⎿  Added 1 line, removed 1 line
+      20          if qty <= 0:
+      21              raise ValueError("restock quantity must be positive")
+      22          self._stock[sku] = self.available(sku) + qty
+      23 -        self.last_restock[sku] = datetime.utcnow()
+      23 +        self.last_restock[sku] = datetime.now(timezone.utc)
+      24
+      25      def sell(self, sku: str, qty: int) -> None:
+      26          if qty > self.available(sku):
+
+  Running time and inventory tests, showing diff stat
+  ⎿  $ python -m pytest -q tests/test_time_handling.py tests/test_inventory.py 2>&1 | tail -3; git diff --stat --
+     larkfield_shop
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Tip: auto mode handles these prompts for you — choose "switch to auto mode" below
+
+   │ python -m pytest -q tests/test_time_handling.py tests/test_inventory.py 2>&1 | tail -3; git diff --stat --
+   │ larkfield_shop
+   Run time and inventory tests, show diff stat
+
+ This command requires approval
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don’t ask again for: python -m pytest -q tests/test_time_handling.py tests/test_inventory.py
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+
+ Esc to cancel · Tab to amend

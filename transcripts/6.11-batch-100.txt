@@ -1,0 +1,3 @@
+batch msgbatch_01Btk47DzUeai3E6F6zahgNN: MessageBatchRequestCounts(canceled=0, errored=0, expired=0, processing=0, succeeded=100)
+100 records, 0 failures: {}
+wrote extraction/out/records.jsonl

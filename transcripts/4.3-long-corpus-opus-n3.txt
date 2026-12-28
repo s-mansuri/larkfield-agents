@@ -1,0 +1,147 @@
+BEFORE (concatenated reports): 28989 tokens (count_tokens), '3.4' first appears at 0.504 of the input, publication dates present: False
+AFTER  (structured, key findings first): 10335 tokens (count_tokens), '3.4' first appears at 0.006 of the input, publication dates present: True
+kept 7 findings within a 1000-token budget; dropped ['N2', 'T1', 'T2', 'X012', 'X025', 'X037', '…', 'X173', 'X024', 'X136'] (183 in all)
+
+=== BEFORE synthesis, run 1 of 3 (claude-opus-5-5) ===
+[stop_reason] refusal, no text
+
+=== AFTER synthesis, run 1 of 3 (claude-opus-5-5) ===
+# UAE Smart-Home Device Market: Size, Growth and Drivers
+
+## How big is it?
+
+Two sources size 2025 differently because they **measure different things**, so I report both.
+
+| Source | 2025 value | What it measures |
+|---|---|---|
+| Gulf Retail Insights (published 2026-02-10) | **AED 2.9bn** | Retail sell-out revenue from a survey of 140 electronics retailers, excluding VAT |
+| Meridian Consumer Tech (published 2026-04-02) | **AED 3.4bn** | Shipment-based model that **includes installer and developer channel sales** |
+
+The AED 0.5bn gap is consistent with Meridian's broader scope (B2B and installer channels that a retailer survey would miss). However, the two also use different methods (sell-out survey vs. shipment model), so the gap can't be attributed to channel scope alone.
+
+The earlier figure from Gulf Retail Insights (published 2025-02-14) was **AED 2.4bn** of retail sell-out in 2024, from a survey of 130 retailers. Going from AED 2.4bn to AED 2.9bn works out to roughly **21% year-on-year growth** in retail sell-out. This is my calculation, not the publisher's. It should be treated with some caution because the retailer panel grew from 130 to 140 between editions.
+
+## How fast is it growing?
+
+The two forecasts for 2025–2030 are close but not identical, and again rest on different bases:
+
+- **Meridian Consumer Tech (2026-04-02):** 18% CAGR, the base case of its shipment-based model covering the total market.
+- **Gulf Retail Insights (2026-02-10):** 18.4% CAGR for retail revenue, a forward-looking estimate from its retailer panel.
+
+Both sources point to growth of around 18% a year through 2030. The most recent actual year-on-year retail growth (about 21%, from 2024 to 2025) ran somewhat above both forecasts.
+
+## What is driving it?
+
+The evidence available here is limited:
+
+- **Household adoption.** The Emirates Digital Living Survey (published 2025-11-30) found that **41% of Dubai households** owned at least one smart-home device in 2025. This comes from an online panel of 2,100 households. It covers Dubai only, not the whole UAE, and online panels may skew toward more connected households.
+- **Developer pre-installation.** Gulf Property Daily (2026-05-18) reports that a large Dubai developer will ship every new villa with a pre-installed hub and three connected devices, starting with June handovers. This is a single news report about one developer, and its effect is still ahead. Sales like these flow through the developer channel, which Meridian's figure captures and Gulf Retail Insights' retail figure does not.
+
+## What was not included
+
+- **Trimmed for context budget, but relevant to drivers:**
+  - N2: two regional telecom operators launched bundled smart-home subscriptions.
+  - T1: Matter support on 3 of the 5 best-selling UAE hubs.
+  - T2: Thread border-router capability on 2 of the 5 best-selling hubs.
+  - These could bear on demand and interoperability but were not available in full.
+- **Trimmed, largely off-topic:** about 180 items (X001–X180) covering other countries (Saudi Arabia, Qatar, Kuwait, Bahrain, Oman, Jordan, Egypt, Morocco). They span adjacent markets, pricing, channels, purchase intent and vendor news. None are UAE-specific.
+- **Source unavailable:** Arabian Smart Living Quarterly was paywalled, so its 2025 sizing could not be checked. It might offer a third estimate.
+[check] {'F1 AED 2.9bn': True, 'F2 AED 3.4bn': True, 'F2 dated': True, 'gap named': True}
+
+=== BEFORE synthesis, run 2 of 3 (claude-opus-5-5) ===
+[stop_reason] refusal, no text
+
+=== AFTER synthesis, run 2 of 3 (claude-opus-5-5) ===
+# UAE Smart-Home Device Market: Size, Growth and Drivers
+
+## Market size (2025)
+
+Two sources give different figures because they measure different things:
+
+| Source | 2025 value | Method and scope |
+|---|---|---|
+| Gulf Retail Insights (2026-02-10) | **AED 2.9bn** | Survey of 140 electronics retailers. Retail sell-out revenue, VAT excluded. |
+| Meridian Consumer Tech (2026-04-02) | **AED 3.4bn** | Shipment-based model. Includes installer and developer (B2B) channel sales. |
+
+The AED 0.5bn gap is consistent with Meridian counting B2B installer and developer channels that a retailer survey would not capture. Neither source says how the two figures reconcile.
+
+**Prior year:** Gulf Retail Insights (2025-02-14) put 2024 retail revenue at **AED 2.4bn**, based on a survey of 130 retailers.
+
+## Growth
+
+**Recent growth (my calculation):** Going from AED 2.4bn to AED 2.9bn implies roughly 21% retail growth in 2024–2025. This is not a published figure, and it isn't strictly like-for-like because the retailer panel grew from 130 to 140.
+
+**Forecasts for 2025–2030:**
+
+| Source | Forecast CAGR | Basis |
+|---|---|---|
+| Meridian Consumer Tech (2026-04-02) | **18%** | Shipment-based model, base case, total market |
+| Gulf Retail Insights (2026-02-10) | **18.4%** | Forward-looking expectations of panel retailers, retail revenue only |
+
+The two forecasts are close, but they cover different scopes and use different methods.
+
+## Drivers
+
+The evidence on drivers is thin. No source quantifies how much any factor contributes to growth.
+
+- **Household adoption:** 41% of Dubai households owned at least one smart-home device in 2025. This comes from the Emirates Digital Living Survey (2025-11-30), an online panel of 2,100 households. It covers Dubai only, not the whole UAE.
+- **Developer pre-installation:** A large Dubai developer will include a hub and three connected devices as standard in all villa handovers from June. This is from Gulf Property Daily (2026-05-18), a single news report about one developer. This kind of demand falls in the developer channel that Meridian counts and Gulf Retail Insights does not.
+
+## Not included
+
+- **Trimmed for context budget, but relevant to drivers:**
+  - N2: two regional telecom operators launched bundled smart-home subscriptions.
+  - T1: Matter support appears on 3 of the 5 best-selling UAE hubs.
+  - T2: Thread border-router capability ships on 2 of the 5 best-selling UAE hubs.
+- **Source unavailable:** Arabian Smart Living Quarterly is paywalled, so its 2025 sizing could not be checked.
+- **Also trimmed:** about 180 items covering other countries (Saudi Arabia, Qatar, Kuwait, Bahrain, Oman, Jordan, Egypt, Morocco), including adjacent markets, pricing, channels, purchase intent and vendor news. None are UAE-specific, so they would not change the answer above.
+[check] {'F1 AED 2.9bn': True, 'F2 AED 3.4bn': True, 'F2 dated': True, 'gap named': True}
+
+=== BEFORE synthesis, run 3 of 3 (claude-opus-5-5) ===
+[stop_reason] refusal, no text
+
+=== AFTER synthesis, run 3 of 3 (claude-opus-5-5) ===
+# UAE Smart-Home Device Market: Size, Growth and Drivers
+
+## Market size (2025)
+
+The two sources measure different things, so both figures are given here rather than one being chosen.
+
+| Source (published) | 2025 value | Method and scope |
+|---|---|---|
+| Gulf Retail Insights (2026-02-10) | **AED 2.9bn** | Survey of 140 electronics retailers. Retail sell-out revenue, VAT excluded. |
+| Meridian Consumer Tech (2026-04-02) | **AED 3.4bn** | Shipment-based model. Includes installer and developer (B2B) channel sales. |
+
+The AED 0.5bn gap is consistent with Meridian including B2B installer and developer channels that a retailer survey wouldn't capture. Neither source quantifies that channel, though, so the gap shouldn't be read as a measured B2B figure.
+
+**Prior year:** Gulf Retail Insights (2025-02-14) put 2024 retail sell-out at **AED 2.4bn**. That survey covered 130 retailers. Comparing it with the 2025 figure implies about 21% year-on-year retail growth. The panel grew from 130 to 140 retailers, so the comparison isn't strictly like-for-like.
+
+## Growth outlook (2025–2030)
+
+| Source (published) | CAGR | Basis |
+|---|---|---|
+| Meridian Consumer Tech (2026-04-02) | **18.0%** | Base case of its shipment-based model (total market incl. B2B) |
+| Gulf Retail Insights (2026-02-10) | **18.4%** | Forward-looking expectation from its retailer panel (retail sell-out only) |
+
+The two forecasts are close, but they cover different scopes and use different methods.
+
+## Demand drivers
+
+The evidence on drivers is thin:
+
+- **Developer pre-installation:** A large Dubai developer will include a smart-home hub and three connected devices as standard in all villa handovers from June (Gulf Property Daily, 2026-05-18, news report). This flows through the developer channel, which only Meridian's sizing captures.
+- **Adoption headroom:** 41% of Dubai households owned at least one smart-home device in 2025 (Emirates Digital Living Survey, published 2025-11-30; online panel, n=2,100). This covers Dubai only, not the whole UAE, and online panels can over-represent digitally engaged households.
+
+## What was not included
+
+- **Trimmed but relevant to drivers** (only one-line summaries were available, without sources or methods, so these are unverified):
+  - Two regional telecom operators launched bundled smart-home subscriptions (N2).
+  - Matter support appears on 3 of the 5 best-selling UAE hubs (T1).
+  - Thread border-router capability ships on 2 of the 5 best-selling UAE hubs (T2).
+- **Unavailable:** Arabian Smart Living Quarterly was paywalled, so its 2025 sizing could not be checked. It might support or contradict the figures above.
+- **Trimmed and not about the UAE:** About 180 items covering other markets (Saudi Arabia, Qatar, Kuwait, Bahrain, Oman, Jordan, Egypt, Morocco). These include adjacent-market sizes, pricing, channel shares, purchase intent and vendor news. None bear directly on the UAE figures.
+[check] {'F1 AED 2.9bn': True, 'F2 AED 3.4bn': True, 'F2 dated': True, 'gap named': True}
+
+=== tally over 3 run(s) on claude-opus-5-5 ===
+BEFORE: F1 AED 2.9bn 0/3, F2 AED 3.4bn 0/3, F2 dated 0/3, gap named 0/3, refusal 3/3
+AFTER: F1 AED 2.9bn 3/3, F2 AED 3.4bn 3/3, F2 dated 3/3, gap named 3/3, refusal 0/3

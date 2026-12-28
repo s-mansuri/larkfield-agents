@@ -1,0 +1,20 @@
+prompt review (BEFORE): [("Customers often mention orders in passing, so whenever a message contains the word 'order', always look up the order first before doing anything else.", ['look up', 'order'])]
+
+== BEFORE: keyword rule in system prompt  (claude-haiku-5-5, 20 runs per case)
+  MIS in-order-to            expect=get_customer                 got={'get_customer': 16, '(text)': 4}
+  MIS want-to-order          expect=get_customer                 got={'(text)': 11, 'get_customer': 9}
+  MIS order-of-steps         expect=get_customer                 got={'(text)': 14, 'get_customer': 6}
+  ok  control-order          expect=lookup_order                 got={'lookup_order': 20}
+  ok  control-account        expect=get_customer                 got={'get_customer': 20}
+  misroutes: 29/100 (29%)
+prompt review (AFTER): []
+
+== AFTER: goal-based system prompt  (claude-haiku-5-5, 20 runs per case)
+  MIS in-order-to            expect=get_customer                 got={'(text)': 16, 'get_customer': 4}
+  ok  want-to-order          expect=get_customer                 got={'get_customer': 20}
+  MIS order-of-steps         expect=get_customer                 got={'get_customer': 5, '(text)': 15}
+  ok  control-order          expect=lookup_order                 got={'lookup_order': 20}
+  ok  control-account        expect=get_customer                 got={'get_customer': 20}
+  misroutes: 31/100 (31%)
+
+misroute rate: before 29% -> after 31%

@@ -1,0 +1,51 @@
+{
+  "_about": "Correct extractions for the hand-written invoices, written from the documents. Used to score runs and by MOCK=1. Not model output.",
+  "inv-001-table": {"tool": "extract_invoice", "record": {
+    "supplier_name": "Gulf Lighting Trading LLC", "invoice_number": "GLT-24811", "invoice_date": "2026-09-14",
+    "due_date": "2026-10-14", "po_number": "LH-PO-55102", "currency": "AED", "payment_terms": "net_30",
+    "line_items": [
+      {"description": "LED panel 60x60 cm, 40W", "quantity": 40, "unit_price": 85.0, "line_total": 3400.0},
+      {"description": "Ceiling fan 52\", white", "quantity": 25, "unit_price": 240.0, "line_total": 6000.0}],
+    "subtotal": 9400.0, "vat_amount": 470.0, "stated_total": 9870.0}},
+  "inv-002-email": {"tool": "extract_invoice", "record": {
+    "supplier_name": "Noor Textiles Trading", "invoice_number": "NT/2026/0931", "invoice_date": "2026-09-21",
+    "due_date": null, "po_number": null, "currency": "AED", "payment_terms": "net_60",
+    "line_items": [
+      {"description": "Cushion covers, linen, 45 cm", "quantity": 120, "unit_price": 18.5, "line_total": null},
+      {"description": "Knitted throws", "quantity": 60, "unit_price": 42.0, "line_total": null}],
+    "subtotal": 4740.0, "vat_amount": 237.0, "stated_total": 4977.0}},
+  "inv-003-mismatch": {"tool": "extract_invoice", "record": {
+    "supplier_name": "Al Noor Electronics FZE", "invoice_number": "ANE-7730", "invoice_date": "2026-09-18",
+    "due_date": null, "po_number": "LH-PO-55187", "currency": "AED", "payment_terms": "due_on_receipt",
+    "line_items": [
+      {"description": "Bluetooth speaker, portable", "quantity": 10, "unit_price": 210.0, "line_total": 2100.0},
+      {"description": "Smart plug, UK type", "quantity": 15, "unit_price": 65.0, "line_total": 975.0}],
+    "subtotal": 3075.0, "vat_amount": 153.75, "stated_total": 3328.75}},
+  "inv-004-sparse": {"tool": "extract_invoice", "record": {
+    "supplier_name": "Brightwave Imports Pte Ltd", "invoice_number": "7781", "invoice_date": null,
+    "due_date": null, "po_number": null, "currency": "unclear", "currency_detail": "$ symbol; supplier is in Singapore (SGD or USD)",
+    "payment_terms": null, "line_items": [], "subtotal": null, "vat_amount": null, "stated_total": 1250.0}},
+  "inv-005-ddmm": {"tool": "extract_invoice", "record": {
+    "supplier_name": "Desert Rose Home Decor Trading", "invoice_number": "DR-0456", "invoice_date": "2026-09-03",
+    "due_date": null, "po_number": "LH-PO-55090", "currency": "AED", "payment_terms": "other",
+    "payment_terms_detail": "2% discount if paid within 10 days, otherwise net 30",
+    "line_items": [
+      {"description": "Rattan basket, large", "quantity": 30, "unit_price": 35.0, "line_total": 1050.0},
+      {"description": "Ceramic vase, 30cm", "quantity": 20, "unit_price": 22.5, "line_total": 450.0}],
+    "subtotal": 1500.0, "vat_amount": 75.0, "stated_total": 1575.0}},
+  "inv-006-credit-note": {"tool": "extract_credit_note", "record": {
+    "supplier_name": "Gulf Lighting Trading LLC", "credit_note_number": "CN-GLT-0912", "credit_note_date": "2026-10-02",
+    "original_invoice_number": "GLT-24811", "currency": "AED", "reason": "damaged", "credit_total": 504.0}},
+  "inv-007-external-schedule": {"tool": "extract_invoice", "record": {
+    "supplier_name": "Coastal Furniture Co. LLC", "invoice_number": "CF-2026-118", "invoice_date": "2026-09-25",
+    "due_date": null, "po_number": "LH-PO-55140", "currency": "AED", "payment_terms": null,
+    "line_items": [{"description": "Dining set, 6-seater, oak veneer", "quantity": 12, "unit_price": null, "line_total": null}],
+    "subtotal": null, "vat_amount": null, "stated_total": 26250.0}},
+  "inv-008-stacked": {"tool": "extract_invoice", "record": {
+    "supplier_name": "Oasis Kitchenware Supplies", "invoice_number": "OKS-3390", "invoice_date": "2026-09-29",
+    "due_date": null, "po_number": "LH-PO-55201", "currency": "AED", "payment_terms": "net_60",
+    "line_items": [
+      {"description": "Non-stick frying pan, 28 cm", "quantity": 48, "unit_price": 39.0, "line_total": 1872.0},
+      {"description": "Knife block set, 6 pieces", "quantity": 24, "unit_price": 115.0, "line_total": 2760.0}],
+    "subtotal": 4632.0, "vat_amount": 231.6, "stated_total": 4863.6}}
+}

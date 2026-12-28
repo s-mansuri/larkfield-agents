@@ -1,0 +1,4 @@
+tests/test_migrate_customers.py was written before this code and defines the behaviour. Do not
+edit the tests. Run python -m pytest -q tests/test_migrate_customers.py, read every failure, and
+fix migrate_customers.py until the suite passes, including the performance test. After each run,
+tell me which failures remain and why.

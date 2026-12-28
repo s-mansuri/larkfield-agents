@@ -1,0 +1,58 @@
+From 43a80b6f335956bcd346c8364d35df01671f6123 Mon Sep 17 00:00:00 2001
+From: demo <demo@example.invalid>
+Date: Mon, 12 Oct 2026 16:31:01 +0400
+Subject: [PATCH 2/2] Address review: aware UTC, empty search result, guard
+ redeem_code
+
+---
+ storefront/larkfield_shop/loyalty.py         |  8 ++++----
+ storefront/larkfield_shop/tools_catalogue.py | 11 +++++++++--
+ 2 files changed, 13 insertions(+), 6 deletions(-)
+
+diff --git a/storefront/larkfield_shop/loyalty.py b/storefront/larkfield_shop/loyalty.py
+index 4425e47..652e7c5 100644
+--- a/storefront/larkfield_shop/loyalty.py
++++ b/storefront/larkfield_shop/loyalty.py
+@@ -1,6 +1,6 @@
+ """Loyalty points: 1 point per AED 10 spent, valid for one year."""
+ 
+-from datetime import datetime, timedelta
++from datetime import datetime, timedelta, timezone
+ 
+ POINT_VALUE_AED = 0.05
+ VALIDITY = timedelta(days=365)
+@@ -15,8 +15,8 @@ def points_value(points: int) -> float:
+ 
+ 
+ def award(total: float) -> dict:
+-    return {"points": points_for(total), "expires_at": datetime.utcnow() + VALIDITY}
++    return {"points": points_for(total), "expires_at": datetime.now(timezone.utc) + VALIDITY}
+ 
+ 
+-def redeem_code(code: str | None) -> str:
+-    return code.strip().upper()
++def redeem_code(code: str | None) -> str | None:
++    return code.strip().upper() if code else None
+diff --git a/storefront/larkfield_shop/tools_catalogue.py b/storefront/larkfield_shop/tools_catalogue.py
+index b6fbd78..3ddcf61 100644
+--- a/storefront/larkfield_shop/tools_catalogue.py
++++ b/storefront/larkfield_shop/tools_catalogue.py
+@@ -28,6 +28,13 @@ def search_products(query: str) -> dict:
+     """Case-insensitive name search for the support agent."""
+     q = query.strip().lower()
+     hits = [p for p in CATALOGUE.values() if q in p["name"].lower()]
+-    if not hits:
+-        return {"error": "no results"}
+     return {"isError": False, "results": hits}
++
++
++def search_with_retry(query: str, attempts: int = 3) -> dict:
++    result = search_products(query)
++    for _ in range(attempts - 1):
++        if not result["isError"] or "timeout" not in result.get("message", ""):
++            break
++        result = search_products(query)
++    return result
+-- 
+2.54.0 (Apple Git-157)
+

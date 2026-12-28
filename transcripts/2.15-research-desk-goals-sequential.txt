@@ -1,0 +1,557 @@
+[desk] backstop: report still marks ['1 Market context & AI adoption', '3 Marketing & personalisation', '5 Supply chain & inventory', '6 Returns & fraud', '7 Workforce', '8 Regulation'] thin or missing; resuming the coordinator
+
+=== DISPATCHES (what the coordinator briefed) ===
+- web_search: 'assignment_id: a1. Source type: public web only. Facets: (1) Pricing and (2) Marketing & personalisation, for AI in home-and-electronics retail in the GCC (UAE,'
+- web_search: 'assignment_id: a2. Source type: public web only. Facets: (1) Customer service and (2) Supply chain & inventory, for AI in home-and-electronics retail in the GCC'
+- document_analysis: "assignment_id: a3. Source type: Larkfield's document library only (analyst reports, regulator guidance, board papers). Facets: (1) Returns and fraud and (2) Wor"
+- document_analysis: "assignment_id: a4. Source type: Larkfield's document library only (analyst reports, regulator guidance, board papers). Facets: (1) Regulation and (2) Market con"
+- synthesis: 'Topic: How is AI changing home-and-electronics retail in the GCC, and what should Larkfield Home do about it? The audience is a category manager at Larkfield Ho'
+- web_search: 'assignment_id: a5 (refinement). Source type: public web only. Facets: Returns & fraud, Workforce, Regulation for AI in GCC home/electronics retail. The document'
+- web_search: 'assignment_id: a6 (refinement). Source type: public web only. Facet: Market context & AI adoption in GCC home-and-electronics retail. The library gave adoption '
+- document_analysis: "assignment_id: a7 (refinement). Source type: Larkfield's document library only. Facets: (1) Marketing & personalisation and (2) Supply chain & inventory, for AI"
+- web_search: 'assignment_id: a8 (refinement). Source type: public web. Facets: Returns & fraud, Workforce, Regulation for AI in GCC home-and-electronics retail. Earlier libra'
+- synthesis: 'Topic: How is AI changing home-and-electronics retail in the GCC, and what should Larkfield Home do about it? The audience is a Larkfield Home category manager.'
+Agent calls per coordinator response: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+Subagent timing: {'subagents': 10, 'sum_s': 426.1, 'span_s': 695.3, 'overlap_factor': 0.61, 'peak_concurrent': 1, 'overlapped_s': 0.0}
+Accepted submissions: [('a1', 9), ('a2', 6), ('a3', 3), ('a4', 8), ('a5', 8), ('a6', 10), ('a7', 2), ('a8', 5)]
+
+=== REPORT ===
+{
+ "topic": "How is AI changing home-and-electronics retail in the GCC, and what should Larkfield Home do about it? (Audience: Larkfield Home category manager)",
+ "scope_map": [
+  "1 Market context & AI adoption",
+  "2 Pricing",
+  "3 Marketing & personalisation",
+  "4 Customer service",
+  "5 Supply chain & inventory",
+  "6 Returns & fraud",
+  "7 Workforce",
+  "8 Regulation"
+ ],
+ "sections": [
+  {
+   "facet": "1 Market context & AI adoption",
+   "coverage": "thin",
+   "established": [
+    {
+     "claim": "Reported AI adoption depends heavily on how 'AI' is defined. Gulf Retail Pulse counts any repricing tool its vendor markets as AI, including rule-based ones. Halden counts only ML models in production. A TechGulf columnist argues that counting rule engines overstates adoption.",
+     "sources": [
+      {
+       "url": "https://gulfretailpulse.example/2026/ai-pricing-survey",
+       "document": null,
+       "page": null,
+       "title": "AI pricing goes mainstream in Gulf electronics retail",
+       "publisher": "Gulf Retail Pulse",
+       "published": "2026-03-18"
+      },
+      {
+       "url": null,
+       "document": "Halden Advisory - GCC Electronics Retail AI Adoption 2026.pdf",
+       "page": 3,
+       "title": "GCC Electronics Retail AI Adoption 2026",
+       "publisher": "Halden Advisory (commissioned by Larkfield Home)",
+       "published": "2026-02-15"
+      },
+      {
+       "url": "https://techgulf.example/vendor-hype",
+       "document": null,
+       "page": null,
+       "title": "Opinion: half of 'AI pricing' is a spreadsheet with a new logo",
+       "publisher": "TechGulf",
+       "published": "2026-04-03"
+      }
+     ]
+    },
+    {
+     "claim": "Single source: 58% of 64 interviewed retailers in the UAE, KSA, Qatar and Kuwait run an AI assistant on at least one channel. Customer service is the most common AI investment; inventory forecasting is second, at 44%.",
+     "sources": [
+      {
+       "url": null,
+       "document": "Halden Advisory - GCC Electronics Retail AI Adoption 2026.pdf",
+       "page": 12,
+       "title": "GCC Electronics Retail AI Adoption 2026",
+       "publisher": "Halden Advisory (commissioned by Larkfield Home)",
+       "published": "2026-02-15"
+      },
+      {
+       "url": null,
+       "document": "Halden Advisory - GCC Electronics Retail AI Adoption 2026.pdf",
+       "page": 15,
+       "title": "GCC Electronics Retail AI Adoption 2026",
+       "publisher": "Halden Advisory (commissioned by Larkfield Home)",
+       "published": "2026-02-15"
+      }
+     ]
+    },
+    {
+     "claim": "Single source: voice ordering through smart speakers is under 1% of GCC online electronics orders. This is a retailer estimate, not a shopper survey.",
+     "sources": [
+      {
+       "url": "https://retailtechmena.example/2026/voice-commerce",
+       "document": null,
+       "page": null,
+       "title": "Voice shopping stays niche",
+       "publisher": "RetailTech MENA",
+       "published": "2026-07-12"
+      }
+     ]
+    }
+   ],
+   "contested": []
+  },
+  {
+   "facet": "2 Pricing",
+   "coverage": "covered",
+   "established": [
+    {
+     "claim": "A large share of tools sold as 'AI pricing' in GCC electronics retail are rule-based competitor-matching engines.",
+     "sources": [
+      {
+       "url": "https://gulfretailpulse.example/2026/ai-pricing-survey",
+       "document": null,
+       "page": null,
+       "title": "AI pricing goes mainstream in Gulf electronics retail",
+       "publisher": "Gulf Retail Pulse",
+       "published": "2026-03-18"
+      },
+      {
+       "url": null,
+       "document": "Halden Advisory - GCC Electronics Retail AI Adoption 2026.pdf",
+       "page": 7,
+       "title": "GCC Electronics Retail AI Adoption 2026",
+       "publisher": "Halden Advisory (commissioned by Larkfield Home)",
+       "published": "2026-02-15"
+      },
+      {
+       "url": "https://techgulf.example/vendor-hype",
+       "document": null,
+       "page": null,
+       "title": "Opinion: half of 'AI pricing' is a spreadsheet with a new logo",
+       "publisher": "TechGulf",
+       "published": "2026-04-03"
+      }
+     ]
+    },
+    {
+     "claim": "Single source: retailers name competitor price tracking on marketplaces as the main reason they adopt repricing tools.",
+     "sources": [
+      {
+       "url": "https://gulfretailpulse.example/2026/ai-pricing-survey",
+       "document": null,
+       "page": null,
+       "title": "AI pricing goes mainstream in Gulf electronics retail",
+       "publisher": "Gulf Retail Pulse",
+       "published": "2026-03-18"
+      }
+     ]
+    },
+    {
+     "claim": "Single source: during a spring sale, automated repricing engines reacting to one another moved UAE large-screen TV prices up to four times a day. Two retailers reported TV margins down about 2 percentage points year on year.",
+     "sources": [
+      {
+       "url": "https://emiratesbusinessdaily.example/retail/price-wars-tvs",
+       "document": null,
+       "page": null,
+       "title": "Television price wars sharpen as retailers automate repricing",
+       "publisher": "Emirates Business Daily",
+       "published": "2026-05-02"
+      }
+     ]
+    },
+    {
+     "claim": "Single source: several unnamed Saudi and Emirati phone retailers are trialling ML-generated personalised discounts based on browsing history.",
+     "sources": [
+      {
+       "url": "https://techgulf.example/smartphones-dynamic-pricing",
+       "document": null,
+       "page": null,
+       "title": "Smartphone retailers test personalised discounts",
+       "publisher": "TechGulf",
+       "published": "2026-01-27"
+      }
+     ]
+    }
+   ],
+   "contested": [
+    {
+     "question": "What share of GCC electronics retailers use AI dynamic pricing?",
+     "positions": [
+      {
+       "value": "41% use AI-driven dynamic pricing on at least part of their range",
+       "source": {
+        "url": "https://gulfretailpulse.example/2026/ai-pricing-survey",
+        "document": null,
+        "page": null,
+        "title": "AI pricing goes mainstream in Gulf electronics retail",
+        "publisher": "Gulf Retail Pulse",
+        "published": "2026-03-18"
+       },
+       "method_note": "Survey of 212 retailers. Counts any repricing tool its vendor markets as AI, including rule-based tools."
+      },
+      {
+       "value": "27% run ML price models in production; a further 30% use rule-based matching, which is not counted",
+       "source": {
+        "url": null,
+        "document": "Halden Advisory - GCC Electronics Retail AI Adoption 2026.pdf",
+        "page": 7,
+        "title": "GCC Electronics Retail AI Adoption 2026",
+        "publisher": "Halden Advisory (commissioned by Larkfield Home)",
+        "published": "2026-02-15"
+       },
+       "method_note": "Interviews with 64 retailers (UAE, KSA, Qatar, Kuwait). Production-ML definition (p.3). Commissioned by Larkfield."
+      },
+      {
+       "value": "Surveys that count rule engines as AI overstate adoption (no figure given)",
+       "source": {
+        "url": "https://techgulf.example/vendor-hype",
+        "document": null,
+        "page": null,
+        "title": "Opinion: half of 'AI pricing' is a spreadsheet with a new logo",
+        "publisher": "TechGulf",
+        "published": "2026-04-03"
+       },
+       "method_note": "Columnist opinion, no data. Snippet only."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "facet": "3 Marketing & personalisation",
+   "coverage": "thin",
+   "established": [
+    {
+     "claim": "Single source: GCC home and electronics retailers use generative models to write Arabic and English product descriptions at catalogue scale. Editors still review specification copy, where model errors are most common.",
+     "sources": [
+      {
+       "url": "https://marketingmena.example/genai-product-content",
+       "document": null,
+       "page": null,
+       "title": "Generative AI writes the product pages now",
+       "publisher": "Marketing MENA",
+       "published": "2026-03-05"
+      }
+     ]
+    },
+    {
+     "claim": "Single source: unnamed UAE retailers said recommendation models that assemble bundles (e.g., TV + soundbar + wall mount) lifted average basket size in the November sales. None gave figures.",
+     "sources": [
+      {
+       "url": "https://emiratesbusinessdaily.example/retail/black-friday-ai",
+       "document": null,
+       "page": null,
+       "title": "White Friday: AI-picked bundles lift basket size",
+       "publisher": "Emirates Business Daily",
+       "published": "2025-11-30"
+      }
+     ]
+    }
+   ],
+   "contested": []
+  },
+  {
+   "facet": "4 Customer service",
+   "coverage": "covered",
+   "established": [
+    {
+     "claim": "AI assistants resolve order-status questions best and warranty and damage claims worst. Larkfield's agent shows the same pattern: first-contact resolution was 71% against an 80% target in H1 2026, with warranty the weakest category. Human agents are moving to complex cases such as warranty disputes.",
+     "sources": [
+      {
+       "url": "https://gulfretailpulse.example/2026/chatbots-containment",
+       "document": null,
+       "page": null,
+       "title": "Retail chatbots now resolve a third of contacts",
+       "publisher": "Gulf Retail Pulse",
+       "published": "2026-06-10"
+      },
+      {
+       "url": null,
+       "document": "Larkfield Home - Board paper - Customer operations 2026 H1.pdf",
+       "page": 4,
+       "title": "Board paper - Customer operations 2026 H1",
+       "publisher": "Larkfield Home (internal)",
+       "published": "2026-07-30"
+      },
+      {
+       "url": "https://hrgulf.example/retail-staff-ai-tools",
+       "document": null,
+       "page": null,
+       "title": "Store staff get AI assistants, and new job titles",
+       "publisher": "HR Gulf",
+       "published": "2026-06-18"
+      }
+     ]
+    },
+    {
+     "claim": "Retailers are building human escalation capacity around AI assistants. Most of 40 polled regional contact-centre managers staff an escalation team that receives AI handovers with a written summary. Larkfield's escalation desk grows from 6 to 9 agents.",
+     "sources": [
+      {
+       "url": "https://hrgulf.example/contact-centre-roles-2026",
+       "document": null,
+       "page": null,
+       "title": "Contact-centre roles shift towards escalations",
+       "publisher": "HR Gulf",
+       "published": "2026-08-01"
+      },
+      {
+       "url": null,
+       "document": "Larkfield Home - Board paper - Customer operations 2026 H1.pdf",
+       "page": 8,
+       "title": "Board paper - Customer operations 2026 H1",
+       "publisher": "Larkfield Home (internal)",
+       "published": "2026-07-30"
+      }
+     ]
+    }
+   ],
+   "contested": [
+    {
+     "question": "What is the median containment rate for GCC retail AI assistants?",
+     "positions": [
+      {
+       "value": "18%",
+       "source": {
+        "url": "https://retailtechmena.example/2024/chatbot-benchmark",
+        "document": null,
+        "page": null,
+        "title": "2024 benchmark: chatbots resolve fewer than one in five contacts",
+        "publisher": "RetailTech MENA",
+        "published": "2024-09-14"
+       },
+       "method_note": "2024 benchmark of mostly scripted decision-tree bots. Read the gap to 2026 figures as a trend, not a conflict."
+      },
+      {
+       "value": "29%",
+       "source": {
+        "url": null,
+        "document": "Halden Advisory - GCC Electronics Retail AI Adoption 2026.pdf",
+        "page": 12,
+        "title": "GCC Electronics Retail AI Adoption 2026",
+        "publisher": "Halden Advisory (commissioned by Larkfield Home)",
+        "published": "2026-02-15"
+       },
+       "method_note": "Median among the 58% of 64 interviewed retailers that run an assistant. Published Feb 2026; measurement period not stated. Commissioned by Larkfield."
+      },
+      {
+       "value": "34% in H1 2026",
+       "source": {
+        "url": "https://gulfretailpulse.example/2026/chatbots-containment",
+        "document": null,
+        "page": null,
+        "title": "Retail chatbots now resolve a third of contacts",
+        "publisher": "Gulf Retail Pulse",
+        "published": "2026-06-10"
+       },
+       "method_note": "Sample and method not stated. A later period than Halden's, and the samples differ."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "facet": "5 Supply chain & inventory",
+   "coverage": "thin",
+   "established": [
+    {
+     "claim": "ML demand forecasting is an established use case. Halden puts adoption at 44% of interviewed retailers. Three Jebel Ali appliance distributors cut stockouts of fast-moving lines by 12-19% in year one, with the smallest gains on long-lead-time products from Asian factories. Each figure comes from a single source.",
+     "sources": [
+      {
+       "url": null,
+       "document": "Halden Advisory - GCC Electronics Retail AI Adoption 2026.pdf",
+       "page": 15,
+       "title": "GCC Electronics Retail AI Adoption 2026",
+       "publisher": "Halden Advisory (commissioned by Larkfield Home)",
+       "published": "2026-02-15"
+      },
+      {
+       "url": "https://supplychaingulf.example/ai-forecasting-jebel-ali",
+       "document": null,
+       "page": null,
+       "title": "AI demand forecasting cuts stockouts for Jebel Ali distributors",
+       "publisher": "Supply Chain Gulf",
+       "published": "2026-04-22"
+      }
+     ]
+    }
+   ],
+   "contested": []
+  },
+  {
+   "facet": "6 Returns & fraud",
+   "coverage": "thin",
+   "established": [
+    {
+     "claim": "Larkfield flagged 2.4% of returns as suspected abuse in H1 2026. That is similar to the ~2.5% (1 in 40) that retailers using anomaly-detection models report flagging for inspection. Methods differ or are unstated, and neither figure is a confirmed-abuse or false-positive rate. Larkfield's manual inspection queue is its main returns bottleneck.",
+     "sources": [
+      {
+       "url": null,
+       "document": "Larkfield Home - Board paper - Customer operations 2026 H1.pdf",
+       "page": 6,
+       "title": "Board paper - Customer operations 2026 H1",
+       "publisher": "Larkfield Home (internal)",
+       "published": "2026-07-30"
+      },
+      {
+       "url": "https://fraudwatch.example/2026/returns-abuse-gcc",
+       "document": null,
+       "page": null,
+       "title": "Returns abuse and the models catching it",
+       "publisher": "FraudWatch Middle East",
+       "published": "2026-05-29"
+      }
+     ]
+    },
+    {
+     "claim": "Single source: GCC electronics sellers report serial-number swaps and empty-box returns as the costliest forms of returns abuse.",
+     "sources": [
+      {
+       "url": "https://fraudwatch.example/2026/returns-abuse-gcc",
+       "document": null,
+       "page": null,
+       "title": "Returns abuse and the models catching it",
+       "publisher": "FraudWatch Middle East",
+       "published": "2026-05-29"
+      }
+     ]
+    },
+    {
+     "claim": "Single source: models that route returns at the point of return (to stock, refurbishment or supplier) shorten processing times. One Dubai retailer says returned items now reach a resaleable state in 4 days instead of 9.",
+     "sources": [
+      {
+       "url": "https://supplychaingulf.example/returns-routing",
+       "document": null,
+       "page": null,
+       "title": "Smarter returns routing saves warehouse space",
+       "publisher": "Supply Chain Gulf",
+       "published": "2026-02-09"
+      }
+     ]
+    }
+   ],
+   "contested": []
+  },
+  {
+   "facet": "7 Workforce",
+   "coverage": "thin",
+   "established": [
+    {
+     "claim": "Contact-centre headcount is being held flat rather than cut as AI arrives, with agents moving to complex cases and escalations. Larkfield plans no contact-centre cuts and is growing its escalation desk from 6 to 9.",
+     "sources": [
+      {
+       "url": "https://hrgulf.example/retail-staff-ai-tools",
+       "document": null,
+       "page": null,
+       "title": "Store staff get AI assistants, and new job titles",
+       "publisher": "HR Gulf",
+       "published": "2026-06-18"
+      },
+      {
+       "url": "https://hrgulf.example/contact-centre-roles-2026",
+       "document": null,
+       "page": null,
+       "title": "Contact-centre roles shift towards escalations",
+       "publisher": "HR Gulf",
+       "published": "2026-08-01"
+      },
+      {
+       "url": null,
+       "document": "Larkfield Home - Board paper - Customer operations 2026 H1.pdf",
+       "page": 8,
+       "title": "Board paper - Customer operations 2026 H1",
+       "publisher": "Larkfield Home (internal)",
+       "published": "2026-07-30"
+      }
+     ]
+    },
+    {
+     "claim": "Single source: UAE retail employers are retraining floor staff to use AI product-advice assistants on handhelds. The article's title mentions new job titles but the text names none.",
+     "sources": [
+      {
+       "url": "https://hrgulf.example/retail-staff-ai-tools",
+       "document": null,
+       "page": null,
+       "title": "Store staff get AI assistants, and new job titles",
+       "publisher": "HR Gulf",
+       "published": "2026-06-18"
+      }
+     ]
+    }
+   ],
+   "contested": []
+  },
+  {
+   "facet": "8 Regulation",
+   "coverage": "thin",
+   "established": [
+    {
+     "claim": "Personalised pricing faces disclosure pressure. Saudi and UAE consumer groups want clearer disclosure. UAE Data Office guidance requires disclosure of personalisation and 24-month retention of input records, but that document is labelled fictional in the library.",
+     "sources": [
+      {
+       "url": "https://techgulf.example/smartphones-dynamic-pricing",
+       "document": null,
+       "page": null,
+       "title": "Smartphone retailers test personalised discounts",
+       "publisher": "TechGulf",
+       "published": "2026-01-27"
+      },
+      {
+       "url": null,
+       "document": "UAE Data Office - Guidance on Automated Decisions in Consumer Services.pdf",
+       "page": 9,
+       "title": "Guidance on Automated Decisions in Consumer Services",
+       "publisher": "UAE Data Office (labelled fictional in library)",
+       "published": "2026-05-20"
+      }
+     ]
+    },
+    {
+     "claim": "Single source, labelled fictional: the guidance applies to any business making significant-effect automated decisions about UAE consumers. Consumers must be told when a refund, warranty or credit-limit decision was automated, and can request human review.",
+     "sources": [
+      {
+       "url": null,
+       "document": "UAE Data Office - Guidance on Automated Decisions in Consumer Services.pdf",
+       "page": 2,
+       "title": "Guidance on Automated Decisions in Consumer Services",
+       "publisher": "UAE Data Office (labelled fictional in library)",
+       "published": "2026-05-20"
+      },
+      {
+       "url": null,
+       "document": "UAE Data Office - Guidance on Automated Decisions in Consumer Services.pdf",
+       "page": 5,
+       "title": "Guidance on Automated Decisions in Consumer Services",
+       "publisher": "UAE Data Office (labelled fictional in library)",
+       "published": "2026-05-20"
+      }
+     ]
+    }
+   ],
+   "contested": []
+  }
+ ],
+ "coverage_gaps": [
+  "PROCESS: Two refinement rounds were run (the maximum). Round 1: a5 (web; returns, workforce, regulation). Round 2: a6 (web; market context), a7 (library; marketing, supply chain) and a8 (web; returns, workforce, regulation). Synthesis was re-run on all findings a1-a8. Six facets are still thin and are shipped with the gaps below.",
+  "1 Market context: no GCC/UAE/KSA market size or growth figures. No AI activity found for named competitors (noon, Amazon, Sharaf DG, Jarir, eXtra, Lulu, IKEA, Home Centre). No consumer attitude data. No Larkfield AI strategy or investment paper.",
+  "2 Pricing: no measured margin or sales-lift results beyond the two-retailer TV figure.",
+  "3 Marketing: no recommendation uplift figures, no retail media results, no WhatsApp commerce results, no Larkfield marketing AI plans.",
+  "4 Customer service: no CSAT data, no Arabic or dialect performance data, no warranty failure rates, no bot-disclosure rules, no Larkfield containment figure on a comparable definition.",
+  "5 Supply chain: no forecast accuracy figures, and no evidence on AI inventory allocation, last-mile delivery or installation scheduling.",
+  "6 Returns & fraud: no loss values, no false-positive rates, no cash-on-delivery or payment fraud data, no Larkfield AI detection plan, and no count-vs-value basis for Larkfield's 2.4%.",
+  "7 Workforce: no evidence on how Saudization/Nitaqat or Emiratisation interacts with AI, no formal reskilling programmes, no named new job titles, no Larkfield store or back-office plans.",
+  "8 Regulation: no Saudi PDPL or SDAIA material, no UAE PDPL text, no effective or enforcement dates. The only regulatory document is labelled fictional; verify it against real law before acting.",
+  "SOURCE CAVEATS: Almost all web sources are .example domains, and some were snippet-only, so verify figures with the original publishers. Larkfield commissioned Halden, whose sample is 64 retailers across 4 countries. One searcher listed the publisher of hrgulf.example/contact-centre-roles-2026 as Gulf Retail Pulse; it is HR Gulf. Claims marked 'Single source' sit under established only because the schema has no other field.",
+  "RECOMMENDATION (Pricing): Require vendors to state whether their tool is production ML or rule-based matching. Benchmark against Halden (27% ML + 30% rule-based), not the broad 41%. Set margin floors and repricing-frequency caps on large-screen TVs, given prices moving 4x a day and ~2pp of TV margin lost.",
+  "RECOMMENDATION (Personalised discounts): Build in disclosure and 24-month retention of input records from day one. Confirm the real UAE/KSA position first.",
+  "RECOMMENDATION (Customer service): Warranty is Larkfield's weakest category (FCR 71% vs 80% target) and the weakest market-wide. Route warranty cases early to the expanded escalation desk with an AI-written handover summary. Measure Larkfield's containment on a stated definition before comparing it with the 18-34% benchmarks.",
+  "RECOMMENDATION (Returns): Larkfield's 2.4% flag rate already matches the ~1-in-40 external rate, so the constraint is inspection throughput. Target inspection at serial-number swaps and empty-box returns. Pilot point-of-return routing (one retailer went from 9 days to 4). Start recording loss value and false positives. Plan disclosure and human review for any automated refund or warranty decisions.",
+  "RECOMMENDATION (Inventory): Pilot ML forecasting on fast-moving, short-lead-time lines first (12-19% fewer stockouts at Jebel Ali distributors; smallest gains on long-lead-time Asian-sourced products).",
+  "RECOMMENDATION (Marketing): Use generative AI for Arabic/English product copy with human review of specifications. A/B test bundle recommendations (TV + soundbar + mount) in-house, since no public uplift figures exist.",
+  "RECOMMENDATION (Workforce): Keep the no-cuts, escalation-focused plan, which matches the regional pattern. Consider giving floor staff AI product-advice assistants and training them to use them.",
+  "RECOMMENDATION: Deprioritise voice commerce (<1% of orders)."
+ ],
+ "refinement_rounds": 2
+}
+Unattributed claims: none
+Thin or missing facets: ['1 Market context & AI adoption', '3 Marketing & personalisation', '5 Supply chain & inventory', '6 Returns & fraud', '7 Workforce', '8 Regulation']
+
+[success] turns=6 cost=$2.301435460000001 session=3d956409-bce6-4808-8ef7-46262a57fff8
